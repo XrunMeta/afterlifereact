@@ -44,6 +44,13 @@ module.exports = function v_244dae(v_74a79c) {
     delete v_466992.$["android:fullBackupContent"];
     delete v_466992.$["android:dataExtractionRules"];
 
+    const v_ee04a2 = ["android:allowBackup", "android:usesCleartextTraffic"];
+    const v_3c8572 = (v_466992.$["tools:replace"] || "")
+      .split(",")
+      .map((v_fd5f43) => v_fd5f43.trim())
+      .filter(Boolean);
+    v_466992.$["tools:replace"] = Array.from(new Set([...v_3c8572, ...v_ee04a2])).join(",");
+
     v_88e564["uses-permission"] = v_88e564["uses-permission"] || [];
     const v_3b2f6d = new Set(
       v_88e564["uses-permission"]
