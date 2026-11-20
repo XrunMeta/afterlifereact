@@ -44,7 +44,6 @@ import {
   v_6ffcc5,
   v_865d38,
   v_6eed80,
-  v_458ffb,
   v_ce5a56,
   v_137542,
 } from "../../api/persons";
@@ -265,7 +264,6 @@ export default function v_8640b9() {
   const [v_e59ef2, v_81766e] = v_5ab095<{ id: number; displayName: string | null }[]>([]);
 
   const [v_a23354, v_5c3a09] = v_5ab095<boolean | null>(null);
-  const [v_4ac921, v_768f0f] = v_5ab095(false);
 
   const v_d0be9c = v_e662ae<number[] | null>(null);
   const v_5428c9 = v_e662ae(0);
@@ -644,13 +642,6 @@ export default function v_8640b9() {
             await v_4585d1(v_2ca7e0, v_ca1ec5, v_36e01f, v_6e0fd3, v_36b25b as (Record<string, number> | null)[], v_eed347);
           }
 
-          if (v_4ac921 && v_a23354 === false) {
-            try {
-              await v_458ffb(v_2ca7e0, v_ca1ec5);
-            } catch (v_6e70c6) {
-              console.warn("[PreCallFaceEnroll] markAccountSelf 실패 (무시):", v_6e70c6);
-            }
-          }
           const v_d04cc5 = v_dd8af0.trim();
           if (v_d04cc5) {
             try {
@@ -701,7 +692,7 @@ export default function v_8640b9() {
         }
       })();
     },
-    [v_2ca7e0, v_625c74, v_74e259, v_f9508a, v_6e0fd3, v_c414dc, v_e9b971, v_8d41d7, v_4ac921, v_a23354, v_c0cded, v_eed347],
+    [v_2ca7e0, v_625c74, v_74e259, v_f9508a, v_6e0fd3, v_c414dc, v_e9b971, v_8d41d7, v_a23354, v_c0cded, v_eed347],
   );
 
   const v_9f903d = v_de06a3(
@@ -1164,22 +1155,7 @@ export default function v_8640b9() {
               editable={!v_cb66b4}
               onSubmitEditing={v_2364b2}
             />
-            {!v_c4db22 && v_a23354 === false ? (
-              <TouchableOpacity
-                style={v_fd5f43.selfCheckRow}
-                onPress={() => v_768f0f((v_81e2ef) => !v_81e2ef)}
-                disabled={v_cb66b4}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: v_4ac921 }}
-              >
-                <View style={[v_fd5f43.selfCheckBox, v_4ac921 && v_fd5f43.selfCheckBoxOn]}>
-                  {v_4ac921 ? <View style={v_fd5f43.selfCheckDot} /> : null}
-                </View>
-                <Text style={v_fd5f43.selfCheckText}>
-                  {v_8d41d7("faceEnroll.form.markSelf", { defaultValue: "얼굴정보를 저장해둡니다" })}
-                </Text>
-              </TouchableOpacity>
-            ) : null}
+            {}
             {v_28fa96 ? (
               <Text style={v_fd5f43.formError}>
                 {v_8d41d7("faceEnroll.form.alreadyRegistered", {
