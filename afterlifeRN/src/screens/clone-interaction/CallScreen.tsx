@@ -1974,7 +1974,7 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
       const t = lastSignal.text;
 
       if (
-        /안녕|반가워|반갑|오랜만|고마워|고맙|감사|맞아|맞네|그렇지|그러네|좋아(?!해)|좋네|오케이|okay|okey|잘생|예쁘|이쁘|예뻐|이뻐|귀여|귀엽|멋져|멋지|멋있|대박|최고|잘\s*했|잘한|ㅋ{2,}|ㅎ{2,}|하하|헤헤|히히|웃긴|웃겨|재밌|재밋|사랑스|짱|훌륭|완벽|굿|나이스/.test(t)
+        /고마워|고맙|감사|맞아|맞네|그렇지|그러네|좋아(?!해)|좋네|오케이|okay|okey|잘생|예쁘|이쁘|예뻐|이뻐|귀여|귀엽|멋져|멋지|멋있|대박|최고|잘\s*했|잘한|ㅋ{2,}|ㅎ{2,}|하하|헤헤|히히|웃긴|웃겨|재밌|재밋|사랑스|짱|훌륭|완벽|굿|나이스/.test(t)
       ) {
         emoteFiredThisTurn.current = true;
         triggerEmoteRef.current?.('smile', '🙂', '미소');
