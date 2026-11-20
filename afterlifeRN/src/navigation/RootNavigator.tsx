@@ -116,10 +116,11 @@ export default function v_3b950c() {
             }}
           />
           {}
+          {}
           <RootStack.Screen
             name="PreCallFaceEnroll"
             component={v_8640b9}
-            options={{ presentation: "fullScreenModal", animation: "fade" }}
+            options={{ presentation: "fullScreenModal", animation: "none" }}
           />
           <RootStack.Screen name="InviteAccept" component={v_000f0a} />
           <RootStack.Screen name="Notifications" component={v_18ad36} />
