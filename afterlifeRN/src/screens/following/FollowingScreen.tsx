@@ -244,6 +244,9 @@ export default function v_14b43e() {
             avatarUrl: v_3f4e2e.avatarUrl,
             cloneType: v_3f4e2e.cloneType as never,
             visibility: v_3f4e2e.visibility as never,
+
+            ownerName: v_3f4e2e.ownerName ?? null,
+            ownerAvatarUrl: v_3f4e2e.ownerAvatarUrl ?? null,
           },
           interests: [],
         },
