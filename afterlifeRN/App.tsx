@@ -253,6 +253,11 @@ export default function v_6540c3() {
         v_9ff0b2(v_1ed7d9.getState().apiUser?.id);
 
         v_98d20a.getState().hydrate();
+
+        const v_0c8987 = v_1ed7d9.getState().apiUser?.id;
+        if (typeof v_0c8987 === "number") {
+          void v_b4902e.getState().syncFromServer(v_21cc31, v_0c8987);
+        }
       }
 
       void v_5b540b.getState().refresh();
