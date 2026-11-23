@@ -74,7 +74,7 @@ export default function v_48f7a6({ visible: v_cf55be, onConfirm: v_e2be2d, onCan
             </TouchableOpacity>
             <TouchableOpacity style={v_d81136.confirmBtn} onPress={v_e2be2d} activeOpacity={0.7}>
               <Text style={v_d81136.confirmText}>
-                {v_8d41d7("call.aiNotice.ackOnce", { defaultValue: "확인 (다시 보지 않기)" })}
+                {v_8d41d7("call.aiNotice.ackOnce", { defaultValue: "확인" })}
               </Text>
             </TouchableOpacity>
           </View>
