@@ -328,6 +328,8 @@ function v_b0de9c({ draft: v_f04727, onChange: v_b187d9, onScrollToEnd: v_0c8c51
 
   const v_7a5756 = v_e662ae<number | null>(null);
 
+  const v_cda6d3 = v_e662ae<Map<number, string>>(new Map());
+
   const v_86394a = v_407393();
   const v_af221f = v_3488be(v_86394a);
 
@@ -453,52 +455,56 @@ function v_b0de9c({ draft: v_f04727, onChange: v_b187d9, onScrollToEnd: v_0c8c51
   );
 
   const v_0f4413 = async (v: v_d80981) => {
-
     console.log(
       `[DefaultVoice] selectPresetVoice id=${v_81e2ef.id} name=${v_81e2ef.name} srcFileId=${v_81e2ef.srcFileId ?? "null"} hasToken=${!!v_2ca7e0}`,
     );
     try { v_86394a.pause(); } catch {  }
     v_a4d7cc(null);
+
+    if (v_81e2ef.srcFileId == null) {
+      v_523782(v_81e2ef.id);
+      v_4a4814("preset", { voicePresetId: v_81e2ef.id });
+    } else if (v_2ca7e0) {
+      v_523782(v_81e2ef.id);
+      v_4a4814("preset", v_884e4d);
+    }
+
     if (v_2ca7e0) {
-
       v_7a5756.current = v_81e2ef.id;
-      v_e7c430(v_81e2ef.id);
-      console.log(`[DefaultVoice] TTS loading start id=${v_81e2ef.id}`);
-      void (async () => {
-        try {
-          const v_cd1446 = await v_b73b1b(v_2ca7e0, v_81e2ef.id);
-
-          const v_1300ee = v_7a5756.current;
-          console.log(`[DefaultVoice] TTS done id=${v_81e2ef.id} uri=${v_cd1446} latestPick=${v_1300ee}`);
-          if (v_1300ee !== v_81e2ef.id) {
-            console.log(`[DefaultVoice] TTS result discarded (selection changed) id=${v_81e2ef.id}`);
-            return;
+      const v_e2a6a6 = v_cda6d3.current.get(v_81e2ef.id);
+      if (v_e2a6a6) {
+        console.log(`[DefaultVoice] TTS cache HIT id=${v_81e2ef.id}`);
+        try { v_86394a.pause(); } catch {  }
+        v_86394a.replace({ uri: v_e2a6a6 });
+        v_86394a.play();
+        v_a4d7cc(v_81e2ef.id);
+      } else {
+        v_e7c430(v_81e2ef.id);
+        console.log(`[DefaultVoice] TTS cache MISS id=${v_81e2ef.id} — fetch`);
+        void (async () => {
+          try {
+            const v_cd1446 = await v_b73b1b(v_2ca7e0, v_81e2ef.id);
+            v_cda6d3.current.set(v_81e2ef.id, v_cd1446);
+            const v_1300ee = v_7a5756.current;
+            console.log(`[DefaultVoice] TTS done id=${v_81e2ef.id} latestPick=${v_1300ee}`);
+            if (v_1300ee !== v_81e2ef.id) return;  
+            try { v_86394a.pause(); } catch {  }
+            v_86394a.replace({ uri: v_cd1446 });
+            v_86394a.play();
+            v_a4d7cc(v_81e2ef.id);
+          } catch (v_49263d) {
+            console.warn("[DefaultVoice] preset auto-preview(tts) 실패:", v_49263d);
+          } finally {
+            v_e7c430((v_c3bc75) => (v_c3bc75 === v_81e2ef.id ? null : v_c3bc75));
           }
-          try { v_86394a.pause(); } catch {  }
-          v_86394a.replace({ uri: v_cd1446 });
-          v_86394a.play();
-          v_a4d7cc(v_81e2ef.id);
-          console.log(`[DefaultVoice] TTS playing id=${v_81e2ef.id}`);
-        } catch (v_49263d) {
-          console.warn("[DefaultVoice] preset auto-preview(tts) 실패:", v_49263d);
-        } finally {
-          v_e7c430((v_c3bc75) => (v_c3bc75 === v_81e2ef.id ? null : v_c3bc75));
-        }
-      })();
+        })();
+      }
     } else {
       console.warn("[DefaultVoice] accessToken 없음 — TTS 미리듣기 skip");
     }
-    if (v_81e2ef.srcFileId == null) {
 
-      v_523782(v_81e2ef.id);
-      v_4a4814("preset", { voicePresetId: v_81e2ef.id });
-      return;
-    }
-
+    if (v_81e2ef.srcFileId == null) return;  
     if (!v_2ca7e0) return;
-
-    v_523782(v_81e2ef.id);
-    v_4a4814("preset", v_884e4d);
     const v_1923e2 = ++v_64652e.current;
     try {
       v_bbded0(true);
@@ -533,11 +539,22 @@ function v_b0de9c({ draft: v_f04727, onChange: v_b187d9, onScrollToEnd: v_0c8c51
       console.warn("[DefaultVoice] tts-preview skip — no accessToken");
       return;
     }
+
+    v_7a5756.current = v_81e2ef.id;
+    const v_e2a6a6 = v_cda6d3.current.get(v_81e2ef.id);
+    if (v_e2a6a6) {
+      try { v_86394a.pause(); } catch {  }
+      v_86394a.replace({ uri: v_e2a6a6 });
+      v_86394a.play();
+      v_a4d7cc(v_81e2ef.id);
+      return;
+    }
     v_e7c430(v_81e2ef.id);
     try {
       const v_cd1446 = await v_b73b1b(v_2ca7e0, v_81e2ef.id);
+      v_cda6d3.current.set(v_81e2ef.id, v_cd1446);
 
-      if (v_c8f57d !== v_81e2ef.id) return;
+      if (v_7a5756.current !== v_81e2ef.id) return;
       try { v_86394a.pause(); } catch {  }
       v_86394a.replace({ uri: v_cd1446 });
       v_86394a.play();
@@ -588,6 +605,26 @@ function v_b0de9c({ draft: v_f04727, onChange: v_b187d9, onScrollToEnd: v_0c8c51
     return () => { v_759436 = false; };
 
   }, [v_2ca7e0]);
+
+  v_c4deb2(() => {
+    if (!v_2ca7e0 || v_53e1f3.length === 0) return;
+    let v_2008a4 = false;
+    (async () => {
+      for (const v_81e2ef of v_53e1f3) {
+        if (v_2008a4) return;
+        if (v_cda6d3.current.has(v_81e2ef.id)) continue;
+        try {
+          const v_cd1446 = await v_b73b1b(v_2ca7e0, v_81e2ef.id);
+          if (v_2008a4) return;
+          v_cda6d3.current.set(v_81e2ef.id, v_cd1446);
+          console.log(`[DefaultVoice] TTS prefetched id=${v_81e2ef.id}`);
+        } catch (v_9e86fd) {
+          console.warn(`[DefaultVoice] TTS prefetch failed id=${v_81e2ef.id}:`, v_9e86fd);
+        }
+      }
+    })();
+    return () => { v_2008a4 = true; };
+  }, [v_2ca7e0, v_53e1f3]);
 
   v_c4deb2(() => {
     if (v_34e5bb !== "preset") return;
