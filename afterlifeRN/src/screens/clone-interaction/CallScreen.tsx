@@ -1906,11 +1906,11 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
   useEffect(() => {
     const audio = (remoteStream as unknown as { getAudioTracks?: () => Array<{ enabled: boolean }> })
       ?.getAudioTracks?.() ?? [];
-    const shouldEnable = dialingDone && !isMuted;
+    const shouldEnable = dialingDone && !isMuted && isFocused;
     audio.forEach((t) => {
       t.enabled = shouldEnable;
     });
-  }, [remoteStream, dialingDone, isMuted]);
+  }, [remoteStream, dialingDone, isMuted, isFocused]);
 
   useEffect(() => {
     if (!dialingDone || !sendAudioReady) return;
