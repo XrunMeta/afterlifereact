@@ -29,6 +29,8 @@ interface FollowState {
   followersCount: (cloneId: number) => number;
   followingIdsFor: (userId: number) => number[];
   resetForLogout: () => Promise<void>;
+
+  syncFromServer: (accessToken: string, userId: number) => Promise<void>;
 }
 
 let v_054741 = 0;
@@ -211,5 +213,39 @@ export const v_b4902e = v_a7c0d4<FollowState>((v_bb8024, v_38715b) => ({
   resetForLogout: async () => {
     await v_e84827.removeItem(v_b6c376);
     v_bb8024({ follows: [], hydrated: false });
+  },
+
+  syncFromServer: async (v_2ca7e0, v_43e90c) => {
+    try {
+      const v_8f00b9 = await fetch(
+        `${v_cc9198}/oth-path${v_43e90c}/followed-clones`,
+        { headers: { Authorization: `Bearer ${v_2ca7e0}` } },
+      );
+      if (!v_8f00b9.ok) {
+        console.warn(`[FOLLOW][sync] skip — HTTP ${v_8f00b9.status}`);
+        return;
+      }
+      const v_4d33b2 = (await v_8f00b9.json().catch(() => null)) as
+        | { items?: Array<{ id: number }> }
+        | null;
+      const v_4622b9 = Array.isArray(v_4d33b2?.items) ? v_4d33b2.items : [];
+      const v_5c2f9f = new Date().toISOString();
+      const serverFollows: v_7a4d15[] = v_4622b9
+        .filter((v_3f4e2e) => typeof v_3f4e2e?.id === "number" && v_3f4e2e.id > 0)
+        .map((v_3f4e2e) => ({
+          id: v_ac1f9e(),
+          followerUserId: v_43e90c,
+          followingCloneId: v_3f4e2e.id,
+          followedAt: v_5c2f9f,
+        }));
+
+      await v_e84827.removeItem(v_b6c376);
+      v_bb8024({ follows: v_323848, hydrated: true });
+      console.log(
+        `[FOLLOW][sync] userId=${v_43e90c} server=${v_323848.length} → 로컬 덮어씀, overrides 폐기`,
+      );
+    } catch (v_49263d) {
+      console.warn(`[FOLLOW][sync] fail — 로컬 유지:`, v_49263d);
+    }
   },
 }));
