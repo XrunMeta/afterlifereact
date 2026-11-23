@@ -50,6 +50,12 @@ export default function v_dab470() {
   const [v_683210, v_34a50a] = v_5ab095(true);
   const [v_5e9bfe, v_3a7d09] = v_5ab095<string | null>(null);
 
+  const [v_c59bbd, v_fa54c7] = v_5ab095<{ name: string | null; avatarUrl: string | null }>({
+    name: null,
+    avatarUrl: null,
+  });
+  const v_b113dd = v_1ed7d9((v_fd5f43) => v_fd5f43.apiUser);
+
   const v_44e218 = v_1ed7d9((v_fd5f43) => v_fd5f43.apiUser?.id ?? null);
   const v_0c8fa1 = v_44e218 != null && v_44e218 === v_43e90c;
 
@@ -75,9 +81,18 @@ export default function v_dab470() {
           createdAt: v_3f4e2e.createdAt,
         }));
         v_fa923c(v_f15433);
+
+        v_fa54c7({
+          name: v_b113dd?.name ?? null,
+          avatarUrl: v_b113dd?.avatarUrl ?? null,
+        });
       } else {
         const v_727031 = await v_9fd740(v_2ca7e0, v_43e90c);
         v_fa923c(v_727031.clones);
+        v_fa54c7({
+          name: v_727031.user.name ?? null,
+          avatarUrl: v_727031.user.avatarUrl ?? null,
+        });
       }
     } catch (v_49263d) {
       console.warn("[UserCloneList] load failed:", v_49263d);
@@ -88,7 +103,7 @@ export default function v_dab470() {
     } finally {
       v_34a50a(false);
     }
-  }, [v_2ca7e0, v_43e90c, v_0c8fa1, v_8d41d7]);
+  }, [v_2ca7e0, v_43e90c, v_0c8fa1, v_8d41d7, v_b113dd?.name, v_b113dd?.avatarUrl]);
 
   v_c4deb2(() => {
     v_f6f5de();
@@ -114,6 +129,9 @@ export default function v_dab470() {
           avatarUrl: v_3f4e2e.avatarUrl,
           cloneType: v_3f4e2e.cloneType as never,
           visibility: v_3f4e2e.visibility as never,
+
+          ownerName: v_c59bbd.name,
+          ownerAvatarUrl: v_c59bbd.avatarUrl,
         },
         interests: [],
       },
