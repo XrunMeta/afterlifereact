@@ -167,6 +167,9 @@ export default function v_c501aa() {
           avatarUrl: v_3f4e2e.avatarUrl,
           cloneType: v_3f4e2e.cloneType as never,
           visibility: v_3f4e2e.visibility,
+
+          ownerName: v_727031?.user.name ?? null,
+          ownerAvatarUrl: v_727031?.user.avatarUrl ?? null,
         },
         interests: [],
       },
