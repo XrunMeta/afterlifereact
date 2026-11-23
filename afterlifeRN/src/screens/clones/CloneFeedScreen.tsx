@@ -149,6 +149,24 @@ function v_75c31a({ route: v_c7daf6, navigation: v_c65f5d, feed: v_2db2a5 }: Inn
 
   const [v_6bbace, v_a97d6f] = v_5ab095<number>(v_2db2a5.id);
 
+  const [v_046395, v_060091] = v_5ab095<{ name: string | null; avatarUrl: string | null } | null>(null);
+  v_c4deb2(() => {
+    if (v_2db2a5.clone.ownerName || v_2db2a5.clone.ownerAvatarUrl) return; 
+    if (v_046395) return;
+    let v_2008a4 = false;
+    v_003cf2(v_2db2a5.cloneId, v_2ca7e0 ?? undefined)
+      .then((v_8f00b9) => {
+        if (v_2008a4) return;
+        v_060091({
+          name: v_8f00b9.clone.ownerName ?? null,
+          avatarUrl: v_8f00b9.clone.ownerAvatarUrl ?? null,
+        });
+      })
+      .catch((v_49263d) => console.warn("[CloneFeed] owner hydrate 실패:", v_49263d));
+    return () => { v_2008a4 = true; };
+
+  }, [v_2db2a5.cloneId]);
+
   const item: v_19b433 = {
     id: v_6bbace,
     cloneId: v_2db2a5.cloneId,
@@ -167,8 +185,8 @@ function v_75c31a({ route: v_c7daf6, navigation: v_c65f5d, feed: v_2db2a5 }: Inn
     likes: String(v_58313d),
     comments: v_7c0a2d,
 
-    ownerName: v_2db2a5.clone.ownerName ?? null,
-    ownerAvatarUrl: v_2db2a5.clone.ownerAvatarUrl ?? null,
+    ownerName: v_2db2a5.clone.ownerName ?? v_046395?.name ?? null,
+    ownerAvatarUrl: v_2db2a5.clone.ownerAvatarUrl ?? v_046395?.avatarUrl ?? null,
   };
 
   const [v_b84498, v_e24028] = v_5ab095<boolean>(v_2db2a5.likedByMe ?? v_632420.includes(v_6bbace));
