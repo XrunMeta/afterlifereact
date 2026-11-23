@@ -44,8 +44,11 @@ export const v_b4902e = v_a7c0d4<FollowState>((v_bb8024, v_38715b) => ({
     const v_479f05 = await v_e84827.getItem(v_b6c376);
     const v_11ea7b = v_479f05 ? JSON.parse(v_479f05) : [];
     let v_1e752a = [...v_694b7f.follows()];
+
     const v_493eec =
-      v_1ed7d9.getState().user?.id ?? v_b9d568;
+      v_1ed7d9.getState().apiUser?.id ??
+      v_1ed7d9.getState().user?.id ??
+      v_b9d568;
     v_11ea7b.forEach((v_b6c474) => {
       if (v_b6c474.action === "follow") {
         const v_5b4e12 = v_1e752a.some(
@@ -75,14 +78,21 @@ export const v_b4902e = v_a7c0d4<FollowState>((v_bb8024, v_38715b) => ({
   },
 
   isFollowing: (v_6e0fd3) => {
-    const v_ceb55a = v_1ed7d9.getState().user?.id;
+
+    const v_ceb55a =
+      v_1ed7d9.getState().apiUser?.id ??
+      v_1ed7d9.getState().user?.id;
     return v_38715b().follows.some(
       (v_8b5cd8) => v_8b5cd8.followerUserId === v_ceb55a && v_8b5cd8.followingCloneId === v_6e0fd3,
     );
   },
 
   toggleFollow: async (v_6e0fd3) => {
-    const v_ceb55a = v_1ed7d9.getState().user?.id ?? v_b9d568;
+
+    const v_ceb55a =
+      v_1ed7d9.getState().apiUser?.id ??
+      v_1ed7d9.getState().user?.id ??
+      v_b9d568;
     const v_c3c3b0 = v_38715b().follows.some(
       (v_8b5cd8) => v_8b5cd8.followerUserId === v_ceb55a && v_8b5cd8.followingCloneId === v_6e0fd3,
     );
@@ -175,7 +185,11 @@ export const v_b4902e = v_a7c0d4<FollowState>((v_bb8024, v_38715b) => ({
   },
 
   unfollowLocalForBlock: async (v_6e0fd3) => {
-    const v_ceb55a = v_1ed7d9.getState().user?.id ?? v_b9d568;
+
+    const v_ceb55a =
+      v_1ed7d9.getState().apiUser?.id ??
+      v_1ed7d9.getState().user?.id ??
+      v_b9d568;
     const v_e98932 = v_38715b().follows.length;
     const v_fecfe3 = v_38715b().follows.some(
       (v_8b5cd8) => v_8b5cd8.followerUserId === v_ceb55a && v_8b5cd8.followingCloneId === v_6e0fd3,
