@@ -23,6 +23,7 @@ const v_714568 = [
     items: [
       { path: "/oth-path", label: "Users" },
       { path: "/oth-path", label: "Clones" },
+      { path: "/homepage-personas", label: "홈페이지 페르소나" },
       { path: "/oth-path", label: "Feeds" },
       { path: "/messages", label: "Messages" },
       { path: "/otp", label: "OTP" },
