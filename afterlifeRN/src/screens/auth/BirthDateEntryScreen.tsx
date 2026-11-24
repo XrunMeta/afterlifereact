@@ -55,6 +55,7 @@ export default function v_cb9b4f({ onDone: v_7b5712 }: { onDone: () => void }) {
   const { t: v_8d41d7 } = v_772971();
   const v_d7d5a2 = v_1ed7d9((v_fd5f43) => v_fd5f43.logout);
   const v_2ca7e0 = v_1ed7d9((v_fd5f43) => v_fd5f43.accessToken);
+  const v_21f395 = v_1ed7d9((v_fd5f43) => v_fd5f43.patchApiUser);
 
   const [v_0eaaff, v_1bc832] = v_5ab095<number | null>(null);
   const [v_033a94, v_b48742] = v_5ab095<number | null>(null);
@@ -107,6 +108,9 @@ export default function v_cb9b4f({ onDone: v_7b5712 }: { onDone: () => void }) {
     v_ee9ec1(true);
     try {
       await v_b27ae9(v_2ca7e0, v_315245(v_0eaaff, v_033a94, v_087ffc));
+
+      v_21f395({ needsBirthDate: false });
+      v_ee9ec1(false);
       v_7b5712();
     } catch (v_49263d) {
       if (v_49263d instanceof v_84a859 && v_49263d.code === "UNDER_AGE") {
