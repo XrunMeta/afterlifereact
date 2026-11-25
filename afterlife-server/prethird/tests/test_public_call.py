@@ -203,3 +203,34 @@ def test_public_profile_drops_non_https_image():
     assert public_call.public_profile(b)["imageUrl"] is None
     assert public_call.public_profile(None) == {
         "name": None, "username": None, "description": None, "imageUrl": None}
+
+
+# ── 홈페이지 CF Pages 미리보기 출처 ────────────────────────────────────────────
+
+@pytest.mark.parametrize("origin,ok", [
+    ("https://site-x.example.invalid", True),
+    ("https://site-x.example.invalid", True),
+    ("https://site-x.example.invalid", True),
+    ("https://site-x.example.invalid", True),
+    ("https://site-x.example.invalid", False),          # 하위 도메인 한 단계만
+    ("https://site-x.example.invalid", False),          # 접미 붙여 속이기
+    ("https://site-x.example.invalid.evil.com", False),
+    ("http://site-x.example.invalid", False),       # http 불가
+    ("https://-site-x.example.invalid", False),
+    ("https://www.xrun.run", True),
+    ("", False),
+])
+def test_origin_allowed_preview(monkeypatch, origin, ok):
+    monkeypatch.delenv("PRETHIRD_PUBLIC_ORIGINS", raising=False)
+    assert public_call.origin_allowed(origin) is ok
+
+
+@pytest.mark.asyncio
+async def test_preview_origin_cors_and_frame_ancestors(monkeypatch):
+    monkeypatch.delenv("PRETHIRD_PUBLIC_ORIGINS", raising=False)
+    o = "https://site-x.example.invalid"
+    async with TestClient(TestServer(make_app())) as client:
+        r = await client.options("/offer", headers={"Origin": o, "Access-Control-Request-Method": "POST"})
+        assert r.status == 204 and r.headers["Access-Control-Allow-Origin"] == o
+        page = await client.get("/public/call")
+        assert "https://*.site-x.example.invalid" in page.headers["Content-Security-Policy"]

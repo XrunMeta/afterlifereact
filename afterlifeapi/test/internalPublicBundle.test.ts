@@ -66,14 +66,23 @@ v_469bf2("GET /oth-path", () => {
 });
 
 v_469bf2("CORS — 공개 웹 통화 출처", () => {
-  for (const v_f17108 of ["https://xrun.run", "https://www.xrun.run", "https://rtc.example.invalid"]) {
+  for (const v_f17108 of [
+    "https://xrun.run", "https://www.xrun.run", "https://rtc.example.invalid",
+    "https://site-x.example.invalid", "https://site-x.example.invalid",
+    "https://site-x.example.invalid",
+  ]) {
     v_23805a(`${v_f17108} 허용`, async () => {
       const v_8f00b9 = await v_1df298.fetch("http://localhost/health", { headers: { Origin: v_f17108 } });
       v_4d37e3(v_8f00b9.headers.get("Access-Control-Allow-Origin")).toBe(v_f17108);
     });
   }
-  v_23805a("다른 출처는 허용하지 않는다", async () => {
-    const v_8f00b9 = await v_1df298.fetch("http://localhost/health", { headers: { Origin: "https://evil.example" } });
-    v_4d37e3(v_8f00b9.headers.get("Access-Control-Allow-Origin")).toBeNull();
-  });
+  for (const v_f17108 of [
+    "https://evil.example", "https://site-x.example.invalid",
+    "https://site-x.example.invalid", "https://site-x.example.invalid.evil.com",
+  ]) {
+    v_23805a(`${v_f17108} 거부`, async () => {
+      const v_8f00b9 = await v_1df298.fetch("http://localhost/health", { headers: { Origin: v_f17108 } });
+      v_4d37e3(v_8f00b9.headers.get("Access-Control-Allow-Origin")).toBeNull();
+    });
+  }
 });
