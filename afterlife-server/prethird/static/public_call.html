@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<title>Afterlife 통화 체험</title>
+<!--
+  공개 웹 통화(로그인 없음) — www.xrun.run / xrun.run 에 iframe 으로 넣는다.
+    <iframe src="https://rtc.example.invalid/prethird/public/call"
+            allow="microphone; autoplay" style="width:100%;height:720px;border:0"></iframe>
+  디자인은 앱 그대로: 통화 전 = 홈 피드 카드(FeedCard), 연결 중 = DialingScreen, 통화 중 = CallScreen.
+  대화: 브라우저 음성인식(Web Speech API) → DataChannel {type:'say'} → 클론 영상·음성(WebRTC).
+  통화 끝: 통화 버튼을 누르거나 페이지를 떠날 때(hangup 신호 + 연결 닫기). 서버 상한 5분.
+  클론은 서버 env(PRETHIRD_PUBLIC_CLONE_ID)로 고정 — 이 페이지는 고르지 못한다.
+-->
+<style>
+  :root {
+    --zinc950: #09090b; --zinc900: #18181b; --zinc700: #3f3f46; --zinc400: #a1a1aa; --zinc300: #d4d4d8;
+    --white: #ffffff; --error: #ef4444; --speak-ok: #2fbf6b;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--zinc950); overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    color: var(--white); display: flex; align-items: center; justify-content: center;
+  }
+  button { font: inherit; border: 0; cursor: pointer; padding: 0; color: inherit; }
+  svg { display: block; }
+
+  .stage {
+    position: relative; height: 100%; width: 100%;
+    max-width: calc(100vh * 9 / 16); background: var(--zinc950); overflow: hidden;
+  }
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.on { display: block; }
+
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--zinc900); }
+  .grad-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 60%;
+    background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.3) 50%, rgba(0,0,0,.8) 100%); pointer-events: none; }
+  .grad-top { position: absolute; left: 0; right: 0; top: 0; height: 22%;
+    background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, rgba(0,0,0,.2) 60%, transparent 100%); pointer-events: none; }
+  .bottom { position: absolute; left: 0; right: 0; bottom: 24px; padding: 0 24px; }
+  .author-row { display: flex; align-items: center; gap: 6px; }
+  .author { font-size: 16px; font-weight: 700; }
+  .username { font-size: 13px; color: rgba(255,255,255,.8); margin-top: 2px; }
+  .profile-row { margin-bottom: 16px; }
+  .desc { font-size: 14px; line-height: 20px; margin: 0 0 12px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .call-btn { width: 100%; height: 56px; border-radius: 9999px; background: rgba(255,255,255,.95);
+    color: var(--zinc900); display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 16px; font-weight: 700; }
+  .call-btn:active { opacity: .8; }
+  .call-btn[disabled] { opacity: .5; cursor: default; }
+  .ai { display: inline-block; background: var(--zinc900); color: #fff; border-radius: 5px;
+    padding: 2px 8px; font-size: 12px; font-weight: 700; letter-spacing: .5px; line-height: 16px; }
+  .notice { margin: 0 0 10px; font-size: 12px; color: rgba(255,255,255,.7); text-align: center; }
+  .toast { position: absolute; left: 50%; top: 18%; transform: translateX(-50%);
+    background: rgba(0,0,0,.75); padding: 10px 16px; border-radius: 12px; font-size: 14px;
+    white-space: pre-line; text-align: center; z-index: 60; display: none; max-width: 85%; }
+  .toast.on { display: block; }
+
+  #dialing { background: var(--zinc950); z-index: 40; }
+  .d-info { position: absolute; top: 20%; left: 0; right: 0; text-align: center; padding: 0 24px; }
+  .d-name { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .d-sub { font-size: 13px; color: var(--zinc300); letter-spacing: 1px; line-height: 20px; white-space: pre-line; }
+  .d-avatar-wrap { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; transform: translate(-50%,-50%); }
+  .d-avatar { position: absolute; inset: 0; border-radius: 50%; background: var(--zinc700); object-fit: cover; width: 96px; height: 96px; }
+  .d-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(120,160,230,.6);
+    animation: ring 1.6s ease-out infinite; }
+  @keyframes ring { from { transform: scale(1); opacity: .5; } to { transform: scale(1.8); opacity: 0; } }
+  .d-actions { position: absolute; bottom: 14%; left: 0; right: 0; display: flex; justify-content: center; }
+  .round { border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .end64 { width: 64px; height: 64px; background: var(--error); }
+  .hang svg { transform: rotate(135deg); }
+
+  #call { background: var(--zinc950); }
+  #remote { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--zinc950); }
+  .call-grad { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,.2) 0%, transparent 40%, rgba(9,9,11,.5) 100%); }
+  .call-info { position: absolute; top: 24px; left: 0; right: 0; text-align: center; z-index: 10;
+    text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+  .call-name-row { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .call-name { font-size: 24px; font-weight: 700; }
+  .call-time { font-size: 16px; font-weight: 600; }
+  .controls { position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: 24px;
+    display: flex; justify-content: center; align-items: center; gap: 24px; z-index: 18; }
+  .ctl { width: 56px; height: 56px; background: rgba(24,24,27,.8); }
+  .ctl.danger { background: var(--error); }
+  .end72 { width: 72px; height: 72px; background: var(--error); box-shadow: 0 4px 12px rgba(239,68,68,.5);
+    transition: background-color .2s, box-shadow .2s; }
+  .end72.can-speak { background: var(--speak-ok); box-shadow: 0 4px 12px rgba(47,191,107,.5); }
+  .ctl-spacer { width: 56px; height: 56px; }
+  .exit { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: none; z-index: 70;
+    align-items: center; justify-content: center; flex-direction: column; gap: 12px; font-size: 15px; }
+  .exit.on { display: flex; }
+  .spinner { width: 32px; height: 32px; border-radius: 50%; border: 3px solid rgba(255,255,255,.3);
+    border-top-color: #fff; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <!-- 1. 홈 피드 카드 -->
+  <section id="home" class="screen on" aria-label="통화 전">
+    <img id="homeBg" class="bg" alt="" referrerpolicy="no-referrer">
+    <div class="grad-bottom"></div>
+    <div class="grad-top"></div>
+    <div class="bottom">
+      <div class="profile-row">
+        <div class="author-row"><span id="homeName" class="author"></span><span class="ai">AI</span></div>
+        <div id="homeUser" class="username"></div>
+      </div>
+      <p id="homeDesc" class="desc"></p>
+      <p id="homeNotice" class="notice"></p>
+      <button id="callBtn" class="call-btn" type="button" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <span>통화하기</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. 연결 중 -->
+  <section id="dialing" class="screen" aria-label="연결 중">
+    <div class="d-info">
+      <div id="dName" class="d-name"></div>
+      <div id="dSub" class="d-sub">전화 거는 중...</div>
+    </div>
+    <div class="d-avatar-wrap">
+      <div class="d-ring"></div>
+      <img id="dAvatar" class="d-avatar" alt="" referrerpolicy="no-referrer">
+    </div>
+    <div class="d-actions">
+      <button id="dialEnd" class="round end64 hang" type="button" aria-label="통화 종료">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. 통화 중 (내 카메라 없음) -->
+  <section id="call" class="screen" aria-label="통화 중">
+    <video id="remote" autoplay playsinline></video>
+    <div class="call-grad"></div>
+    <div class="call-info">
+      <div class="call-name-row"><span id="cName" class="call-name"></span><span class="ai">AI</span></div>
+      <div id="cTime" class="call-time">연결 중…</div>
+    </div>
+    <div class="controls">
+      <button id="micBtn" class="round ctl" type="button" aria-label="마이크 끄기">
+        <svg id="micOn" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <svg id="micOff" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <button id="endBtn" class="round end72 hang" type="button" aria-label="통화 종료">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </button>
+      <div class="ctl-spacer" aria-hidden="true"></div>
+    </div>
+    <div id="exit" class="exit"><div class="spinner"></div><div>종료 중...</div></div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const INFO_URL = new URL("info", location.href).toString();
+  const FACE_URL = new URL("face", location.href).toString();
+  const OFFER_URL = new URL("../offer", location.href).toString();
+  const CALL_CONFIG_URL = "https://edge-alt.example.invalid/oth-path";
+  const DEFAULT_ICE = [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.google.com:19302" }];
+  const SILENCE_MS = 1500;        
+  const ECHO_TAIL_MS = 900;       
+  const GREET_FALLBACK_MS = 9000; 
+
+  const $ = (id) => document.getElementById(id);
+  const screens = { home: $("home"), dialing: $("dialing"), call: $("call") };
+  const show = (name) => Object.entries(screens).forEach(([k, el]) => el.classList.toggle("on", k === name));
+
+  let info = { name: "", maxSec: 300 };
+  let toastTimer = null;
+  function toast(msg, ms = 3500) {
+    const t = $("toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), ms);
+  }
+
+  async function loadInfo() {
+    try {
+      const r = await fetch(INFO_URL, { cache: "no-store" });
+      const j = await r.json();
+      if (!r.ok || !j.enabled) throw new Error("disabled");
+      info = j;
+      const name = j.name || "";
+      $("homeName").textContent = name;
+      $("dName").textContent = name;
+      $("cName").textContent = name;
+      $("homeUser").textContent = j.username ? "@" + j.username : "";
+      $("homeDesc").textContent = j.description || "";
+      const img = j.imageUrl || FACE_URL;
+      $("homeBg").src = img;
+      $("dAvatar").src = img;
+      $("homeBg").onerror = () => { if ($("homeBg").src !== FACE_URL) $("homeBg").src = FACE_URL; };
+      $("dAvatar").onerror = () => { $("dAvatar").style.visibility = "hidden"; };
+      document.title = name ? `${name} · 통화 체험` : document.title;
+      $("homeNotice").textContent = `AI 클론과의 체험 통화예요 · 최대 ${Math.round((j.maxSec || 300) / 60)}분`;
+      $("callBtn").disabled = !SpeechRec;
+      if (!SpeechRec) $("homeNotice").textContent = "이 브라우저는 음성 인식을 지원하지 않아요. 크롬·사파리·엣지에서 열어주세요.";
+    } catch (e) {
+      $("homeNotice").textContent = "지금은 통화할 수 없어요. 잠시 후 다시 시도해 주세요.";
+      $("callBtn").disabled = true;
+    }
+  }
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, wantListen = false, recRunning = false, micMuted = false;
+  let pendingText = "", silenceTimer = null;
+
+  function canSpeakUpdate() {
+    const ok = !!(call && call.connected && wantListen && !micMuted && !call.cloneSpeaking);
+    $("endBtn").classList.toggle("can-speak", ok);
+    $("endBtn").setAttribute("aria-label", ok ? "통화 종료 (지금 말할 수 있음)" : "통화 종료");
+  }
+
+  function makeRec() {
+    const r = new SpeechRec();
+    r.lang = "ko-KR"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onstart = () => { recRunning = true; };
+    r.onresult = (ev) => {
+      if (!wantListen || micMuted || !call || call.cloneSpeaking) return;
+      let finals = "", interim = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const res = ev.results[i];
+        if (res.isFinal) finals += res[0].transcript; else interim += res[0].transcript;
+      }
+      if (finals.trim()) pendingText = (pendingText + " " + finals).trim();
+
+      clearTimeout(silenceTimer);
+      if (pendingText || interim.trim()) {
+        silenceTimer = setTimeout(() => {
+          const text = (pendingText || interim).trim();
+          pendingText = "";
+          if (text) sendSay(text);
+        }, SILENCE_MS);
+      }
+    };
+    r.onerror = (ev) => {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+        wantListen = false;
+        toast("마이크 권한이 필요해요.\n브라우저 주소창에서 마이크를 허용해 주세요.", 5000);
+        canSpeakUpdate();
+      }
+    };
+    r.onend = () => {
+      recRunning = false;
+
+      if (wantListen && !micMuted && call && !call.cloneSpeaking) setTimeout(startRec, 250);
+    };
+    return r;
+  }
+  function startRec() {
+    if (!SpeechRec || recRunning || !wantListen || micMuted || !call || call.cloneSpeaking) return;
+    try { rec = rec || makeRec(); rec.start(); } catch (_) {  }
+  }
+  function stopRec() {
+    clearTimeout(silenceTimer); pendingText = "";
+    if (rec && recRunning) { try { rec.abort(); } catch (_) {} }
+  }
+
+  let call = null; 
+
+  async function iceServers() {
+    try {
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 2500);
+      const r = await fetch(CALL_CONFIG_URL, { signal: ctl.signal });
+      const j = await r.json();
+      if (Array.isArray(j.iceServers) && j.iceServers.length) return j.iceServers;
+    } catch (_) {}
+    return DEFAULT_ICE;
+  }
+
+  function dcSend(obj) {
+    if (call && call.dc && call.dc.readyState === "open") {
+      try { call.dc.send(JSON.stringify(obj)); return true; } catch (_) {}
+    }
+    return false;
+  }
+  function sendSay(text) {
+    if (!call || !call.connected) return;
+    call.cloneSpeaking = true; 
+    stopRec(); canSpeakUpdate();
+    dcSend({ type: "say", text, seq: ++call.seq });
+
+    clearTimeout(call.resumeTimer);
+    call.resumeTimer = setTimeout(() => resumeListening(0), 30000);
+  }
+  function resumeListening(delayMs) {
+    if (!call) return;
+    clearTimeout(call.resumeTimer);
+    call.resumeTimer = setTimeout(() => {
+      if (!call) return;
+      call.cloneSpeaking = false; canSpeakUpdate(); startRec();
+    }, Math.max(0, delayMs));
+  }
+
+  function enterCallScreen() {
+    if (!call || call.inCall) return;
+    call.inCall = true;
+    clearTimeout(call.greetTimer);
+    show("call");
+    call.startedAt = Date.now();
+    const tick = () => {
+      const s = Math.floor((Date.now() - call.startedAt) / 1000);
+      $("cTime").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    };
+    tick(); call.timer = setInterval(tick, 1000);
+  }
+
+  function onDcMessage(ev) {
+    let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
+    if (!call) return;
+    if (m.type === "speech_start") {
+      call.cloneSpeaking = true; clearTimeout(call.resumeTimer);
+      stopRec(); canSpeakUpdate(); enterCallScreen();
+    } else if (m.type === "speech_end") {
+      const remain = typeof m.remaining_ms === "number" && m.remaining_ms >= 0 ? Math.min(m.remaining_ms, 15000) : 0;
+      enterCallScreen();
+      resumeListening(remain + ECHO_TAIL_MS);
+    } else if (m.type === "public_time_up") {
+      endCall(`체험 통화는 ${Math.round((m.max_sec || info.maxSec || 300) / 60)}분까지예요.\n다시 걸면 이어서 이야기할 수 있어요.`);
+    }
+  }
+
+  async function startCall() {
+    if (call) return;
+    $("callBtn").disabled = true;
+    $("dSub").textContent = "전화 거는 중...";
+    show("dialing");
+    call = { seq: 0, connected: false, cloneSpeaking: true, inCall: false };
+    const me = call;
+    wantListen = true;
+
+    if (SpeechRec) { try { rec = makeRec(); rec.start(); setTimeout(() => { if (call === me && call.cloneSpeaking) stopRec(); }, 300); } catch (_) {} }
+
+    try {
+      const pc = new RTCPeerConnection({ iceServers: await iceServers() });
+      me.pc = pc;
+      const dc = pc.createDataChannel("say");
+      me.dc = dc;
+      dc.onmessage = onDcMessage;
+      dc.onopen = () => {
+        if (call !== me) return;
+        me.connected = true;
+        dcSend({ type: "greet", seq: ++me.seq });
+        me.greetTimer = setTimeout(() => { if (call === me) { enterCallScreen(); resumeListening(0); } }, GREET_FALLBACK_MS);
+      };
+      pc.addTransceiver("video", { direction: "recvonly" });
+      pc.addTransceiver("audio", { direction: "recvonly" });
+      pc.ontrack = (e) => {
+        const v = $("remote");
+        if (v.srcObject !== e.streams[0]) { v.srcObject = e.streams[0]; v.play().catch(() => {}); }
+      };
+      pc.onconnectionstatechange = () => {
+        if (call !== me) return;
+        const st = pc.connectionState;
+        if (st === "failed") endCall("연결에 실패했어요.\n잠시 후 다시 시도해 주세요.");
+        else if (st === "closed" || st === "disconnected") {
+
+          if (st === "closed") endCall("통화가 종료됐어요.");
+          else setTimeout(() => { if (call === me && pc.connectionState !== "connected") endCall("통화가 끊겼어요."); }, 5000);
+        }
+      };
+
+      await pc.setLocalDescription(await pc.createOffer());
+
+      await new Promise((res) => {
+        if (pc.iceGatheringState === "complete") return res();
+        const t = setTimeout(res, 3000);
+        pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); res(); } });
+      });
+      if (call !== me) return;
+      const resp = await fetch(OFFER_URL, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "offer", sdp: pc.localDescription.sdp, public: true, user_lang: "ko" }),
+      });
+      if (call !== me) return;
+      if (!resp.ok) {
+        let code = ""; try { code = (await resp.json()).error || ""; } catch (_) {}
+        const msg = code === "busy" ? "지금은 통화 중인 분이 많아요.\n잠시 후 다시 시도해 주세요."
+          : code === "rate_limited" ? "체험 통화 횟수를 다 썼어요.\n한 시간 뒤에 다시 걸어주세요."
+          : "지금은 연결이 어려워요.\n잠시 후 다시 시도해 주세요.";
+        return endCall(msg);
+      }
+      const ans = await resp.json();
+      await pc.setRemoteDescription({ type: ans.type, sdp: ans.sdp });
+    } catch (e) {
+      if (call === me) endCall("연결에 실패했어요.\n잠시 후 다시 시도해 주세요.");
+    }
+  }
+
+  function teardown() {
+    if (!call) return;
+    const c = call; call = null;
+    wantListen = false; stopRec();
+    clearInterval(c.timer); clearTimeout(c.resumeTimer); clearTimeout(c.greetTimer);
+    try { if (c.dc && c.dc.readyState === "open") c.dc.send(JSON.stringify({ type: "hangup" })); } catch (_) {}
+    try { c.pc && c.pc.close(); } catch (_) {}
+    const v = $("remote"); try { v.pause(); } catch (_) {} v.srcObject = null;
+  }
+
+  function endCall(message) {
+    if (!call) return;
+    const wasInCall = call.inCall;
+    $("exit").classList.add("on");
+    teardown();
+    setTimeout(() => {
+      $("exit").classList.remove("on");
+      show("home");
+      $("cTime").textContent = "연결 중…";
+      $("endBtn").classList.remove("can-speak");
+      $("callBtn").disabled = !SpeechRec;
+      if (message) toast(message);
+      else if (wasInCall) toast("통화가 종료됐어요.");
+    }, 250);
+  }
+
+  $("callBtn").addEventListener("click", startCall);
+  $("dialEnd").addEventListener("click", () => endCall(""));
+  $("endBtn").addEventListener("click", () => endCall(""));
+  $("micBtn").addEventListener("click", () => {
+    micMuted = !micMuted;
+    $("micBtn").classList.toggle("danger", micMuted);
+    $("micOn").style.display = micMuted ? "none" : "";
+    $("micOff").style.display = micMuted ? "" : "none";
+    $("micBtn").setAttribute("aria-label", micMuted ? "마이크 켜기" : "마이크 끄기");
+    if (micMuted) stopRec(); else startRec();
+    canSpeakUpdate();
+  });
+
+  window.addEventListener("pagehide", teardown);
+  window.addEventListener("beforeunload", teardown);
+
+  loadInfo();
+})();
+</script>
+</body>
+</html>
