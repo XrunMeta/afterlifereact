@@ -2138,6 +2138,9 @@ def make_app(pipeline_factory: Optional[Callable] = None) -> web.Application:
     # 공개 웹 통화 페이지(iframe)·정보·사진 — public_call.py
     public_call.register_public_routes(
         app, str(pathlib.Path(__file__).resolve().parents[1] / "static"), _fetch_face)
+    # 공개 웹 채팅 — xrunhomepage26 CloneDemo 가 호출 (XR-1121).
+    import public_chat
+    public_chat.register_public_chat_routes(app)
 
     if os.environ.get("PRETHIRD_VERIFY_ENABLED") == "1":
         from chat_endpoint import register_verify_routes
