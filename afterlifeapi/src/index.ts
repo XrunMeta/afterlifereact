@@ -76,9 +76,15 @@ const v_9ebb7a = new Set<string>([
   "https://site-x.example.invalid",
   "https://console2.example.invalid",
   "https://console-preview2.example.invalid",
+
+  "https://xrun.run",
+  "https://www.xrun.run",
+  "https://rtc.example.invalid",
 ]);
 const v_b5d625 = /^https:\/\/[a-z0-9-]+\.afterlife-admin\.pages\.dev$/;
 const v_e00aa1 = /^https:\/\/[a-z0-9-]+\.xrun-admin\.pages\.dev$/;
+
+const v_074060 = /^https:\/\/([a-z0-9-]+\.)?xrun-homepage\.pages\.dev$/;
 
 v_466992.use(
   "*",
@@ -88,6 +94,7 @@ v_466992.use(
       if (v_9ebb7a.has(v_f17108)) return v_f17108;
       if (v_b5d625.test(v_f17108)) return v_f17108;
       if (v_e00aa1.test(v_f17108)) return v_f17108;
+      if (v_074060.test(v_f17108)) return v_f17108;
       return null;
     },
     credentials: true,

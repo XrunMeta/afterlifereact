@@ -75,6 +75,10 @@ class Session:
         self.allowed_sec = 0        # bundle allowedSec (fail-closed 0 = 통화 불가)
         self.credit_guard = None    # CreditGuard | None — greet 시점에 부착, cleanup에서 cancel
         self.max_end_at_ms = 0      # 서버가 준 절대 데드라인(epoch ms). 로컬 재계산 금지.
+        # --- 공개 웹 통화(www.xrun.run iframe · 로그인 없음) ---
+        # True 면 클론은 서버 env 로 고정, 학습·대화기록·과금·얼굴 처리를 모두 끈다(public_call.py).
+        self.is_public = False
+        self.public_timer = None    # asyncio.Task | None — 통화 시간 상한 타이머, 종료 시 cancel
         self.busy_lock = asyncio.Lock()  # say/speak/greet/react 상호배제(동시 트랙 push 방지, §6.2)
         self.pending_react = None    # 발화 중 도착한 react 단일 대기 슬롯(dict|None, latest-wins)
 
@@ -102,3 +106,7 @@ class SessionManager:
 
     def count(self) -> int:
         return len(self._sessions)
+
+    def count_public(self) -> int:
+        """공개 웹 통화 세션 수 — 동시 접속 상한 판정용."""
+        return sum(1 for s in self._sessions.values() if getattr(s, "is_public", False))

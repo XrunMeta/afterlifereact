@@ -25,6 +25,7 @@ import { v_7f766f } from "./pages/FaceRecognitionPage";
 import { v_4fbbee } from "./pages/FaceAnimationBenchmarkPage";
 import { v_d3670a } from "./pages/VerifyLabPage";
 import v_5bca36 from "./pages/ConversationsPage";
+import { v_2ad6b6 } from "./pages/HomepagePersonasPage";
 
 function v_4c0c15({ children: v_21f619 }: { children: v_4a8ba2 }) {
   return (
@@ -63,6 +64,7 @@ function v_6540c3() {
         <Route path="/crashes" element={<ProtectedLayout><CrashReportsPage /></ProtectedLayout>} />
         <Route path="/face-recognition" element={<ProtectedLayout><FaceRecognitionPage /></ProtectedLayout>} />
         <Route path="/face-animation-benchmark" element={<ProtectedLayout><FaceAnimationBenchmarkPage /></ProtectedLayout>} />
+        <Route path="/homepage-personas" element={<ProtectedLayout><HomepagePersonasPage /></ProtectedLayout>} />
         <Route
           path="/oth-path"
           element={
