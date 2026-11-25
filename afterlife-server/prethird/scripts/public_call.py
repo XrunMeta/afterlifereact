@@ -13,8 +13,10 @@
   PRETHIRD_PUBLIC_MAX_SEC          1통화 최대 초 (기본 300)
   PRETHIRD_PUBLIC_MAX_CONCURRENT   동시 공개 통화 수 (기본 2)
   PRETHIRD_PUBLIC_IP_PER_HOUR      IP 당 시간당 통화 시작 수 (기본 5)
-  PRETHIRD_PUBLIC_ORIGINS          CORS·iframe 허용 출처, 쉼표 구분
-                                   (기본 https://xrun.run,https://www.xrun.run)
+  PRETHIRD_PUBLIC_ORIGINS          CORS·iframe 허용 출처, 쉼표 구분. "https://*.도메인" 은 하위 도메인 한 단계
+                                   (기본 https://xrun.run,https://www.xrun.run,
+                                    https://site-x.example.invalid,https://*.site-x.example.invalid
+                                    — 뒤 둘은 홈페이지 CF Pages preview·브랜치·배포별 미리보기 주소)
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import time
 from collections import deque
 from typing import Callable, Optional
@@ -31,7 +34,14 @@ from aiohttp import web
 
 log = logging.getLogger("prethird.public_call")
 
-DEFAULT_ORIGINS = ("https://xrun.run", "https://www.xrun.run")
+DEFAULT_ORIGINS = (
+    "https://xrun.run",
+    "https://www.xrun.run",
+    # 홈페이지(xrunhomepage26) CF Pages 미리보기 — preview.·브랜치명.·배포해시. 가 매번 달라 와일드카드.
+    "https://site-x.example.invalid",
+    "https://*.site-x.example.invalid",
+)
+_LABEL_RE = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
 WINDOW_SEC = 3600
 BUNDLE_TIMEOUT_S = 8.0
 INFO_TTL_SEC = 300
@@ -77,6 +87,26 @@ def allowed_origins() -> tuple[str, ...]:
         return DEFAULT_ORIGINS
     items = tuple(o.strip().rstrip("/") for o in raw.split(",") if o.strip())
     return items or DEFAULT_ORIGINS
+
+
+def origin_allowed(origin: str) -> bool:
+    """허용 출처인가. "https://*.host" 항목은 하위 도메인 정확히 한 단계만(점 포함 금지) 허용."""
+    origin = (origin or "").rstrip("/").lower()
+    if not origin:
+        return False
+    for entry in allowed_origins():
+        entry = entry.lower()
+        if "://*." in entry:
+            scheme, host = entry.split("://*.", 1)
+            prefix = scheme + "://"
+            suffix = "." + host
+            if origin.startswith(prefix) and origin.endswith(suffix):
+                label = origin[len(prefix):-len(suffix)]
+                if _LABEL_RE.match(label):
+                    return True
+        elif origin == entry:
+            return True
+    return False
 
 
 def client_ip(request: web.Request) -> str:
@@ -211,7 +241,7 @@ def make_cors_middleware():
     @web.middleware
     async def cors_mw(request: web.Request, handler):
         origin = (request.headers.get("Origin") or "").rstrip("/")
-        allowed = origin in allowed_origins()
+        allowed = origin_allowed(origin)
         cors_path = request.path in CORS_PATHS
         if cors_path and request.method == "OPTIONS" and allowed:
             return web.Response(status=204, headers={
