@@ -132,12 +132,20 @@ def register_public_chat_routes(app: web.Application) -> None:
         system_messages = bundle_to_messages(bundle, speaker=None)
         final_messages = system_messages + messages
 
-        resp = web.StreamResponse(status=200, headers={
+        # SSE 응답은 prepare() 가 헤더를 즉시 전송해 미들웨어가 나중에 CORS 헤더를
+        # 추가할 기회가 없다 — 여기서 직접 넣는다(브라우저 fetch 가 CORS 로 블록되는
+        # 2026-11-25 preview·production 사고). json_response/404 쪽은 미들웨어가 처리.
+        headers = {
             "Content-Type": "text/event-stream",
             "Cache-Control": "no-cache",
             "X-Accel-Buffering": "no",
-        })
-        # CORS 헤더는 public_call 미들웨어가 CORS_PATHS 기반으로 추가한다.
+        }
+        origin = (request.headers.get("Origin") or "").rstrip("/")
+        if origin and public_call.origin_allowed(origin):
+            headers["Access-Control-Allow-Origin"] = origin
+            headers["Vary"] = "Origin"
+
+        resp = web.StreamResponse(status=200, headers=headers)
         await resp.prepare(request)
 
         async def send(event: str, data: dict) -> None:
