@@ -89,12 +89,59 @@ async def test_chat_success_sse(public_env):
                                  headers={"Origin": ORIGIN})
         assert resp.status == 200
         assert resp.headers["Content-Type"].startswith("text/event-stream")
-        # CORS 헤더가 붙었는지 (public_call 미들웨어가 /public/chat 를 포함하는지)
+        # SSE 응답은 prepare() 가 헤더를 즉시 보내므로 핸들러가 직접 CORS 헤더를
+        # 포함해야 한다(미들웨어로는 못 붙음). 2026-11-25 preview/production 사고 회귀 방지.
         assert resp.headers.get("Access-Control-Allow-Origin") == ORIGIN
+        assert resp.headers.get("Vary") == "Origin"
         body = await resp.text()
         assert "event: token" in body
         assert "event: done" in body
         assert "안녕" in body
+
+def test_default_public_system_prompt_mentions_core_brands():
+    """기본 프롬프트에 윤정·존댓말·XRUN·Afterlife·XFACE 키워드가 들어있어야 한다."""
+    sp = public_chat._public_system_prompt()
+    for kw in ("윤정", "존댓말", "XRUN", "Afterlife", "XFACE"):
+        assert kw in sp, f"missing keyword: {kw}"
+
+def test_public_system_prompt_env_override(monkeypatch):
+    monkeypatch.setenv("PRETHIRD_PUBLIC_CHAT_SYSTEM_PROMPT", "CUSTOM PROMPT")
+    assert public_chat._public_system_prompt() == "CUSTOM PROMPT"
+    monkeypatch.setenv("PRETHIRD_PUBLIC_CHAT_SYSTEM_PROMPT", "   ")  # 공백만 → 폴백
+    assert "윤정" in public_chat._public_system_prompt()
+
+@pytest.mark.asyncio
+async def test_chat_prepends_public_system_prompt(public_env, monkeypatch):
+    """공개 프롬프트가 bundle persona 앞에 끼워져 LLM 에 넘어가는지."""
+    captured: list = []
+
+    async def capture_stream(messages, model=None, temperature=None):
+        captured.extend(messages)
+        for tok in ("ok",):
+            yield tok
+
+    monkeypatch.setattr(public_chat, "chat_stream", capture_stream)
+    app = make_app()
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.post("/public/chat",
+                                 json={"messages": [{"role": "user", "content": "안녕"}]})
+        assert resp.status == 200
+        await resp.text()
+    system_msgs = [m for m in captured if m["role"] == "system"]
+    assert any("윤정" in m["content"] for m in system_msgs), "public prompt not injected"
+    # bundle_to_messages fake 는 content="sys" 를 반환 → 두 system 메시지 공존 확인
+    assert any(m["content"] == "sys" for m in system_msgs), "bundle persona lost"
+
+@pytest.mark.asyncio
+async def test_chat_sse_cors_rejects_unknown_origin(public_env):
+    """허용 origin 이 아니면 SSE 응답에 Access-Control-Allow-Origin 이 붙지 않는다."""
+    app = make_app()
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.post("/public/chat",
+                                 json={"messages": [{"role": "user", "content": "x"}]},
+                                 headers={"Origin": "https://evil.example"})
+        assert resp.status == 200
+        assert "Access-Control-Allow-Origin" not in resp.headers
 
 @pytest.mark.asyncio
 async def test_chat_rate_limit(public_env, monkeypatch):
