@@ -234,3 +234,38 @@ async def test_preview_origin_cors_and_frame_ancestors(monkeypatch):
         assert r.status == 204 and r.headers["Access-Control-Allow-Origin"] == o
         page = await client.get("/public/call")
         assert "https://*.site-x.example.invalid" in page.headers["Content-Security-Policy"]
+
+
+# ── 통화 페이지: 마이크 권한은 통화당 한 번만 ───────────────────────────────
+# 음성인식(SpeechRecognition)은 턴마다 껐다 켜진다. 열어 둔 마이크가 없으면 사파리 등은
+# 켤 때마다 권한을 다시 묻는다 → 통화 시작 때 getUserMedia 로 한 번 잡고 끝날 때 놓는다.
+def _call_page_script():
+    html = (pathlib.Path(__file__).resolve().parents[1] / "static" / "public_call.html").read_text(encoding="utf-8")
+    return html.split("<script>", 1)[1].split("</script>", 1)[0]
+
+
+def _fn_body(src, name):
+    start = src.index(f"function {name}(")
+    depth, i = 0, src.index("{", start)
+    for j in range(i, len(src)):
+        depth += {"{": 1, "}": -1}.get(src[j], 0)
+        if depth == 0:
+            return src[i:j + 1]
+    raise AssertionError(f"{name} 끝을 못 찾음")
+
+
+def test_call_page_holds_mic_once_per_call():
+    js = _call_page_script()
+    start = _fn_body(js, "startCall")
+    assert "holdMic(" in start, "통화 시작 때 마이크를 한 번 잡아야 한다"
+    hold = _fn_body(js, "holdMic")
+    assert "getUserMedia" in hold
+    # 턴마다 다시 잡지 않는다: 음성인식 재시작 경로에서는 getUserMedia 를 부르지 않는다
+    for name in ("startRec", "resumeListening", "makeRec"):
+        assert "getUserMedia" not in _fn_body(js, name)
+
+
+def test_call_page_releases_mic_on_teardown():
+    js = _call_page_script()
+    assert "releaseMic(" in _fn_body(js, "teardown")
+    assert ".stop()" in _fn_body(js, "releaseMic")
