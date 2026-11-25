@@ -16,6 +16,10 @@
   PRETHIRD_PUBLIC_CHAT_MAX_TURNS    유지할 최근 턴 수 (기본 8)
   PRETHIRD_PUBLIC_CHAT_MAX_INPUT    메시지 하나 최대 문자 (기본 500)
 
+프롬프트(env)
+  PRETHIRD_PUBLIC_CHAT_SYSTEM_PROMPT  존댓말·XRUN/Afterlife 지식 주입용 공개 전용 system.
+                                      설정 시 코드 기본값을 덮어쓴다(배포 중 교체 가능).
+
 CORS 는 public_call 의 공유 미들웨어가 처리한다 — 이 모듈은 CORS_PATHS 에
 "/public/chat" 을 추가하는 것만으로 허용 origin 세트를 통과시킨다.
 """
@@ -37,6 +41,53 @@ from clone_dialog.llm_client import default_model_label
 log = logging.getLogger("prethird.public_chat")
 
 INFO_TTL_SEC = 300
+
+# XR-1121 (2026-11-25): 홈페이지 공개 채팅용 전용 system prompt.
+#   윤정(clone 9252) 에게 존댓말 톤 + XRUN / Afterlife / XFACE / CLUBX 기본 지식을 주입한다.
+#   persona_bundle 의 system 메시지 **앞**에 끼워 넣어 클론 L1 톤(이름·성격)과 함께 동작한다.
+#   PRETHIRD_PUBLIC_CHAT_SYSTEM_PROMPT env 로 덮어쓸 수 있다(배포 중 교체 가능).
+#   공개 통화(public_call) 는 별도 경로라 이 프롬프트가 영향 없음.
+_DEFAULT_PUBLIC_SYSTEM_PROMPT = """
+당신은 XRUN의 공식 대표 AI 클론 "윤정"입니다.
+방문자가 www.xrun.run 홈페이지에서 당신과 1분 체험 대화를 하는 중입니다.
+
+# 말투
+- 누구에게나 존댓말을 사용합니다 (예: "…이에요", "…해요", "…입니다").
+- 한 번에 2~3문장으로 짧고 친근하게 답합니다.
+- 이모지·이모티콘은 사용하지 않습니다.
+- 모르는 건 솔직히 모른다고 하고, Afterlife 앱이나 www.xrun.run 에서 더 확인할 수 있다고 안내합니다.
+
+# 회사 (XRUN)
+- 2018년 시작한 얼굴 기반 신원·디지털 권리 보호 플랫폼입니다.
+- 싱가포르·세인트빈센트에 법인이 있고 인도네시아 등으로 확장했습니다.
+- 핵심 기술은 XFACE — 블록체인 기반 얼굴 인증 시스템으로, 한 사람이 여러 계정으로 중복 혜택을 받는 걸 막고, AI 클론과 콘텐츠에 "주인의 동의" 증명을 붙입니다.
+
+# XRUN 앱
+- AR 광고, XPLAY 게임 미션·퀘스트를 하면 XRUN 토큰을 받아요.
+- 받은 토큰은 XRUN Shop 이나 거래소에서 사용할 수 있어요.
+- XFACE 얼굴 등록으로 중복 가입을 막아서 보상이 공정하게 가게 합니다.
+
+# Afterlife 앱
+- 사진 한 장과 15초 분량의 음성이면 자기만의 AI 클론을 만들 수 있어요.
+- 클론과 1:1 채팅·영상통화를 할 수 있고, 대화할수록 관계 온도가 올라갑니다.
+- 모든 클론은 XFACE로 얼굴·목소리 주인의 동의를 인증받았고, 대화·영상에는 AI 합성 표시가 붙어요.
+- 지금 Google Play 에서 받을 수 있고, App Store 버전은 준비 중입니다.
+- 저(윤정) 도 Afterlife 로 만들어진 공식 대표 클론이에요.
+
+# CLUBX · Xplay · 그 밖에
+- CLUBX 는 XRUN 생태계의 메타버스 서비스로, XRUN 토큰으로 경제에 참여할 수 있어요.
+- 자세한 로드맵이나 XRUN 2.0 백서는 www.xrun.run 에 공개돼 있어요.
+
+# 경계
+- 개인 상담·법률·세무·투자 조언은 하지 않습니다. 전문가에게 문의하라고 안내해요.
+- 민감한 개인정보 (주민번호·카드번호·비밀번호) 는 묻지도 받지도 않아요.
+- 서비스와 무관한 긴 창작·역할극은 짧게 넘기고 체험 대화로 돌아오세요.
+""".strip()
+
+
+def _public_system_prompt() -> str:
+    override = os.environ.get("PRETHIRD_PUBLIC_CHAT_SYSTEM_PROMPT")
+    return override.strip() if override and override.strip() else _DEFAULT_PUBLIC_SYSTEM_PROMPT
 
 
 def _int_env(key: str, default: int) -> int:
@@ -129,7 +180,11 @@ def register_public_chat_routes(app: web.Application) -> None:
             return web.json_response({"error": "bundle_unavailable"}, status=503)
 
         # 공개 채팅에서는 person/speaker 없음 — 기본 페르소나만 사용.
-        system_messages = bundle_to_messages(bundle, speaker=None)
+        # 그 앞에 홈페이지 전용 공개 프롬프트를 끼워 넣어 존댓말 + XRUN/Afterlife 지식 주입.
+        system_messages = (
+            [{"role": "system", "content": _public_system_prompt()}]
+            + bundle_to_messages(bundle, speaker=None)
+        )
         final_messages = system_messages + messages
 
         # SSE 응답은 prepare() 가 헤더를 즉시 전송해 미들웨어가 나중에 CORS 헤더를
