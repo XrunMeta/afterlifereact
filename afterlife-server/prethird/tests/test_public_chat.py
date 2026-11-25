@@ -1,0 +1,132 @@
+"""공개 웹 채팅(/public/chat) — IP 레이트·clone_id 고정·SSE·disabled·400 케이스."""
+import sys
+import pathlib
+import pytest
+from aiohttp.test_utils import TestClient, TestServer
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
+import public_call  # noqa: E402
+import public_chat  # noqa: E402
+import signaling  # noqa: E402
+from signaling import make_app  # noqa: E402
+
+ORIGIN = "https://www.xrun.run"
+
+async def _fake_stream(_messages, model=None, temperature=None):
+    for tok in ("안녕", "하세요", "!"):
+        yield tok
+
+@pytest.fixture
+def public_env(monkeypatch):
+    monkeypatch.setenv("PRETHIRD_PUBLIC_CLONE_ID", "9252")
+    monkeypatch.setenv("PRETHIRD_API_BASE", "https://oth-path.example")
+    monkeypatch.setenv("ORCH_SECRET", "s3cret")
+    monkeypatch.delenv("PRETHIRD_PUBLIC_CHAT_IP_PER_HOUR", raising=False)
+
+    async def fake_bundle(api, cid, secret):
+        return {"personaBundle": {"persona": {"displayName": "윤정"}}}
+
+    monkeypatch.setattr(public_call, "fetch_public_bundle", fake_bundle)
+    monkeypatch.setattr(public_chat, "chat_stream", _fake_stream)
+    monkeypatch.setattr(public_chat, "bundle_to_messages", lambda b, **k: [{"role": "system", "content": "sys"}])
+
+# ── 순수 함수 ───────────────────────────────────────────────────────────────
+
+def test_normalize_messages_filters_and_truncates(monkeypatch):
+    monkeypatch.setenv("PRETHIRD_PUBLIC_CHAT_MAX_INPUT", "10")
+    monkeypatch.setenv("PRETHIRD_PUBLIC_CHAT_MAX_TURNS", "3")
+    raw = [
+        {"role": "system", "content": "무시"},
+        {"role": "user", "content": "1"},
+        {"role": "user", "content": "2345678901234567890"},  # 10자 자름
+        {"role": "assistant", "content": "   "},  # 빈값 제거
+        {"role": "user", "content": "마지막"},
+    ]
+    out = public_chat._normalize_messages(raw)
+    # system 제외, 빈값 제외, 마지막 3개만 (max_turns), 그 다음 길이 자름
+    assert all(m["role"] in ("user", "assistant") for m in out)
+    assert out[-1] == {"role": "user", "content": "마지막"}
+    assert any(m["content"] == "2345678901" for m in out)
+
+def test_normalize_messages_empty():
+    assert public_chat._normalize_messages(None) == []
+    assert public_chat._normalize_messages("nope") == []
+    assert public_chat._normalize_messages([]) == []
+
+# ── 엔드포인트 ───────────────────────────────────────────────────────────────
+
+@pytest.mark.asyncio
+async def test_chat_disabled_returns_404(monkeypatch):
+    monkeypatch.delenv("PRETHIRD_PUBLIC_CLONE_ID", raising=False)
+    app = make_app()
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.post("/public/chat", json={"messages": [{"role": "user", "content": "hi"}]})
+        assert resp.status == 404
+        assert (await resp.json())["error"] == "public_disabled"
+
+@pytest.mark.asyncio
+async def test_chat_rejects_missing_user_message(public_env):
+    app = make_app()
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.post("/public/chat", json={"messages": [{"role": "assistant", "content": "bot"}]})
+        assert resp.status == 400
+        assert (await resp.json())["error"] == "no_user_message"
+
+@pytest.mark.asyncio
+async def test_chat_rejects_invalid_body(public_env):
+    app = make_app()
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.post("/public/chat", data="not json",
+                                 headers={"Content-Type": "application/json"})
+        assert resp.status == 400
+
+@pytest.mark.asyncio
+async def test_chat_success_sse(public_env):
+    app = make_app()
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.post("/public/chat",
+                                 json={"messages": [{"role": "user", "content": "안녕"}]},
+                                 headers={"Origin": ORIGIN})
+        assert resp.status == 200
+        assert resp.headers["Content-Type"].startswith("text/event-stream")
+        # CORS 헤더가 붙었는지 (public_call 미들웨어가 /public/chat 를 포함하는지)
+        assert resp.headers.get("Access-Control-Allow-Origin") == ORIGIN
+        body = await resp.text()
+        assert "event: token" in body
+        assert "event: done" in body
+        assert "안녕" in body
+
+@pytest.mark.asyncio
+async def test_chat_rate_limit(public_env, monkeypatch):
+    monkeypatch.setenv("PRETHIRD_PUBLIC_CHAT_IP_PER_HOUR", "1")
+    app = make_app()
+    async with TestClient(TestServer(app)) as client:
+        payload = {"messages": [{"role": "user", "content": "x"}]}
+        r1 = await client.post("/public/chat", json=payload)
+        assert r1.status == 200
+        r2 = await client.post("/public/chat", json=payload)
+        assert r2.status == 429
+        assert (await r2.json())["error"] == "rate_limited"
+
+@pytest.mark.asyncio
+async def test_chat_bundle_unavailable(public_env, monkeypatch):
+    async def none_bundle(*a, **k):
+        return None
+    monkeypatch.setattr(public_call, "fetch_public_bundle", none_bundle)
+    app = make_app()
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.post("/public/chat",
+                                 json={"messages": [{"role": "user", "content": "hi"}]})
+        assert resp.status == 503
+        assert (await resp.json())["error"] == "bundle_unavailable"
+
+@pytest.mark.asyncio
+async def test_chat_cors_options(public_env):
+    app = make_app()
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.options("/public/chat",
+                                    headers={"Origin": ORIGIN,
+                                             "Access-Control-Request-Method": "POST"})
+        assert resp.status == 204
+        assert resp.headers["Access-Control-Allow-Origin"] == ORIGIN
+        assert "POST" in resp.headers["Access-Control-Allow-Methods"]

@@ -47,7 +47,8 @@ BUNDLE_TIMEOUT_S = 8.0
 INFO_TTL_SEC = 300
 
 # CORS 를 붙이는 경로(nginx 가 /prethird 를 떼고 넘긴 경로 기준).
-CORS_PATHS = ("/offer", "/healthz", "/public/info", "/public/face")
+#   /public/chat 은 public_chat.py 의 엔드포인트. 같은 origin 세트를 공유한다.
+CORS_PATHS = ("/offer", "/healthz", "/public/info", "/public/face", "/public/chat")
 # 얼굴 처리용 DC 메시지 — 공개 통화에서는 받아도 버린다.
 FACE_DC_TYPES = frozenset({"turn_face", "face_consent", "face_event"})
 
