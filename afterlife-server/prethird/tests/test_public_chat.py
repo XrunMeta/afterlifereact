@@ -89,12 +89,25 @@ async def test_chat_success_sse(public_env):
                                  headers={"Origin": ORIGIN})
         assert resp.status == 200
         assert resp.headers["Content-Type"].startswith("text/event-stream")
-        # CORS 헤더가 붙었는지 (public_call 미들웨어가 /public/chat 를 포함하는지)
+        # SSE 응답은 prepare() 가 헤더를 즉시 보내므로 핸들러가 직접 CORS 헤더를
+        # 포함해야 한다(미들웨어로는 못 붙음). 2026-11-25 preview/production 사고 회귀 방지.
         assert resp.headers.get("Access-Control-Allow-Origin") == ORIGIN
+        assert resp.headers.get("Vary") == "Origin"
         body = await resp.text()
         assert "event: token" in body
         assert "event: done" in body
         assert "안녕" in body
+
+@pytest.mark.asyncio
+async def test_chat_sse_cors_rejects_unknown_origin(public_env):
+    """허용 origin 이 아니면 SSE 응답에 Access-Control-Allow-Origin 이 붙지 않는다."""
+    app = make_app()
+    async with TestClient(TestServer(app)) as client:
+        resp = await client.post("/public/chat",
+                                 json={"messages": [{"role": "user", "content": "x"}]},
+                                 headers={"Origin": "https://evil.example"})
+        assert resp.status == 200
+        assert "Access-Control-Allow-Origin" not in resp.headers
 
 @pytest.mark.asyncio
 async def test_chat_rate_limit(public_env, monkeypatch):
