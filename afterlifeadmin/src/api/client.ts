@@ -596,6 +596,39 @@ export const v_05a921 = {
   deleteCrashReport: (v_389afb) =>
     v_576f5a<{ ok: true }>(`/oth-path${v_389afb}`, { method: "DELETE" }),
 
+  getHomepagePersonas: () =>
+    v_576f5a<{
+      items: Array<{
+        cloneId: number;
+        enabled: 0 | 1;
+        greeting: string | null;
+        sortOrder: number;
+        updatedAt: number;
+        name: string;
+        username: string;
+        avatarUrl: string | null;
+        deletionState: string;
+        adminSuspendedAt: number | null;
+      }>;
+    }>(`/oth-path`),
+  addHomepagePersona: (v_4d33b2) =>
+    v_576f5a<{ ok: true; cloneId: number }>(`/oth-path`, {
+      method: "POST",
+      body: JSON.stringify(v_4d33b2),
+    }),
+  updateHomepagePersona: (
+    v_6e0fd3,
+    v_4d33b2,
+  ) =>
+    v_576f5a<{ ok: true }>(`/oth-path${v_6e0fd3}`, {
+      method: "PATCH",
+      body: JSON.stringify(v_4d33b2),
+    }),
+  deleteHomepagePersona: (v_6e0fd3) =>
+    v_576f5a<{ ok: true; deleted: number }>(`/oth-path${v_6e0fd3}`, {
+      method: "DELETE",
+    }),
+
   getConversations: (v_f4fb5e) =>
     v_576f5a<{
       user_id: number | null;
