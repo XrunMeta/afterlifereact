@@ -25,6 +25,7 @@ from json import dumps as _json_dumps
 from call_lifecycle import call_greeted
 from credit_guard import CreditGuard, DEFAULT_WARN_OFFSETS_SEC
 from filler_cache import filler_cache_dest, prune_stale_fillers
+import public_call
 
 REF_VOICES_ROOT = os.environ.get(
     "PRETHIRD_REF_VOICES_ROOT",
@@ -1336,6 +1337,15 @@ def _make_dc_handler(sess, channel):
         except (ValueError, TypeError):
             return
         mtype = data.get("type")
+        # 공개 웹 통화: 얼굴 처리 메시지는 버리고, hangup 은 바로 끊는다(페이지 이탈·통화 버튼).
+        if getattr(sess, "is_public", False):
+            if mtype in public_call.FACE_DC_TYPES:
+                return
+            if mtype == "hangup":
+                _pc = getattr(sess, "pc", None)
+                if _pc is not None:
+                    asyncio.ensure_future(_pc.close())
+                return
         # [AFL-1039] 말하는 순간 얼굴 대조 결과 — 바로 뒤 say 한 턴의 프롬프트에만 쓴다.
         #   저장만 하고 끝(발화·상태 변경 없음). 이름 문자열은 받지 않는다(personId·점수·상태만).
         #   구버전 서버는 타입 필터에서 이 타입을 버린다(반쪽 배포 안전).
@@ -1437,7 +1447,7 @@ def _make_dc_handler(sess, channel):
                                 sess.session_id, exc)
             # [T-167] greet 의 첫 오디오 = 과금 시작점(클론이 인사를 시작한 순간).
             # say/speak(사용자 발화 응답)에는 걸지 않는다 — 과금은 인사부터다.
-            if mtype == "greet":
+            if mtype == "greet" and not getattr(sess, "is_public", False):
                 asyncio.ensure_future(_start_credit_billing(
                     sess, channel, os.environ.get("PRETHIRD_API_BASE"),
                 ))
@@ -1512,14 +1522,16 @@ def _make_dc_handler(sess, channel):
             try:
                 from turn_writeback import turn_writeback
                 _sid = getattr(sess, "session_id", None)
-                asyncio.ensure_future(turn_writeback(
-                    _sid, text, _clone_reply,
-                    # seq 는 RN 이 통화 안에서 턴마다 부여한 값이라 재진입 방어 키로 충분.
-                    # 없으면(None) 중복검사 없이 그대로 기록한다.
-                    dedupe_key=f"{_sid}:{seq}" if seq is not None else None,
-                    # 화자 미확정이면 None — 기록은 익명으로 남는다(기록 자체는 항상 나간다).
-                    speaker_person_id=_person_id,
-                ))
+                # 공개 웹 통화는 call_sessions 가 없어 기록 대상이 아니다(보내도 404).
+                if not getattr(sess, "is_public", False):
+                    asyncio.ensure_future(turn_writeback(
+                        _sid, text, _clone_reply,
+                        # seq 는 RN 이 통화 안에서 턴마다 부여한 값이라 재진입 방어 키로 충분.
+                        # 없으면(None) 중복검사 없이 그대로 기록한다.
+                        dedupe_key=f"{_sid}:{seq}" if seq is not None else None,
+                        # 화자 미확정이면 None — 기록은 익명으로 남는다(기록 자체는 항상 나간다).
+                        speaker_person_id=_person_id,
+                    ))
             except Exception as exc:
                 # import 실패 등도 통화·학습에 절대 영향 주지 않는다.
                 log.warning("session %s turn writeback schedule failed: %s",
@@ -1719,9 +1731,11 @@ def make_app(pipeline_factory: Optional[Callable] = None) -> web.Application:
         세션별 DialoguePipeline 생성 콜러블.
         None 이면 시그널링/idle 전용 모드(테스트·PoC).
     """
-    app = web.Application()
+    # 공개 웹 통화(www.xrun.run iframe): 허용 출처에만 CORS 헤더를 붙인다(public_call.py).
+    app = web.Application(middlewares=[public_call.make_cors_middleware()])
     mgr = SessionManager()
     app["mgr"] = mgr
+    public_limiter = public_call.IpRateLimiter()
 
     async def healthz(_req: web.Request) -> web.Response:
         return web.json_response({
@@ -1732,7 +1746,18 @@ def make_app(pipeline_factory: Optional[Callable] = None) -> web.Application:
 
     async def offer(request: web.Request) -> web.Response:
         params = await request.json()
+        # 공개 웹 통화: 로그인 없이 env 로 고정된 클론 하나만. 브라우저가 보낸 clone_id 는 무시.
+        is_public = params.get("public") is True
+        if is_public:
+            _deny = public_call.admission_error(mgr, public_limiter, request)
+            if _deny is not None:
+                return _deny
+            params["clone_id"] = public_call.public_clone_id()
+            params.pop("access_token", None)
+            params.pop("face_consent", None)
+            params.pop("session_kind", None)
         sess = mgr.create()
+        sess.is_public = is_public
         sess.offer_time = time.time()
         pc = RTCPeerConnection()
         sess.pc = pc
@@ -1747,27 +1772,36 @@ def make_app(pipeline_factory: Optional[Callable] = None) -> web.Application:
             sess.clone_id = clone_id
             sess.recorder = make_recorder(sess.clone_id, sess.session_id)
             if sess.clone_id is not None:
-                access_token = params.get("access_token")
-                try:
-                    bundle = await fetch_bundle(
-                        os.environ.get("PRETHIRD_API_BASE"), sess.clone_id, access_token
+                if is_public:
+                    # 사용자 토큰 없음 → 서버끼리(ORCH_SECRET) 클론 공통 정보만 받는다.
+                    # user_id=None 이라 학습·이전 대화·call_sessions 기록이 모두 건너뛰어진다.
+                    bundle = await public_call.fetch_public_bundle(
+                        os.environ.get("PRETHIRD_API_BASE"), sess.clone_id,
+                        os.environ.get("ORCH_SECRET"),
                     )
-                    # bundle 성공(토큰 유효 입증) 후 userId 정수만 추출 — 토큰 자체는 보존 X(mizu H-2)
-                    from learn_writeback import user_id_from_token
-                    sess.user_id = user_id_from_token(access_token) if bundle else None
-                    # Phase B: P2P 통화 call_sessions 기록(H-2 충족). access_token 유효 스코프 내,
-                    # finally del 직전. call_start는 graceful(실패해도 통화 진행). bundle 성공+user_id 있을 때만.
-                    if bundle and sess.user_id:
-                        from call_lifecycle import call_start
-                        # [T-167] 세션 종류 요청을 그대로 전달한다. 판정·강등은 서버가 한다.
-                        _kind = params.get("session_kind")
-                        await call_start(
-                            os.environ.get("PRETHIRD_API_BASE"),
-                            sess.clone_id, sess.session_id, access_token,
-                            session_kind=_kind if isinstance(_kind, str) else None,
+                    sess.user_id = None
+                else:
+                    access_token = params.get("access_token")
+                    try:
+                        bundle = await fetch_bundle(
+                            os.environ.get("PRETHIRD_API_BASE"), sess.clone_id, access_token
                         )
-                finally:
-                    del access_token  # 토큰 세션 저장 금지 (mizu H-2) — 예외 경로에서도 소멸 보장
+                        # bundle 성공(토큰 유효 입증) 후 userId 정수만 추출 — 토큰 자체는 보존 X(mizu H-2)
+                        from learn_writeback import user_id_from_token
+                        sess.user_id = user_id_from_token(access_token) if bundle else None
+                        # Phase B: P2P 통화 call_sessions 기록(H-2 충족). access_token 유효 스코프 내,
+                        # finally del 직전. call_start는 graceful(실패해도 통화 진행). bundle 성공+user_id 있을 때만.
+                        if bundle and sess.user_id:
+                            from call_lifecycle import call_start
+                            # [T-167] 세션 종류 요청을 그대로 전달한다. 판정·강등은 서버가 한다.
+                            _kind = params.get("session_kind")
+                            await call_start(
+                                os.environ.get("PRETHIRD_API_BASE"),
+                                sess.clone_id, sess.session_id, access_token,
+                                session_kind=_kind if isinstance(_kind, str) else None,
+                            )
+                    finally:
+                        del access_token  # 토큰 세션 저장 금지 (mizu H-2) — 예외 경로에서도 소멸 보장
                 if bundle is None and _STRICT_CLONE_BUNDLE:
                     # fail-closed: clone_id 지정 통화에서 bundle 미조회 → 고인 신원 오표시 방지
                     log.warning(
@@ -1961,7 +1995,7 @@ def make_app(pipeline_factory: Optional[Callable] = None) -> web.Application:
 
             # AFL-1040: 얼굴 생체정보 동의(offer "face_consent") — pipeline factory 유무와 무관하게 저장.
             #   bool 아니면(없음·이상값) 무시 → None.
-            _set_face_consent(sess, params.get("face_consent"), "offer")
+            _set_face_consent(sess, None if is_public else params.get("face_consent"), "offer")
 
             # pipeline factory가 있으면 세션에 주입
             if pipeline_factory is not None:
@@ -2030,6 +2064,9 @@ def make_app(pipeline_factory: Optional[Callable] = None) -> web.Application:
             async def _on_state():
                 log.info("session %s pc state=%s", sess.session_id, pc.connectionState)
                 if pc.connectionState == "connected":
+                    if sess.is_public and sess.public_timer is None:
+                        sess.public_timer = asyncio.ensure_future(
+                            public_call.enforce_time_cap(sess, public_call.max_sec()))
                     if _AVSYNC_LOG and not _avsync_task:
                         task = asyncio.ensure_future(_avsync_monitor(sess))
                         _avsync_task.append(task)
@@ -2042,12 +2079,15 @@ def make_app(pipeline_factory: Optional[Callable] = None) -> web.Application:
                     # [T-252 Task 9] filler player · 크레딧 가드 · 상태 4 타이머 정리.
                     # pc.close() 이전에 수행 — 세션 자원 정리 순서 일관성 유지.
                     # (인라인이던 것을 헬퍼로 추출: 테스트가 직접 호출해 실동작 검증)
+                    public_call.cancel_timer(sess)
                     _cleanup_session_resources(sess)
                     await pc.close()
                     # Phase B: 통화 종료 통보(best-effort). 여러 번 fire돼도 api가 멱등(ended_at IS NULL).
                     # sess 필드는 mgr.remove 전에 로컬 추출 — 세션 제거 후 참조(use-after-free) 방어.
                     _cid, _sid = sess.clone_id, sess.session_id
                     mgr.remove(sess.session_id)
+                    if sess.is_public:
+                        return  # 공개 통화는 call_sessions 행이 없다 — 정산 통보 생략
                     from call_lifecycle import call_end
                     asyncio.ensure_future(call_end(
                         os.environ.get("PRETHIRD_API_BASE"), _cid, _sid,
@@ -2095,6 +2135,9 @@ def make_app(pipeline_factory: Optional[Callable] = None) -> web.Application:
         app.router.add_post("/face-check", face_check_handler)
     app.router.add_static("/static/", path=str(
         pathlib.Path(__file__).resolve().parents[1] / "static"))
+    # 공개 웹 통화 페이지(iframe)·정보·사진 — public_call.py
+    public_call.register_public_routes(
+        app, str(pathlib.Path(__file__).resolve().parents[1] / "static"), _fetch_face)
 
     if os.environ.get("PRETHIRD_VERIFY_ENABLED") == "1":
         from chat_endpoint import register_verify_routes

@@ -76,6 +76,10 @@ const v_9ebb7a = new Set<string>([
   "https://site-x.example.invalid",
   "https://console2.example.invalid",
   "https://console-preview2.example.invalid",
+
+  "https://xrun.run",
+  "https://www.xrun.run",
+  "https://rtc.example.invalid",
 ]);
 const v_b5d625 = /^https:\/\/[a-z0-9-]+\.afterlife-admin\.pages\.dev$/;
 const v_e00aa1 = /^https:\/\/[a-z0-9-]+\.xrun-admin\.pages\.dev$/;

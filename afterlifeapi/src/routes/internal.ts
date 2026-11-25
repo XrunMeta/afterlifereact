@@ -6,6 +6,7 @@ import { v_278a53, v_80401b, v_7a6ff6, v_c12e45, v_12ade7, v_2fb81a, v_f9d88f, v
 import { v_1f4ea7 } from "../lib/validate";
 import { v_74c502, v_5d4a51 } from "../lib/cloneAccess";
 import { v_842ce7 } from "../lib/guideJob";
+import { v_87cfd2 } from "../lib/callBundle";
 import { v_67dc73 } from "../lib/prebuildClient";
 import {
   v_3821c0, v_0ac5b7, type v_d91e78,
@@ -1211,4 +1212,29 @@ v_dcd415.post("/oth-path", async (v_3f4e2e) => {
       ? { ok: true, skipped: true }
       : { ok: true, skipped: false, rev: v_43c42e.rev },
   );
+});
+
+v_dcd415.get("/public-bundle/:cloneId", async (v_3f4e2e) => {
+  if (!v_4efd28(v_3f4e2e.req.header("Authorization"), v_3f4e2e.env.ORCH_SECRET)) {
+    return v_3f4e2e.json({ error: "unauthorized" }, 401);
+  }
+  const v_6e0fd3 = v_d740ff(v_3f4e2e.req.param("cloneId"));
+  if (!v_6e0fd3) return v_3f4e2e.json({ error: "bad_id" }, 400);
+  const v_eb25ce = await v_5d4a51(v_3f4e2e.env.DB, v_6e0fd3);
+  if (!v_eb25ce) return v_3f4e2e.json({ error: "not_found" }, 404);
+
+  if (v_eb25ce.admin_suspended_at) return v_3f4e2e.json({ error: "suspended" }, 403);
+  const v_79521f = await v_87cfd2(v_3f4e2e.env.DB, v_eb25ce, 0, new URL(v_3f4e2e.req.url).origin);
+  return v_3f4e2e.json({
+    personaBundle: v_79521f.personaBundle,
+    assets: v_79521f.assets,
+    ttsOutput: v_79521f.ttsOutput,
+    voiceModelManifestUrl: v_79521f.voiceModelManifestUrl,
+    profile: {
+      name: v_eb25ce.name,
+      username: v_eb25ce.username,
+      description: v_eb25ce.description,
+      imageUrl: v_eb25ce.avatar_url ?? v_eb25ce.cover_image_url ?? null,
+    },
+  });
 });
