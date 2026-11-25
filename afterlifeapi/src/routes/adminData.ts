@@ -929,3 +929,116 @@ v_133c2c.get("/face-recognition/persons/:id/faces", async (v_3f4e2e) => {
   v_2b7a6d.sort((v_779914, v_148ff6) => Number(v_148ff6.createdAt) - Number(v_779914.createdAt));
   return v_3f4e2e.json({ items: v_2b7a6d });
 });
+
+v_133c2c.get("/homepage-personas", async (v_3f4e2e) => {
+  const v_18b8bf = (
+    await v_3f4e2e.env.DB.prepare(
+      `SELECT hp.clone_id   AS cloneId,
+              hp.enabled    AS enabled,
+              hp.greeting   AS greeting,
+              hp.sort_order AS sortOrder,
+              hp.updated_at AS updatedAt,
+              c.name        AS name,
+              c.username    AS username,
+              c.avatar_url  AS avatarUrl,
+              c.deletion_state AS deletionState,
+              c.admin_suspended_at AS adminSuspendedAt
+         FROM homepage_personas hp
+         JOIN clones c ON c.id = hp.clone_id
+        ORDER BY hp.sort_order ASC, hp.clone_id ASC`,
+    ).all()
+  ).results ?? [];
+  return v_3f4e2e.json({ items: v_18b8bf });
+});
+
+v_133c2c.post("/homepage-personas", async (v_3f4e2e) => {
+  const v_4d33b2 = (await v_3f4e2e.req.json().catch(() => null)) as
+    | { cloneId?: number; greeting?: string | null; sortOrder?: number; enabled?: 0 | 1 }
+    | null;
+  const v_6e0fd3 = Number(v_4d33b2?.cloneId);
+  if (!Number.isFinite(v_6e0fd3) || v_6e0fd3 <= 0) {
+    return v_3f4e2e.json({ error: "cloneId_required" }, 400);
+  }
+  const v_eb25ce = await v_3f4e2e.env.DB.prepare(
+    `SELECT id, deletion_state FROM clones WHERE id = ?`,
+  )
+    .bind(v_6e0fd3)
+    .first<{ id: number; deletion_state: string }>();
+  if (!v_eb25ce) return v_3f4e2e.json({ error: "clone_not_found" }, 404);
+  if (v_eb25ce.deletion_state !== "active") {
+    return v_3f4e2e.json({ error: "clone_not_active" }, 409);
+  }
+  const v_c4eaa2 = typeof v_4d33b2?.greeting === "string" ? v_4d33b2.greeting.trim() || null : null;
+  const v_14d0be = Number.isFinite(v_4d33b2?.sortOrder) ? Number(v_4d33b2!.sortOrder) : 100;
+  const v_d20c84 = v_4d33b2?.enabled === 1 ? 1 : 0;
+  const v_5c2f9f = Date.now();
+  await v_3f4e2e.env.DB.prepare(
+    `INSERT INTO homepage_personas (clone_id, enabled, greeting, sort_order, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(clone_id) DO UPDATE SET
+       enabled    = excluded.enabled,
+       greeting   = excluded.greeting,
+       sort_order = excluded.sort_order,
+       updated_at = excluded.updated_at`,
+  )
+    .bind(v_6e0fd3, v_d20c84, v_c4eaa2, v_14d0be, v_5c2f9f, v_5c2f9f)
+    .run();
+  return v_3f4e2e.json({ ok: true, cloneId: v_6e0fd3 });
+});
+
+v_133c2c.patch("/homepage-personas/:cloneId", async (v_3f4e2e) => {
+  const v_6e0fd3 = Number(v_3f4e2e.req.param("cloneId"));
+  if (!Number.isFinite(v_6e0fd3) || v_6e0fd3 <= 0) {
+    return v_3f4e2e.json({ error: "cloneId_invalid" }, 400);
+  }
+  const v_3c8572 = await v_3f4e2e.env.DB.prepare(
+    `SELECT clone_id FROM homepage_personas WHERE clone_id = ?`,
+  )
+    .bind(v_6e0fd3)
+    .first();
+  if (!v_3c8572) return v_3f4e2e.json({ error: "not_found" }, 404);
+  const v_4d33b2 = (await v_3f4e2e.req.json().catch(() => null)) as
+    | { enabled?: 0 | 1 | boolean; greeting?: string | null; sortOrder?: number }
+    | null;
+  if (!v_4d33b2) return v_3f4e2e.json({ error: "body_required" }, 400);
+
+  const v_75ae3e = [];
+  const v_925171 = [];
+  if (v_4d33b2.enabled !== undefined) {
+    v_75ae3e.push("enabled = ?");
+    v_925171.push(v_4d33b2.enabled ? 1 : 0);
+  }
+  if (v_4d33b2.greeting !== undefined) {
+    const v_206b88 = typeof v_4d33b2.greeting === "string" ? v_4d33b2.greeting.trim() || null : null;
+    v_75ae3e.push("greeting = ?");
+    v_925171.push(v_206b88);
+  }
+  if (v_4d33b2.sortOrder !== undefined && Number.isFinite(v_4d33b2.sortOrder)) {
+    v_75ae3e.push("sort_order = ?");
+    v_925171.push(Number(v_4d33b2.sortOrder));
+  }
+  if (v_75ae3e.length === 0) return v_3f4e2e.json({ error: "nothing_to_update" }, 400);
+  v_75ae3e.push("updated_at = ?");
+  v_925171.push(Date.now());
+  v_925171.push(v_6e0fd3);
+
+  await v_3f4e2e.env.DB.prepare(
+    `UPDATE homepage_personas SET ${v_75ae3e.join(", ")} WHERE clone_id = ?`,
+  )
+    .bind(...v_925171)
+    .run();
+  return v_3f4e2e.json({ ok: true });
+});
+
+v_133c2c.delete("/homepage-personas/:cloneId", async (v_3f4e2e) => {
+  const v_6e0fd3 = Number(v_3f4e2e.req.param("cloneId"));
+  if (!Number.isFinite(v_6e0fd3) || v_6e0fd3 <= 0) {
+    return v_3f4e2e.json({ error: "cloneId_invalid" }, 400);
+  }
+  const v_43c42e = await v_3f4e2e.env.DB.prepare(
+    `DELETE FROM homepage_personas WHERE clone_id = ?`,
+  )
+    .bind(v_6e0fd3)
+    .run();
+  return v_3f4e2e.json({ ok: true, deleted: v_43c42e.meta.changes ?? 0 });
+});
