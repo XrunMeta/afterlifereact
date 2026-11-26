@@ -160,6 +160,7 @@ v_133c2c.get("/oth-path", async (v_3f4e2e) => {
   const v_18b8bf = (
     await v_3f4e2e.env.DB.prepare(
       `SELECT c.id, c.name, c.username, c.avatar_url AS avatarUrl,
+              c.face_center_y AS faceCenterY,
               c.clone_type AS cloneType, c.visibility,
               c.training_status AS trainingStatus,
               c.owner_id AS ownerId,
@@ -236,6 +237,8 @@ v_133c2c.get("/oth-path", async (v_3f4e2e) => {
   const v_389afb = Number(v_3f4e2e.req.param("id"));
   const v_3ac7e7 = await v_3f4e2e.env.DB.prepare(
     `SELECT c.id, c.name, c.username, c.description,
+            c.avatar_url AS avatarUrl,
+            c.face_center_y AS faceCenterY,
             c.clone_type AS cloneType, c.visibility,
             c.training_status AS trainingStatus,
             c.owner_id AS ownerId, u.name AS ownerName,
@@ -254,6 +257,8 @@ v_133c2c.get("/oth-path", async (v_3f4e2e) => {
   const v_389afb = Number(v_3f4e2e.req.param("id"));
   const v_eb25ce = await v_3f4e2e.env.DB.prepare(
     `SELECT c.id, c.name, c.username, c.description,
+            c.avatar_url AS avatarUrl,
+            c.face_center_y AS faceCenterY,
             c.clone_type AS cloneType, c.visibility,
             c.training_status AS trainingStatus,
             c.owner_id AS ownerId, u.name AS ownerName,

@@ -13,6 +13,7 @@ export function v_a8d790(c: v_fa0201): v_affcc0 {
     description: v_3f4e2e.description ?? "",
     interests: v_3f4e2e.interests ?? [],
     imageUrl: v_3f4e2e.avatarUrl ?? undefined,
+    faceCenterY: v_3f4e2e.faceCenterY ?? null,
     visibility: v_3f4e2e.visibility,
     status: (v_3f4e2e.trainingStatus as v_affcc0["status"]) ?? "active",
     createdAt: v_3f4e2e.createdAt,
