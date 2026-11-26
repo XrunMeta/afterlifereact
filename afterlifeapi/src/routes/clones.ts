@@ -36,6 +36,7 @@ import { v_6fcc82 } from "../lib/notificationTemplates";
 import { v_0b44ec } from "../lib/personaQuestions";
 import { v_70b594 } from "../lib/knowledgeQuestions";
 import { v_038cdc } from "../lib/knowledgeStore";
+import { v_97e705 } from "../lib/vision";
 import { v_71b908, v_cba618 } from "../lib/knowledgeBlacklist";
 import { v_041f8e, v_4b949c, v_5193f8, v_f64843, v_689a90 } from "../lib/assetJobs";
 import { v_8cf86b, v_5acfc3 } from "../lib/utils";
@@ -628,6 +629,10 @@ v_f891e6.post(
           }
         })(),
       );
+    }
+
+    if (v_4d33b2.avatar_url) {
+      v_3f4e2e.executionCtx.waitUntil(v_97e705(v_3f4e2e.env, v_a1651b, v_6e0fd3, v_4d33b2.avatar_url));
     }
 
     return v_3f4e2e.json(
@@ -1465,6 +1470,7 @@ v_f891e6.get("/:id", async (v_3f4e2e) => {
       category: v_eb25ce.category,
       visibility: v_eb25ce.visibility,
       avatarUrl: v_eb25ce.avatar_url,
+      faceCenterY: v_eb25ce.face_center_y,
       coverImageUrl: v_eb25ce.cover_image_url,
       voiceType: v_eb25ce.voice_type,
       voicePresetId: v_eb25ce.voice_preset_id,
@@ -1673,6 +1679,10 @@ v_f891e6.patch("/:id", v_6690d9, async (v_3f4e2e) => {
   }
 
   await v_a1651b.batch(v_be9ad5);
+
+  if (v_f73a2d.includes("avatar_url")) {
+    v_3f4e2e.executionCtx.waitUntil(v_97e705(v_3f4e2e.env, v_a1651b, v_6e0fd3, v_4d33b2.avatar_url ?? null));
+  }
 
   await v_74defc(v_3f4e2e, {
     userId: v_43e90c,
