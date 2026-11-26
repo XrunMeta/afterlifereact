@@ -2916,6 +2916,8 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
   const personaName = paramName || clone?.displayName || t("chat.personaFallback");
   const personaImage = paramImage || clone?.imageUrl || "";
 
+  const personaFaceCenterY = clone?.faceCenterY ?? undefined;
+
   useEffect(() => {
     if (toastMessage) {
       const timer = setTimeout(() => setToastMessage(null), 2000);
@@ -3220,6 +3222,7 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
           liveState={liveState}
           personaName={personaName}
           personaImage={typeof personaImage === "string" ? personaImage : ""}
+          personaFaceCenterY={personaFaceCenterY}
 
           greetingStarted={greetingOn ? phase !== "greeting" && phase !== "idle" : undefined}
 

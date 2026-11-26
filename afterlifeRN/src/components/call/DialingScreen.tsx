@@ -12,10 +12,22 @@ import { v_efd35e } from '../../realtime/useCallSounds';
 const v_7bc42a = 2;
 const v_7eb43c = 1500;
 
+function v_7125b0(v_60c71c): number {
+  if (v_60c71c == null) return 0;
+  const v_d1e044 = Math.max(0, Math.min(1, v_60c71c));
+  const v_e57ca6 = 96;
+  const v_5cc730 = 1.33; 
+  const v_1e71ec = 16;        
+  const v_059b2f = v_e57ca6 * v_5cc730 * (0.5 - v_d1e044);
+  return Math.max(-v_1e71ec, Math.min(v_1e71ec, v_059b2f));
+}
+
 export function v_1980fb(props: {
   liveState: v_d20273;
   personaName: string;
   personaImage: string;
+
+  personaFaceCenterY?: number | null;
   onConnected: () => void;
   onCancel: () => void;
   onRetry: () => void;
@@ -30,7 +42,7 @@ export function v_1980fb(props: {
 
   holdTimer?: boolean;
 }) {
-  const { liveState: v_6cc918, personaName: v_dfb220, personaImage: v_0e38ad, greetingStarted: v_7a419e, silent: v_669bef, audioSuppressed: v_d03f3c, holdTimer: v_58a659, onConnected: v_a4c77b, onCancel: v_c7001c, onRetry: v_09e13b, poorConnection: v_c518d6 } = v_b1927c;
+  const { liveState: v_6cc918, personaName: v_dfb220, personaImage: v_0e38ad, personaFaceCenterY: v_056af4, greetingStarted: v_7a419e, silent: v_669bef, audioSuppressed: v_d03f3c, holdTimer: v_58a659, onConnected: v_a4c77b, onCancel: v_c7001c, onRetry: v_09e13b, poorConnection: v_c518d6 } = v_b1927c;
   const { t: v_8d41d7 } = v_772971();
   const v_f22657 = v_e662ae(Date.now());
   const v_5d6849 = v_e662ae(0);
@@ -141,7 +153,12 @@ export function v_1980fb(props: {
         {v_0e38ad ? (
           <Image
             source={{ uri: v_0e38ad }}
-            style={[v_d81136.avatar, v_d81136.avatarOverlay]}
+            style={[
+              v_d81136.avatar,
+              v_d81136.avatarOverlay,
+              { transform: [{ translateY: v_7125b0(v_056af4) }] },
+            ]}
+            resizeMode="cover"
           />
         ) : null}
       </View>

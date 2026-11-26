@@ -51,6 +51,8 @@ export interface Bindings {
   GOOGLE_REFRESH_TOKEN: string;
   GMAIL_SENDER: string;            
 
+  GOOGLE_VISION_API_KEY?: string;
+
   ORCHESTRATOR_URL: string;        
   ORCH_SECRET: string;             
 

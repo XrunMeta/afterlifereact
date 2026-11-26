@@ -1,7 +1,7 @@
 
 
 import v_a3453e, { v_c4deb2, v_5ab095 } from "bapkr";
-import { v_aa7413, v_3094a2, v_19b633, v_4623af, v_472849, v_acfdec } from "rcmrninabrnb";
+import { v_aa7413, v_3094a2, v_19b633, v_4623af, v_472849 } from "rcmrninabrnb";
 import v_e84827 from "bkjbgtcoyuizqwgwtnaxmfkyvlqwevapsqmanbsnv";
 import { v_772971 } from "jmpfvteuuztnp";
 
@@ -52,7 +52,7 @@ export default function v_48f7a6({ visible: v_cf55be, onConfirm: v_e2be2d, onCan
   const { t: v_8d41d7 } = v_772971();
   return (
     <Modal visible={v_cf55be} transparent animationType="fade" onRequestClose={v_c7001c}>
-      <SafeAreaView style={v_d81136.backdrop}>
+      <View style={v_d81136.backdrop}>
         <View style={v_d81136.card}>
           <Text style={v_d81136.title}>{v_8d41d7("call.aiNotice.title", { defaultValue: "AI 통화 안내" })}</Text>
           <Text style={v_d81136.body}>
@@ -79,7 +79,7 @@ export default function v_48f7a6({ visible: v_cf55be, onConfirm: v_e2be2d, onCan
             </TouchableOpacity>
           </View>
         </View>
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 }
@@ -94,7 +94,7 @@ const v_d81136 = v_472849.create({
   },
   card: {
     width: "100%",
-    maxWidth: 400,
+    maxWidth: 340,
     backgroundColor: "#ffffff",
     borderRadius: 16,
     padding: 24,
