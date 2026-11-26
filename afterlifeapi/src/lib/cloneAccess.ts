@@ -55,6 +55,8 @@ export interface CloneRow {
   avatar_sdk_id: string | null;
 
   tts_output: string;
+
+  face_center_y: number | null;
 }
 
 export async function v_5d4a51(
@@ -74,6 +76,7 @@ export async function v_5d4a51(
                        (SELECT u.deactivated_at FROM users u WHERE u.id = c.owner_id)) AS admin_suspended_at,
               c.pipeline, c.viseme_prefix,
               c.avatar_sdk_glb_url, c.avatar_sdk_id, c.tts_output,
+              c.face_center_y,
               COALESCE(s.followers_count, 0) AS followers_count,
               COALESCE(s.messages_count, 0)  AS messages_count,
               COALESCE(s.gifts_count, 0)     AS gifts_count

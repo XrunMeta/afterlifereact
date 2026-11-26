@@ -60,6 +60,7 @@ export default function v_51ae06({ route: v_c7daf6, navigation: v_c65f5d }: Prop
           description: v_3f4e2e.description ?? "",
           interests: v_3f4e2e.interests ?? [],
           imageUrl: v_3f4e2e.avatarUrl ?? undefined,
+          faceCenterY: v_3f4e2e.faceCenterY ?? null,
           visibility: v_3f4e2e.visibility as v_affcc0["visibility"],
           status: (v_3f4e2e.trainingStatus as v_affcc0["status"]) ?? "active",
           createdAt: v_3f4e2e.createdAt,

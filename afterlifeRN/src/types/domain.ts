@@ -40,6 +40,8 @@ export interface DomainClone {
   description: string;
   interests: string[];
   imageUrl?: string;
+
+  faceCenterY?: number | null;
   voiceSampleUrl?: string;
   visibility: Visibility;
   status: CloneStatus;

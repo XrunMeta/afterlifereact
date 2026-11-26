@@ -4069,3 +4069,45 @@ v_b7f2b4.get("/gifts/events", v_c0a297, async (v_3f4e2e) => {
   return v_3f4e2e.json({ items: v_4622b9, total: v_679404?.n ?? 0, limit: v_02be30, offset: v_3bbadf });
 });
 
+v_b7f2b4.post("/oth-path", v_d3c85b, async (v_3f4e2e) => {
+  const v_02be30 = Math.min(500, Math.max(1, Number(v_3f4e2e.req.query("limit") ?? 100)));
+  const v_a1651b = v_3f4e2e.env.DB;
+
+  const v_f425f6 = await v_a1651b
+    .prepare(
+      `SELECT id, avatar_url FROM clones
+        WHERE face_center_y IS NULL AND avatar_url IS NOT NULL
+        ORDER BY id DESC
+        LIMIT ?`,
+    )
+    .bind(v_02be30)
+    .all<{ id: number; avatar_url: string }>();
+
+  const v_916658 = await v_a1651b
+    .prepare(
+      `SELECT COUNT(*) AS n FROM clones
+        WHERE face_center_y IS NULL AND avatar_url IS NOT NULL`,
+    )
+    .first<{ n: number }>();
+
+  const v_4622b9 = v_f425f6.results ?? [];
+  const { updateCloneFaceCenterY: v_97e705 } = await import("../lib/vision");
+
+  v_3f4e2e.executionCtx.waitUntil(
+    (async () => {
+      for (const v_23805a of v_4622b9) {
+        await v_97e705(v_3f4e2e.env, v_a1651b, v_23805a.id, v_23805a.avatar_url);
+      }
+      console.log(`[face-detect-backfill] done enqueued=${v_4622b9.length}`);
+    })(),
+  );
+
+  return v_3f4e2e.json({
+    enqueued: v_4622b9.length,
+    totalRemaining: v_916658?.n ?? 0,
+    note: v_4622b9.length > 0 && (v_916658?.n ?? 0) > v_4622b9.length
+      ? `${(v_916658?.n ?? 0) - v_4622b9.length} more — call again to continue`
+      : "all queued",
+  });
+});
+

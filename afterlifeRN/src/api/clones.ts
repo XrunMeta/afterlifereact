@@ -65,6 +65,8 @@ export interface CloneDetailResponse {
     username: string;
     description: string | null;
     avatarUrl: string | null;
+
+    faceCenterY?: number | null;
     cloneType: string;
     visibility: string;
 
@@ -637,6 +639,8 @@ export interface MyClone {
   category: string | null;
   visibility: Visibility;
   avatarUrl: string | null;
+
+  faceCenterY?: number | null;
   coverImageUrl: string | null;
   trainingStatus: string | null;
   ownerId: number;
