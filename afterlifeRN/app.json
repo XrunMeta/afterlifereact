@@ -49,7 +49,7 @@
     },
     "android": {
       "package": "run.xrun.afterlifeRN",
-      "versionCode": 112,
+      "versionCode": 113,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
