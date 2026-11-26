@@ -135,6 +135,8 @@ import { useHandsFreeController } from "../../realtime/useHandsFreeController";
 import { IDLE_GREET_DELAYS_MS } from "../../realtime/handsFree";
 import { shouldSkipUnknownFaceEntry, computeFaceKey } from "../../realtime/faceInterruptRouting";
 import { useVideoStatsDiag } from "../../realtime/useVideoStatsDiag";
+import { useCallBufferingIndicator } from "../../realtime/useCallBufferingIndicator";
+import CallBufferingOverlay from "../../components/call/CallBufferingOverlay";
 import { useJsFpsDiag } from "../../realtime/useJsFpsDiag";
 import { DialingScreen } from "../../components/call/DialingScreen";
 import { CallVoiceBall } from "../../components/call/CallVoiceBall";
@@ -399,6 +401,9 @@ export default function CallScreen(props: Props) {
         onAgree={faceConsent.agree}
         onCancel={() => void faceConsent.cancel()}
       />
+
+      {}
+      <CallBufferingOverlay visible={callBuffering && dialingDone} />
 
       {}
       <AiCallNoticeModal
@@ -690,6 +695,8 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
   const greetingOn = GREETING_ENABLED && typeof greet === 'function';
 
   useVideoStatsDiag({ getStatsReport, enabled: liveState === "live" });
+
+  const callBuffering = useCallBufferingIndicator({ getStatsReport, enabled: liveState === "live" });
   useJsFpsDiag({ enabled: liveState === "live" });
 
   const faceEmbedModelPlugin = useTensorflowModel(
