@@ -432,14 +432,19 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
     debugEmail === "oth-staff@example.invalid" || debugEmail === "oth-user@example.invalid";
 
   const [remoteOwnerId, setRemoteOwnerId] = useState<number | null>(null);
+  const [remoteFaceCenterY, setRemoteFaceCenterY] = useState<number | null>(null);
   useEffect(() => {
-    if (clone?.ownerId != null) return;
+    if (clone?.ownerId != null && clone?.faceCenterY != null) return;
     let cancelled = false;
     getCloneDetail(cloneId, accessToken ?? undefined)
-      .then((d) => { if (!cancelled) setRemoteOwnerId(d.clone.ownerId); })
+      .then((d) => {
+        if (cancelled) return;
+        setRemoteOwnerId(d.clone.ownerId);
+        setRemoteFaceCenterY(d.clone.faceCenterY ?? null);
+      })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [cloneId, accessToken, clone?.ownerId]);
+  }, [cloneId, accessToken, clone?.ownerId, clone?.faceCenterY]);
   const ownerId = clone?.ownerId ?? remoteOwnerId;
   const isOwnClone = ownerId != null && currentUserId != null && ownerId === currentUserId;
   const insets = useSafeAreaInsets();
@@ -2924,7 +2929,7 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
   const personaName = paramName || clone?.displayName || t("chat.personaFallback");
   const personaImage = paramImage || clone?.imageUrl || "";
 
-  const personaFaceCenterY = clone?.faceCenterY ?? undefined;
+  const personaFaceCenterY = (clone?.faceCenterY ?? remoteFaceCenterY) ?? undefined;
 
   useEffect(() => {
     if (toastMessage) {
