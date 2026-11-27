@@ -18,43 +18,20 @@ export async function v_a31fa7(
   env: v_273a0c,
   v_8a33c8,
 ): Promise<number | null> {
-
-  const v_3a28a8 = async (v_2ae4e7, v_f91f33 = {}): Promise<void> => {
-    try {
-      await v_c9c489.DB.prepare(
-        `INSERT INTO crash_reports (user_id, ts, is_fatal, message, screen, extra_json) VALUES (NULL, ?, 0, ?, ?, ?)`,
-      )
-        .bind(
-          Date.now(),
-          "vision-debug",
-          "vision",
-          JSON.stringify({ stage: v_2ae4e7, imageUrlTail: v_8a33c8?.slice(-60), ...v_f91f33 }),
-        )
-        .run();
-    } catch {  }
-  };
-
   if (!v_c9c489.GOOGLE_VISION_API_KEY) {
-    await v_3a28a8("no-api-key");
     console.log("[vision] GOOGLE_VISION_API_KEY 미설정 → face_center_y null");
     return null;
   }
-  if (!v_8a33c8) {
-    await v_3a28a8("no-image-url");
-    return null;
-  }
+  if (!v_8a33c8) return null;
 
   try {
-    await v_3a28a8("enter-try", { keyLen: v_c9c489.GOOGLE_VISION_API_KEY.length });
     const v_132fbc = await fetch(v_8a33c8);
-    await v_3a28a8("img-fetched", { status: v_132fbc.status, ok: v_132fbc.ok });
     if (!v_132fbc.ok) {
       console.warn(`[vision] image fetch failed status=${v_132fbc.status} url=${v_8a33c8.slice(0, 80)}`);
       return null;
     }
     const v_fbb6da = new Uint8Array(await v_132fbc.arrayBuffer());
     const v_05b441 = v_333679(v_fbb6da);
-    await v_3a28a8("img-sized", { bytesLen: v_fbb6da.length, size: v_05b441 });
     if (!v_05b441) {
       console.warn(`[vision] unsupported image format (not JPEG/PNG)`);
       return null;
@@ -82,33 +59,6 @@ export async function v_a31fa7(
     }
     const v_9390e8 = (await v_2668f2.json()) as VisionResponse;
     const v_eb792a = v_9390e8.responses?.[0];
-
-    try {
-      await v_c9c489.DB.prepare(
-        `INSERT INTO crash_reports (user_id, ts, is_fatal, message, screen, extra_json)
-         VALUES (NULL, ?, 0, ?, ?, ?)`,
-      )
-        .bind(
-          Date.now(),
-          "vision-debug",
-          "vision",
-          JSON.stringify({
-            imageUrlTail: v_8a33c8.slice(-60),
-            imageSize: v_05b441,
-            httpStatus: v_2668f2.status,
-            hasError: !!v_eb792a?.error,
-            errorMessage: v_eb792a?.error?.message ?? null,
-            errorCode: v_eb792a?.error?.code ?? null,
-            faceAnnotationsCount: v_eb792a?.faceAnnotations?.length ?? 0,
-            hasFirstFaceVertices: !!v_eb792a?.faceAnnotations?.[0]?.fdBoundingPoly?.vertices?.length,
-            firstFaceConfidence: v_eb792a?.faceAnnotations?.[0]?.detectionConfidence ?? null,
-            rawResponseFirst500: JSON.stringify(v_9390e8).slice(0, 500),
-          }),
-        )
-        .run();
-    } catch {
-
-    }
 
     if (v_eb792a?.error) {
       console.warn(`[vision] API error: ${v_eb792a.error.message}`);
