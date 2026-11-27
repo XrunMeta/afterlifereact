@@ -694,7 +694,7 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
 
   const greetingOn = GREETING_ENABLED && typeof greet === 'function';
 
-  useVideoStatsDiag({ getStatsReport, enabled: liveState === "live" });
+  useVideoStatsDiag({ getStatsReport, enabled: liveState === "live", cloneId });
 
   const callBuffering = useCallBufferingIndicator({ getStatsReport, enabled: liveState === "live" });
   useJsFpsDiag({ enabled: liveState === "live" });

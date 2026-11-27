@@ -6,6 +6,7 @@ import {
   v_9b9e9c,
   type v_f2c1af,
 } from './videoStats';
+import { v_b6dbf9 } from './vstatReporter';
 
 const v_fbb4dd = 5000; 
 
@@ -39,12 +40,15 @@ export function v_eba6cc(v_328259) {
 
   const v_7d36b1 = v_328259.pollMs ?? v_fbb4dd;
   const v_d20c84 = v_328259.enabled;
+  const v_6e0fd3 = v_328259.cloneId ?? null;
 
   v_c4deb2(() => {
     if (!v_d20c84) return;
     let v_f8b770 = true;
     let prev: v_f2c1af | null = null;
     let v_7b2eb9 = null;
+
+    const v_4e6894 = new v_b6dbf9(v_6e0fd3);
 
     const v_cb36b1 = setInterval(() => {
       void (async () => {
@@ -78,6 +82,8 @@ export function v_eba6cc(v_328259) {
           if (v_ba2215) {
             const v_d5dda0 = v_9b9e9c(v_ba2215, v_c3bc75);
             if (v_d5dda0) {
+
+              v_4e6894.push(v_d5dda0, v_c3bc75);
 
               const v_a37dd6 =
                 v_d5dda0.effectiveBitrateKbps != null ? `${v_d5dda0.effectiveBitrateKbps.toFixed(0)}kbps` : 'n/a';
@@ -115,6 +121,13 @@ export function v_eba6cc(v_328259) {
     return () => {
       v_f8b770 = false;
       clearInterval(v_cb36b1);
+
+      const v_9e8c70 = v_4e6894.sampleCount();
+      if (v_9e8c70 > 0) {
+
+        console.log(`[Call][vstat] flush ${v_9e8c70} samples → /oth-path (call-vstat-samples)`);
+        void v_4e6894.flush();
+      }
     };
-  }, [v_d20c84, v_7d36b1]);
+  }, [v_d20c84, v_7d36b1, v_6e0fd3]);
 }
