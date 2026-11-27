@@ -322,8 +322,8 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
 
       const { uri: v_cd1446 } = await v_516d20(
         v_b76cd8.uri,
-        [{ resize: { width: Math.min(v_b76cd8.width || 512, 512) } }],
-        { compress: 0.9, format: v_91a3cf.JPEG },
+        [{ resize: { width: Math.min(v_b76cd8.width || 768, 768) } }],
+        { compress: 1, format: v_91a3cf.JPEG },
       );
       const v_40a923 = v_cd1446.split('.').pop()?.toLowerCase() ?? '';
       const v_b66751 =
