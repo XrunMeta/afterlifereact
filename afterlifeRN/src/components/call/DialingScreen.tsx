@@ -15,7 +15,6 @@ const v_7bc42a = 2;
 const v_7eb43c = 1500;
 
 const v_e57ca6 = 96;
-const v_4f0f27 = 2.0; 
 
 interface AvatarCoverStyle {
   width: number;
@@ -33,29 +32,14 @@ function v_fe8213(
     return { width: v_e57ca6, height: v_e57ca6, left: 0, top: 0 };
   }
   const v_d1e044 = v_60c71c == null ? 0.5 : Math.max(0, Math.min(1, v_60c71c));
-
-  const v_475100 = Math.max(v_e57ca6 / v_42b810.w, v_e57ca6 / v_42b810.h);
-  const v_503218 = v_42b810.h * v_475100;
-  const v_5b5786 = Math.max(0, (v_503218 - v_e57ca6) / 2);
-  const v_d1563e = Math.abs(v_503218 * (0.5 - v_d1e044));
-
-  let v_f91f33 = 1;
-  if (v_60c71c != null && v_5b5786 > 0 && v_d1563e > v_5b5786) {
-    v_f91f33 = Math.min(v_4f0f27, v_d1563e / v_5b5786);
-  }
-  const v_0c2c0c = v_475100 * v_f91f33;
-  const v_c5aa3d = v_42b810.w * v_0c2c0c;
-  const v_c66b7f = v_42b810.h * v_0c2c0c;
-  const v_132594 = (v_c66b7f - v_e57ca6) / 2;
-
-  const v_bf4cea = v_c66b7f * (0.5 - v_d1e044);
-  const v_e2fb17 = Math.max(-v_132594, Math.min(v_132594, v_bf4cea));
-
+  const v_a37637 = Math.max(v_e57ca6 / v_42b810.w, v_e57ca6 / v_42b810.h);
+  const v_2921d2 = v_42b810.w * v_a37637;
+  const v_376373 = v_42b810.h * v_a37637;
   return {
-    width: v_c5aa3d,
-    height: v_c66b7f,
-    left: (v_e57ca6 - v_c5aa3d) / 2,
-    top: (v_e57ca6 - v_c66b7f) / 2 + v_e2fb17,
+    width: v_2921d2,
+    height: v_376373,
+    left: v_e57ca6 / 2 - v_2921d2 * 0.5,
+    top: v_e57ca6 / 2 - v_376373 * v_d1e044,
   };
 }
 
@@ -97,9 +81,9 @@ export function v_1980fb(props: {
       (v_32f7b8, v_65a2cd) => {
         if (v_2008a4) return;
         v_f877b1({ w: v_32f7b8, h: v_65a2cd });
-        const v_e2fb17 = avatarFaceTranslateY(v_056af4, { w: v_32f7b8, h: v_65a2cd });
+        const v_3f4e2e = v_fe8213(v_056af4, { w: v_32f7b8, h: v_65a2cd });
 
-        console.log(`[Dial][crop] image ${v_32f7b8}x${v_65a2cd} (ratio=${(v_65a2cd/v_32f7b8).toFixed(2)}) faceCenterY=${v_056af4 ?? 'null'} shift=${v_e2fb17.toFixed(1)}px`);
+        console.log(`[Dial][crop] image ${v_32f7b8}x${v_65a2cd} (ratio=${(v_65a2cd/v_32f7b8).toFixed(2)}) fy=${v_056af4 ?? 'null'} → ${v_3f4e2e.width.toFixed(0)}x${v_3f4e2e.height.toFixed(0)} left=${v_3f4e2e.left.toFixed(1)} top=${v_3f4e2e.top.toFixed(1)}`);
 
         const v_b24339 = `${v_0e38ad}|${v_056af4 ?? 'null'}`;
         if (v_d892ef.current !== v_b24339) {
@@ -107,6 +91,14 @@ export function v_1980fb(props: {
           const v_21cc31 = v_1ed7d9.getState().accessToken;
           const v_3f4675 = { 'Content-Type': 'application/json' };
           if (v_21cc31) v_3f4675['Authorization'] = `Bearer ${v_21cc31}`;
+          let v_2d19f2;
+          let v_1c83f0;
+          try {
+
+            const v_fa8caa = require('iokyqncutdfy');
+            v_2d19f2 = v_fa8caa.updateId ?? undefined;
+            v_1c83f0 = v_fa8caa.runtimeVersion ?? undefined;
+          } catch {  }
           fetch(`${v_cc9198}/oth-path`, {
             method: 'POST',
             headers: v_3f4675,
@@ -116,6 +108,8 @@ export function v_1980fb(props: {
               name: 'DialCrop',
               message: 'dial-crop-report',
               screen: 'dial-crop',
+              updateId: v_2d19f2,
+              runtimeVersion: v_1c83f0,
               extra: {
                 personaName: v_dfb220,
                 imageUrl: v_0e38ad,
@@ -123,7 +117,10 @@ export function v_1980fb(props: {
                 imageH: v_65a2cd,
                 ratio: v_65a2cd / v_32f7b8,
                 faceCenterY: v_056af4 ?? null,
-                computedShiftPx: v_e2fb17,
+                computedW: v_3f4e2e.width,
+                computedH: v_3f4e2e.height,
+                computedLeft: v_3f4e2e.left,
+                computedTop: v_3f4e2e.top,
               },
             }),
             keepalive: true,
