@@ -8,18 +8,30 @@ import { v_1bfbd0 } from '../constants';
 import type { v_d20273 } from '../../realtime/avatarCall';
 import { v_f135e1, v_cfc2ee } from '../../realtime/dialingTransition';
 import { v_efd35e } from '../../realtime/useCallSounds';
+import { v_cc9198 } from '../../config/apiBase';
+import { v_1ed7d9 } from '../../stores/authStore';
 
 const v_7bc42a = 2;
 const v_7eb43c = 1500;
 
-function v_7125b0(v_60c71c): number {
+const v_e57ca6 = 96;
+function v_7125b0(
+  v_60c71c,
+  v_42b810,
+): number {
   if (v_60c71c == null) return 0;
   const v_d1e044 = Math.max(0, Math.min(1, v_60c71c));
-  const v_e57ca6 = 96;
-  const v_5cc730 = 1.33; 
-  const v_1e71ec = 16;        
-  const v_059b2f = v_e57ca6 * v_5cc730 * (0.5 - v_d1e044);
-  return Math.max(-v_1e71ec, Math.min(v_1e71ec, v_059b2f));
+  if (!v_42b810) {
+
+    const v_059b2f = v_e57ca6 * 1.33 * (0.5 - v_d1e044);
+    return Math.max(-16, Math.min(16, v_059b2f));
+  }
+  const v_a37637 = Math.max(v_e57ca6 / v_42b810.w, v_e57ca6 / v_42b810.h);
+  const v_376373 = v_42b810.h * v_a37637;
+  if (v_376373 <= v_e57ca6 + 0.5) return 0; 
+  const v_96af81 = (v_376373 - v_e57ca6) / 2;
+  const v_059b2f = v_376373 * (0.5 - v_d1e044);
+  return Math.max(-v_96af81, Math.min(v_96af81, v_059b2f));
 }
 
 export function v_1980fb(props: {
@@ -49,6 +61,58 @@ export function v_1980fb(props: {
   const [v_32428f, v_f775f7] = v_5ab095(0);
   const [v_5c2f9f, v_fb01d7] = v_5ab095(Date.now());
   const v_05d0df = v_efd35e();
+
+  const [v_42b810, v_f877b1] = v_5ab095<{ w: number; h: number } | null>(null);
+  const v_d892ef = v_e662ae<string | null>(null);
+  v_c4deb2(() => {
+    if (!v_0e38ad) { v_f877b1(null); return; }
+    let v_2008a4 = false;
+    v_cf9c33.getSize(
+      v_0e38ad,
+      (v_32f7b8, v_65a2cd) => {
+        if (v_2008a4) return;
+        v_f877b1({ w: v_32f7b8, h: v_65a2cd });
+        const v_e2fb17 = v_7125b0(v_056af4, { w: v_32f7b8, h: v_65a2cd });
+
+        console.log(`[Dial][crop] image ${v_32f7b8}x${v_65a2cd} (ratio=${(v_65a2cd/v_32f7b8).toFixed(2)}) faceCenterY=${v_056af4 ?? 'null'} shift=${v_e2fb17.toFixed(1)}px`);
+
+        const v_b24339 = `${v_0e38ad}|${v_056af4 ?? 'null'}`;
+        if (v_d892ef.current !== v_b24339) {
+          v_d892ef.current = v_b24339;
+          const v_21cc31 = v_1ed7d9.getState().accessToken;
+          const v_3f4675 = { 'Content-Type': 'application/json' };
+          if (v_21cc31) v_3f4675['Authorization'] = `Bearer ${v_21cc31}`;
+          fetch(`${v_cc9198}/oth-path`, {
+            method: 'POST',
+            headers: v_3f4675,
+            body: JSON.stringify({
+              ts: Date.now(),
+              isFatal: false,
+              name: 'DialCrop',
+              message: 'dial-crop-report',
+              screen: 'dial-crop',
+              extra: {
+                personaName: v_dfb220,
+                imageUrl: v_0e38ad,
+                imageW: v_32f7b8,
+                imageH: v_65a2cd,
+                ratio: v_65a2cd / v_32f7b8,
+                faceCenterY: v_056af4 ?? null,
+                computedShiftPx: v_e2fb17,
+              },
+            }),
+            keepalive: true,
+          }).catch(() => {});
+        }
+      },
+      (v_49263d) => {
+        if (v_2008a4) return;
+
+        console.log('[Dial][crop] Image.getSize failed:', (v_49263d as Error)?.message);
+      },
+    );
+    return () => { v_2008a4 = true; };
+  }, [v_0e38ad, v_056af4, v_dfb220]);
 
   v_c4deb2(() => {
     const v_389afb = setInterval(() => v_fb01d7(Date.now()), 250);
@@ -156,7 +220,7 @@ export function v_1980fb(props: {
             style={[
               v_d81136.avatar,
               v_d81136.avatarOverlay,
-              { transform: [{ translateY: v_7125b0(v_056af4) }] },
+              { transform: [{ translateY: v_7125b0(v_056af4, v_42b810) }] },
             ]}
             resizeMode="cover"
           />
