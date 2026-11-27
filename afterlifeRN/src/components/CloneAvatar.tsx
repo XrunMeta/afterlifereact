@@ -77,7 +77,7 @@ export default function v_64fdee({ url: v_f71b56, faceCenterY: v_60c71c, size: v
   );
 }
 
-interface AvatarCoverStyle {
+export interface AvatarCoverStyle {
   width: number;
   height: number;
   left: number;
@@ -89,18 +89,27 @@ export function v_bed86b(
   v_60c71c,
   v_42b810,
 ): AvatarCoverStyle {
+  return v_fa822f(v_05b441, v_05b441, v_60c71c, v_42b810);
+}
+
+export function v_fa822f(
+  v_4ccc26,
+  v_6c377e,
+  v_60c71c,
+  v_42b810,
+): AvatarCoverStyle {
   if (!v_42b810) {
-    return { width: v_05b441, height: v_05b441, left: 0, top: 0 };
+    return { width: v_4ccc26, height: v_6c377e, left: 0, top: 0 };
   }
   const v_d1e044 = v_60c71c == null ? 0.5 : Math.max(0, Math.min(1, v_60c71c));
-  const v_a37637 = Math.max(v_05b441 / v_42b810.w, v_05b441 / v_42b810.h);
+  const v_a37637 = Math.max(v_4ccc26 / v_42b810.w, v_6c377e / v_42b810.h);
   const v_2921d2 = v_42b810.w * v_a37637;
   const v_376373 = v_42b810.h * v_a37637;
   return {
     width: v_2921d2,
     height: v_376373,
-    left: v_05b441 / 2 - v_2921d2 * 0.5,
-    top: v_05b441 / 2 - v_376373 * v_d1e044,
+    left: v_4ccc26 / 2 - v_2921d2 * 0.5,
+    top: v_6c377e / 2 - v_376373 * v_d1e044,
   };
 }
 
