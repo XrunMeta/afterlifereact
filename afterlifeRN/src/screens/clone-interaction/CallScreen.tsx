@@ -135,6 +135,8 @@ import { useHandsFreeController } from "../../realtime/useHandsFreeController";
 import { IDLE_GREET_DELAYS_MS } from "../../realtime/handsFree";
 import { shouldSkipUnknownFaceEntry, computeFaceKey } from "../../realtime/faceInterruptRouting";
 import { useVideoStatsDiag } from "../../realtime/useVideoStatsDiag";
+import { useCallBufferingIndicator } from "../../realtime/useCallBufferingIndicator";
+import CallBufferingOverlay from "../../components/call/CallBufferingOverlay";
 import { useJsFpsDiag } from "../../realtime/useJsFpsDiag";
 import { DialingScreen } from "../../components/call/DialingScreen";
 import { CallVoiceBall } from "../../components/call/CallVoiceBall";
@@ -160,6 +162,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../navigation/types";
 import { useCloneStore } from "../../stores/cloneStore";
 import { useAuthStore } from "../../stores/authStore";
+import { API_BASE } from "../../config/apiBase";
 import { getCloneL2 } from "../../api/clones";
 import { COLORS, RADIUS } from "../../components/constants";
 
@@ -175,6 +178,35 @@ import { getCreditBalance } from "../../api/credits";
 import { sendGiftOffchain, getGiftInventory, type GiftInventoryItem } from "../../api/giftInventory";
 import { showAlert, useDialogStore } from "../../stores/dialogStore";
 import { CommonActions, useIsFocused } from "@react-navigation/native";
+
+function flushCallCloneFetchDiag(data: Record<string, unknown>): void {
+  const token = useAuthStore.getState().accessToken;
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  let updateId: string | undefined;
+  let runtimeVersion: string | undefined;
+  try {
+
+    const U = require("expo-updates");
+    updateId = U.updateId ?? undefined;
+    runtimeVersion = U.runtimeVersion ?? undefined;
+  } catch {  }
+  fetch(`${API_BASE}/oth-path`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      ts: Date.now(),
+      isFatal: false,
+      name: "CallCloneFetchDiag",
+      message: "call-clone-fetch-diag",
+      screen: "call",
+      updateId,
+      runtimeVersion,
+      extra: data,
+    }),
+    keepalive: true,
+  }).catch(() => {});
+}
 
 import { updatePersonRelation } from "../../api/persons";
 import { shouldAutoEnrollOwner, ownerEnrollName } from "../../face/ownerAutoEnroll";
@@ -400,6 +432,10 @@ export default function CallScreen(props: Props) {
         onCancel={() => void faceConsent.cancel()}
       />
 
+      {
+
+}
+
       {}
       <AiCallNoticeModal
         visible={aiNotice.needsNotice && !aiNotice.loading && callEntryOpen === false && faceConsentGate === "ok"}
@@ -426,14 +462,49 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
     debugEmail === "oth-staff@example.invalid" || debugEmail === "oth-user@example.invalid";
 
   const [remoteOwnerId, setRemoteOwnerId] = useState<number | null>(null);
+  const [remoteFaceCenterY, setRemoteFaceCenterY] = useState<number | null>(null);
+  const diagFlushedRef = useRef(false);
   useEffect(() => {
-    if (clone?.ownerId != null) return;
+    if (clone?.ownerId != null && clone?.faceCenterY != null) return;
     let cancelled = false;
+    const t0 = Date.now();
     getCloneDetail(cloneId, accessToken ?? undefined)
-      .then((d) => { if (!cancelled) setRemoteOwnerId(d.clone.ownerId); })
-      .catch(() => {});
+      .then((d) => {
+        if (cancelled) return;
+        setRemoteOwnerId(d.clone.ownerId);
+        setRemoteFaceCenterY(d.clone.faceCenterY ?? null);
+
+        if (!diagFlushedRef.current) {
+          diagFlushedRef.current = true;
+          flushCallCloneFetchDiag({
+            cloneId,
+            status: "ok",
+            dtMs: Date.now() - t0,
+            storeOwnerId: clone?.ownerId ?? null,
+            storeFaceCenterY: clone?.faceCenterY ?? null,
+            responseOwnerId: d.clone.ownerId,
+            responseFaceCenterY: d.clone.faceCenterY ?? null,
+            hasAccessToken: !!accessToken,
+          });
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (!diagFlushedRef.current) {
+          diagFlushedRef.current = true;
+          flushCallCloneFetchDiag({
+            cloneId,
+            status: "error",
+            dtMs: Date.now() - t0,
+            storeOwnerId: clone?.ownerId ?? null,
+            storeFaceCenterY: clone?.faceCenterY ?? null,
+            errorMessage: (err as Error)?.message ?? String(err),
+            hasAccessToken: !!accessToken,
+          });
+        }
+      });
     return () => { cancelled = true; };
-  }, [cloneId, accessToken, clone?.ownerId]);
+  }, [cloneId, accessToken, clone?.ownerId, clone?.faceCenterY]);
   const ownerId = clone?.ownerId ?? remoteOwnerId;
   const isOwnClone = ownerId != null && currentUserId != null && ownerId === currentUserId;
   const insets = useSafeAreaInsets();
@@ -689,7 +760,9 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
 
   const greetingOn = GREETING_ENABLED && typeof greet === 'function';
 
-  useVideoStatsDiag({ getStatsReport, enabled: liveState === "live" });
+  useVideoStatsDiag({ getStatsReport, enabled: liveState === "live", cloneId });
+
+  const callBuffering = useCallBufferingIndicator({ getStatsReport, enabled: liveState === "live" });
   useJsFpsDiag({ enabled: liveState === "live" });
 
   const faceEmbedModelPlugin = useTensorflowModel(
@@ -2916,7 +2989,7 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
   const personaName = paramName || clone?.displayName || t("chat.personaFallback");
   const personaImage = paramImage || clone?.imageUrl || "";
 
-  const personaFaceCenterY = clone?.faceCenterY ?? undefined;
+  const personaFaceCenterY = (clone?.faceCenterY ?? remoteFaceCenterY) ?? undefined;
 
   useEffect(() => {
     if (toastMessage) {
@@ -3575,6 +3648,10 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
           <Feather name={isVideoOff ? "video-off" : "video"} size={24} color={COLORS.white} />
         </TouchableOpacity>
       </View>
+
+      {
+}
+      <CallBufferingOverlay visible={callBuffering && dialingDone} />
 
       {}
       <Modal

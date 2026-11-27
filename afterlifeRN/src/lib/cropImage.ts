@@ -6,7 +6,7 @@ export interface Size { width: number; height: number }
 export interface GestureState { translateX: number; translateY: number; scale: number }
 export interface CropRect { originX: number; originY: number; width: number; height: number }
 
-export const v_b4e82e = { width: 512, height: 1024 };
+export const v_b4e82e = { width: 768, height: 1536 };
 
 export function v_f98917(v_7ddb73, v_143cb5): number {
   return Math.max(v_143cb5.width / v_7ddb73.width, v_143cb5.height / v_7ddb73.height);
@@ -122,7 +122,7 @@ export async function v_34b1b1(
       { crop: { originX: v_cb35cb.originX, originY: v_cb35cb.originY, width: v_cb35cb.width, height: v_cb35cb.height } },
       { resize: { width: v_b4e82e.width, height: v_b4e82e.height } },
     ],
-    { compress: 0.9, format: v_91a3cf.JPEG },
+    { compress: 1, format: v_91a3cf.JPEG },
   );
   return v_43c42e.uri;
 }

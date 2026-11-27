@@ -14,6 +14,13 @@ export interface InboundVideoStats {
 
   frameWidth: number;
   frameHeight: number;
+
+  bytesReceived: number;
+  retransmittedBytesReceived: number;
+  qpSum: number;
+  nackCount: number;
+  pliCount: number;
+  firCount: number;
 }
 
 export type VideoStallVerdict = 'ok' | 'client-decode-stall' | 'transport-stall';
@@ -27,6 +34,15 @@ export interface VideoStatsDelta {
   receiveFps: number;
   decodeFps: number;
   verdict: VideoStallVerdict;
+
+  effectiveBitrateKbps: number | null;
+
+  avgQp: number | null;
+
+  packetLossRatio: number | null;
+  nackDelta: number;
+  pliDelta: number;
+  firDelta: number;
 }
 
 const v_27e9ea = 3;
@@ -56,6 +72,12 @@ export function v_0e643a(
         ts: v_0ad8c5(v_55172c['timestamp']),
         frameWidth: v_0ad8c5(v_55172c['frameWidth']),
         frameHeight: v_0ad8c5(v_55172c['frameHeight']),
+        bytesReceived: v_0ad8c5(v_55172c['bytesReceived']),
+        retransmittedBytesReceived: v_0ad8c5(v_55172c['retransmittedBytesReceived']),
+        qpSum: v_0ad8c5(v_55172c['qpSum']),
+        nackCount: v_0ad8c5(v_55172c['nackCount']),
+        pliCount: v_0ad8c5(v_55172c['pliCount']),
+        firCount: v_0ad8c5(v_55172c['firCount']),
       };
     }
   }
@@ -85,6 +107,20 @@ export function v_9b9e9c(
     v_1b0e1d = 'ok';
   }
 
+  const v_ec5fab =
+    (v_c3bc75.bytesReceived - v_ba2215.bytesReceived) -
+    (v_c3bc75.retransmittedBytesReceived - v_ba2215.retransmittedBytesReceived);
+  const v_cac7b7 =
+    v_ec5fab >= 0 && v_7c649e > 0 ? (v_ec5fab * 8) / 1000 / v_7c649e : null;
+
+  const v_ee1e70 = v_c3bc75.qpSum - v_ba2215.qpSum;
+  const v_59f1bd = v_8d67af > 0 && v_ee1e70 >= 0 ? v_ee1e70 / v_8d67af : null;
+
+  const v_90ea74 = v_c3bc75.packetsLost - v_ba2215.packetsLost;
+  const v_c66a3f = v_c3bc75.packetsReceived - v_ba2215.packetsReceived;
+  const v_066a5b = v_c66a3f + v_90ea74;
+  const v_519f94 = v_066a5b > 0 && v_90ea74 >= 0 ? v_90ea74 / v_066a5b : null;
+
   return {
     dtMs: v_414ae9,
     receivedDelta: v_3ee03c,
@@ -94,5 +130,11 @@ export function v_9b9e9c(
     receiveFps: v_2d825a,
     decodeFps: v_10ed96,
     verdict: v_1b0e1d,
+    effectiveBitrateKbps: v_cac7b7,
+    avgQp: v_59f1bd,
+    packetLossRatio: v_519f94,
+    nackDelta: v_c3bc75.nackCount - v_ba2215.nackCount,
+    pliDelta: v_c3bc75.pliCount - v_ba2215.pliCount,
+    firDelta: v_c3bc75.firCount - v_ba2215.firCount,
   };
 }

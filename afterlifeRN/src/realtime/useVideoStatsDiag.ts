@@ -6,6 +6,7 @@ import {
   v_9b9e9c,
   type v_f2c1af,
 } from './videoStats';
+import { v_b6dbf9 } from './vstatReporter';
 
 const v_fbb4dd = 5000; 
 
@@ -39,12 +40,15 @@ export function v_eba6cc(v_328259) {
 
   const v_7d36b1 = v_328259.pollMs ?? v_fbb4dd;
   const v_d20c84 = v_328259.enabled;
+  const v_6e0fd3 = v_328259.cloneId ?? null;
 
   v_c4deb2(() => {
     if (!v_d20c84) return;
     let v_f8b770 = true;
     let prev: v_f2c1af | null = null;
     let v_7b2eb9 = null;
+
+    const v_4e6894 = new v_b6dbf9(v_6e0fd3);
 
     const v_cb36b1 = setInterval(() => {
       void (async () => {
@@ -79,11 +83,21 @@ export function v_eba6cc(v_328259) {
             const v_d5dda0 = v_9b9e9c(v_ba2215, v_c3bc75);
             if (v_d5dda0) {
 
+              v_4e6894.push(v_d5dda0, v_c3bc75);
+
+              const v_a37dd6 =
+                v_d5dda0.effectiveBitrateKbps != null ? `${v_d5dda0.effectiveBitrateKbps.toFixed(0)}kbps` : 'n/a';
+              const v_04bb20 = v_d5dda0.avgQp != null ? v_d5dda0.avgQp.toFixed(1) : 'n/a';
+              const v_fe067e =
+                v_d5dda0.packetLossRatio != null ? `${(v_d5dda0.packetLossRatio * 100).toFixed(2)}%` : 'n/a';
+
               console.log(
                 `[Call][vstat] recvΔ=${v_d5dda0.receivedDelta} decΔ=${v_d5dda0.decodedDelta} ` +
                   `dropΔ=${v_d5dda0.droppedDelta} freezeΔ=${v_d5dda0.freezeDelta} ` +
                   `recvFps=${v_d5dda0.receiveFps.toFixed(1)} decFps=${v_d5dda0.decodeFps.toFixed(1)} ` +
                   `fps(rep)=${v_c3bc75.framesPerSecond} freezeTot=${v_c3bc75.totalFreezesDuration.toFixed(2)}s ` +
+                  `br=${v_a37dd6} qp=${v_04bb20} loss=${v_fe067e} ` +
+                  `nackΔ=${v_d5dda0.nackDelta} pliΔ=${v_d5dda0.pliDelta} firΔ=${v_d5dda0.firDelta} ` +
                   `pktLost=${v_c3bc75.packetsLost} dim=${v_c3bc75.frameWidth}x${v_c3bc75.frameHeight} → ${v_d5dda0.verdict}`,
               );
             }
@@ -92,6 +106,8 @@ export function v_eba6cc(v_328259) {
             console.log(
               `[Call][vstat] baseline recv=${v_c3bc75.framesReceived} dec=${v_c3bc75.framesDecoded} ` +
                 `dropped=${v_c3bc75.framesDropped} freeze=${v_c3bc75.freezeCount} ` +
+                `bytes=${v_c3bc75.bytesReceived} retxBytes=${v_c3bc75.retransmittedBytesReceived} ` +
+                `qpSum=${v_c3bc75.qpSum} nack=${v_c3bc75.nackCount} pli=${v_c3bc75.pliCount} fir=${v_c3bc75.firCount} ` +
                 `dim=${v_c3bc75.frameWidth}x${v_c3bc75.frameHeight}`,
             );
           }
@@ -105,6 +121,13 @@ export function v_eba6cc(v_328259) {
     return () => {
       v_f8b770 = false;
       clearInterval(v_cb36b1);
+
+      const v_9e8c70 = v_4e6894.sampleCount();
+      if (v_9e8c70 > 0) {
+
+        console.log(`[Call][vstat] flush ${v_9e8c70} samples → /oth-path (call-vstat-samples)`);
+        void v_4e6894.flush();
+      }
     };
-  }, [v_d20c84, v_7d36b1]);
+  }, [v_d20c84, v_7d36b1, v_6e0fd3]);
 }

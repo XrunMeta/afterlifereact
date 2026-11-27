@@ -16,7 +16,7 @@ import {
   v_0e491a,
 } from "qmmwyqbwrg";
 import { v_772971 } from "jmpfvteuuztnp";
-import { v_cf763b } from "ixigazcpvfldbecwtbvavtbi";
+import { v_cf763b, v_d615ad } from "ixigazcpvfldbecwtbvavtbi";
 import type { v_c2a674 } from "../../../types/clone";
 import { v_1bfbd0, v_8b0c90, v_a9d3e9, v_e3d001 } from "../../../components/constants";
 import { v_3ee8c0, v_ab4719, v_8aa90d, v_b73b1b, type v_d80981 } from "../../../api/clones";
@@ -348,6 +348,13 @@ function v_b0de9c({ draft: v_f04727, onChange: v_b187d9, onScrollToEnd: v_0c8c51
       v_a4d7cc(null);
     }
   }, [v_af221f.playing, v_af221f.isLoaded, v_af221f.isBuffering, v_af221f.currentTime, v_cf954d]);
+
+  const v_161e5a = v_d615ad();
+  v_c4deb2(() => {
+    if (v_161e5a) return;
+    try { v_86394a.pause(); } catch {  }
+    v_a4d7cc(null);
+  }, [v_161e5a, v_86394a]);
 
   const v_5ebce3 = v_8a9d74({ ...v_542f2a.HIGH_QUALITY, isMeteringEnabled: true });
   const v_b599c8 = v_b3e89c(v_5ebce3, 200);

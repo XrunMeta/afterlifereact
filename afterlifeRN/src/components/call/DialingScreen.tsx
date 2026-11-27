@@ -8,18 +8,39 @@ import { v_1bfbd0 } from '../constants';
 import type { v_d20273 } from '../../realtime/avatarCall';
 import { v_f135e1, v_cfc2ee } from '../../realtime/dialingTransition';
 import { v_efd35e } from '../../realtime/useCallSounds';
+import { v_cc9198 } from '../../config/apiBase';
+import { v_1ed7d9 } from '../../stores/authStore';
 
 const v_7bc42a = 2;
 const v_7eb43c = 1500;
 
-function v_7125b0(v_60c71c): number {
-  if (v_60c71c == null) return 0;
-  const v_d1e044 = Math.max(0, Math.min(1, v_60c71c));
-  const v_e57ca6 = 96;
-  const v_5cc730 = 1.33; 
-  const v_1e71ec = 16;        
-  const v_059b2f = v_e57ca6 * v_5cc730 * (0.5 - v_d1e044);
-  return Math.max(-v_1e71ec, Math.min(v_1e71ec, v_059b2f));
+const v_e57ca6 = 96;
+
+interface AvatarCoverStyle {
+  width: number;
+  height: number;
+  left: number;
+  top: number;
+}
+
+function v_fe8213(
+  v_60c71c,
+  v_42b810,
+): AvatarCoverStyle {
+
+  if (!v_42b810) {
+    return { width: v_e57ca6, height: v_e57ca6, left: 0, top: 0 };
+  }
+  const v_d1e044 = v_60c71c == null ? 0.5 : Math.max(0, Math.min(1, v_60c71c));
+  const v_a37637 = Math.max(v_e57ca6 / v_42b810.w, v_e57ca6 / v_42b810.h);
+  const v_2921d2 = v_42b810.w * v_a37637;
+  const v_376373 = v_42b810.h * v_a37637;
+  return {
+    width: v_2921d2,
+    height: v_376373,
+    left: v_e57ca6 / 2 - v_2921d2 * 0.5,
+    top: v_e57ca6 / 2 - v_376373 * v_d1e044,
+  };
 }
 
 export function v_1980fb(props: {
@@ -49,6 +70,71 @@ export function v_1980fb(props: {
   const [v_32428f, v_f775f7] = v_5ab095(0);
   const [v_5c2f9f, v_fb01d7] = v_5ab095(Date.now());
   const v_05d0df = v_efd35e();
+
+  const [v_42b810, v_f877b1] = v_5ab095<{ w: number; h: number } | null>(null);
+  const v_d892ef = v_e662ae<string | null>(null);
+  v_c4deb2(() => {
+    if (!v_0e38ad) { v_f877b1(null); return; }
+    let v_2008a4 = false;
+    v_cf9c33.getSize(
+      v_0e38ad,
+      (v_32f7b8, v_65a2cd) => {
+        if (v_2008a4) return;
+        v_f877b1({ w: v_32f7b8, h: v_65a2cd });
+        const v_3f4e2e = v_fe8213(v_056af4, { w: v_32f7b8, h: v_65a2cd });
+
+        console.log(`[Dial][crop] image ${v_32f7b8}x${v_65a2cd} (ratio=${(v_65a2cd/v_32f7b8).toFixed(2)}) fy=${v_056af4 ?? 'null'} → ${v_3f4e2e.width.toFixed(0)}x${v_3f4e2e.height.toFixed(0)} left=${v_3f4e2e.left.toFixed(1)} top=${v_3f4e2e.top.toFixed(1)}`);
+
+        const v_b24339 = `${v_0e38ad}|${v_056af4 ?? 'null'}`;
+        if (v_d892ef.current !== v_b24339) {
+          v_d892ef.current = v_b24339;
+          const v_21cc31 = v_1ed7d9.getState().accessToken;
+          const v_3f4675 = { 'Content-Type': 'application/json' };
+          if (v_21cc31) v_3f4675['Authorization'] = `Bearer ${v_21cc31}`;
+          let v_2d19f2;
+          let v_1c83f0;
+          try {
+
+            const v_fa8caa = require('iokyqncutdfy');
+            v_2d19f2 = v_fa8caa.updateId ?? undefined;
+            v_1c83f0 = v_fa8caa.runtimeVersion ?? undefined;
+          } catch {  }
+          fetch(`${v_cc9198}/oth-path`, {
+            method: 'POST',
+            headers: v_3f4675,
+            body: JSON.stringify({
+              ts: Date.now(),
+              isFatal: false,
+              name: 'DialCrop',
+              message: 'dial-crop-report',
+              screen: 'dial-crop',
+              updateId: v_2d19f2,
+              runtimeVersion: v_1c83f0,
+              extra: {
+                personaName: v_dfb220,
+                imageUrl: v_0e38ad,
+                imageW: v_32f7b8,
+                imageH: v_65a2cd,
+                ratio: v_65a2cd / v_32f7b8,
+                faceCenterY: v_056af4 ?? null,
+                computedW: v_3f4e2e.width,
+                computedH: v_3f4e2e.height,
+                computedLeft: v_3f4e2e.left,
+                computedTop: v_3f4e2e.top,
+              },
+            }),
+            keepalive: true,
+          }).catch(() => {});
+        }
+      },
+      (v_49263d) => {
+        if (v_2008a4) return;
+
+        console.log('[Dial][crop] Image.getSize failed:', (v_49263d as Error)?.message);
+      },
+    );
+    return () => { v_2008a4 = true; };
+  }, [v_0e38ad, v_056af4, v_dfb220]);
 
   v_c4deb2(() => {
     const v_389afb = setInterval(() => v_fb01d7(Date.now()), 250);
@@ -149,18 +235,29 @@ export function v_1980fb(props: {
         {
 
 }
-        <View style={[v_d81136.avatar, v_d81136.avatarFallback]} />
-        {v_0e38ad ? (
-          <Image
-            source={{ uri: v_0e38ad }}
-            style={[
-              v_d81136.avatar,
-              v_d81136.avatarOverlay,
-              { transform: [{ translateY: v_7125b0(v_056af4) }] },
-            ]}
-            resizeMode="cover"
-          />
-        ) : null}
+        {
+}
+        <View style={v_d81136.avatarClip}>
+          <View style={v_d81136.avatarFallbackClipped} />
+          {v_0e38ad ? (() => {
+            const v_3f4e2e = v_fe8213(v_056af4, v_42b810);
+            return (
+              <Image
+                source={{ uri: v_0e38ad }}
+                style={{
+                  position: 'absolute',
+                  width: v_3f4e2e.width,
+                  height: v_3f4e2e.height,
+                  left: v_3f4e2e.left,
+                  top: v_3f4e2e.top,
+
+                  opacity: v_42b810 ? 1 : 0,
+                }}
+                resizeMode="cover"
+              />
+            );
+          })() : null}
+        </View>
       </View>
 
       <View style={v_d81136.actions}>
@@ -216,6 +313,13 @@ const v_d81136 = v_472849.create({
 
   avatarFallback: { position: 'absolute', backgroundColor: v_1bfbd0.zinc700 },
   avatarOverlay: { position: 'absolute' },
+
+  avatarClip: { width: 96, height: 96, borderRadius: 48, overflow: 'hidden' },
+  avatarFallbackClipped: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: v_1bfbd0.zinc700,
+  },
   ring: {
     position: 'absolute',
     width: 96,
