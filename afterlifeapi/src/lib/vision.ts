@@ -59,6 +59,34 @@ export async function v_a31fa7(
     }
     const v_9390e8 = (await v_2668f2.json()) as VisionResponse;
     const v_eb792a = v_9390e8.responses?.[0];
+
+    try {
+      await v_c9c489.DB.prepare(
+        `INSERT INTO crash_reports (user_id, ts, is_fatal, message, screen, extra_json)
+         VALUES (NULL, ?, 0, ?, ?, ?)`,
+      )
+        .bind(
+          Date.now(),
+          "vision-debug",
+          "vision",
+          JSON.stringify({
+            imageUrlTail: v_8a33c8.slice(-60),
+            imageSize: v_05b441,
+            httpStatus: v_2668f2.status,
+            hasError: !!v_eb792a?.error,
+            errorMessage: v_eb792a?.error?.message ?? null,
+            errorCode: v_eb792a?.error?.code ?? null,
+            faceAnnotationsCount: v_eb792a?.faceAnnotations?.length ?? 0,
+            hasFirstFaceVertices: !!v_eb792a?.faceAnnotations?.[0]?.fdBoundingPoly?.vertices?.length,
+            firstFaceConfidence: v_eb792a?.faceAnnotations?.[0]?.detectionConfidence ?? null,
+            rawResponseFirst500: JSON.stringify(v_9390e8).slice(0, 500),
+          }),
+        )
+        .run();
+    } catch {
+
+    }
+
     if (v_eb792a?.error) {
       console.warn(`[vision] API error: ${v_eb792a.error.message}`);
       return null;
