@@ -29,7 +29,8 @@ import { v_37977a } from "../../stores/feedStore";
 import { v_1ed7d9 } from "../../stores/authStore";
 import { v_1bfbd0, v_9b1a04, v_8b0c90, v_a9d3e9, v_8f28b1 } from "../../components/constants";
 import type { v_affcc0 } from "../../types/clone";
-import { v_39eaf5, v_b55477, v_96d757, v_6c3f29, v_5e388b, v_b4f9f6, v_b20cba, v_ab4719, type v_e5d62a } from "../../api/clones";
+import { v_39eaf5, v_b55477, v_96d757, v_6c3f29, v_5e388b, v_b4f9f6, v_b20cba, v_ab4719, v_5e3a10, type v_e5d62a } from "../../api/clones";
+import { v_fa822f, v_3e22e0 } from "../../components/CloneAvatar";
 import { v_8b11b8 } from "../../lib/experimentalPipelineFlag";
 import { v_84a859 } from "../../api/auth";
 import { v_516d20, v_91a3cf } from "bxoplsnixpmvnirxbbkstg";
@@ -132,6 +133,17 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
   const v_b12f33 = v_e662ae(false);
 
   const v_6de415 = v_e662ae<string | undefined>(undefined);
+
+  const [v_3236a7, v_f94242] = v_5ab095<number | null>(null);
+  v_c4deb2(() => {
+    const v_bf6b43 = v_f04727.avatarUrl;
+    if (!v_bf6b43 || !v_2ca7e0) { v_f94242(null); return; }
+    let v_2008a4 = false;
+    v_5e3a10(v_bf6b43, v_2ca7e0)
+      .then((v_d1e044) => { if (!v_2008a4) v_f94242(v_d1e044); })
+      .catch(() => {});
+    return () => { v_2008a4 = true; };
+  }, [v_f04727.avatarUrl, v_2ca7e0]);
 
   const [v_7f3fda, v_3773cd] = v_5ab095<v_e5d62a | null>(null);
   const v_835261 = v_e662ae<ReturnType<typeof setInterval> | null>(null);
@@ -397,6 +409,8 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
 
         ...(v_f04727.relation ? { relation: v_f04727.relation } : {}),
         ...(v_bf6b43 ? { avatar_url: v_bf6b43 } : {}),
+
+        ...(v_3236a7 != null ? { face_center_y: v_3236a7 } : {}),
         ...v_85010a,
 
         ...(v_f04727.idleVideoJobId ? { idle_video_job_id: v_f04727.idleVideoJobId } : {}),
@@ -781,7 +795,11 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
               disabled={v_f6dbfe}
             >
               {v_f04727.imageFile && (
-                <Image source={{ uri: v_f04727.imageFile }} style={v_472849.absoluteFillObject} resizeMode="cover" />
+                <CloneImageCovered
+                  url={v_f04727.imageFile}
+                  faceCenterY={v_3236a7}
+                  style={v_472849.absoluteFillObject}
+                />
               )}
               <View style={[v_d81136.videoBadge, v_d81136.videoBadgeFailed]}>
                 {v_f6dbfe ? (
@@ -802,11 +820,19 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
 
             <View style={v_d81136.previewBox}>
               {v_f04727.imageFile && (
-                <Image source={{ uri: v_f04727.imageFile }} style={v_472849.absoluteFillObject} resizeMode="cover" />
+                <CloneImageCovered
+                  url={v_f04727.imageFile}
+                  faceCenterY={v_3236a7}
+                  style={v_472849.absoluteFillObject}
+                />
               )}
             </View>
           ) : v_f04727.imageFile ? (
-            <Image source={{ uri: v_f04727.imageFile }} style={v_d81136.previewBox} resizeMode="cover" />
+            <CloneImageCovered
+              url={v_f04727.imageFile}
+              faceCenterY={v_3236a7}
+              style={v_d81136.previewBox}
+            />
           ) : (
             <View style={v_d81136.previewBox}>
               <Text style={v_d81136.previewText}>
@@ -952,6 +978,8 @@ const v_d81136 = v_472849.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 24,
+
+    overflow: "hidden",
   },
   previewText: {
     fontSize: 14,
