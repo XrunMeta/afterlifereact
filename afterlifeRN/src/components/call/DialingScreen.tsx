@@ -250,6 +250,8 @@ export function v_1980fb(props: {
                   height: v_3f4e2e.height,
                   left: v_3f4e2e.left,
                   top: v_3f4e2e.top,
+
+                  opacity: v_42b810 ? 1 : 0,
                 }}
                 resizeMode="cover"
               />
