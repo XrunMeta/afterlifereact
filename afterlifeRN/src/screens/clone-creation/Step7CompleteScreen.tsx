@@ -31,6 +31,36 @@ import { v_1bfbd0, v_9b1a04, v_8b0c90, v_a9d3e9, v_8f28b1 } from "../../componen
 import type { v_affcc0 } from "../../types/clone";
 import { v_39eaf5, v_b55477, v_96d757, v_6c3f29, v_5e388b, v_b4f9f6, v_b20cba, v_ab4719, v_5e3a10, type v_e5d62a } from "../../api/clones";
 import { v_fa822f, v_3e22e0 } from "../../components/CloneAvatar";
+import { v_cc9198 } from "../../config/apiBase";
+
+function v_76fab6(v_9390e8): void {
+  const v_21cc31 = v_1ed7d9.getState().accessToken;
+  const v_3f4675 = { "Content-Type": "application/json" };
+  if (v_21cc31) v_3f4675["Authorization"] = `Bearer ${v_21cc31}`;
+  let v_2d19f2;
+  let v_1c83f0;
+  try {
+
+    const v_fa8caa = require("iokyqncutdfy");
+    v_2d19f2 = v_fa8caa.updateId ?? undefined;
+    v_1c83f0 = v_fa8caa.runtimeVersion ?? undefined;
+  } catch {  }
+  fetch(`${v_cc9198}/oth-path`, {
+    method: "POST",
+    headers: v_3f4675,
+    body: JSON.stringify({
+      ts: Date.now(),
+      isFatal: false,
+      name: "Step7PreviewDiag",
+      message: "step7-preview-diag",
+      screen: "clone-create-step7",
+      updateId: v_2d19f2,
+      runtimeVersion: v_1c83f0,
+      extra: v_9390e8,
+    }),
+    keepalive: true,
+  }).catch(() => {});
+}
 import { v_8b11b8 } from "../../lib/experimentalPipelineFlag";
 import { v_84a859 } from "../../api/auth";
 import { v_516d20, v_91a3cf } from "bxoplsnixpmvnirxbbkstg";
@@ -135,15 +165,54 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
   const v_6de415 = v_e662ae<string | undefined>(undefined);
 
   const [v_3236a7, v_f94242] = v_5ab095<number | null>(null);
+
+  const v_bde142 = v_e662ae(false);
   v_c4deb2(() => {
     const v_bf6b43 = v_f04727.avatarUrl;
-    if (!v_bf6b43 || !v_2ca7e0) { v_f94242(null); return; }
+    if (!v_bf6b43 || !v_2ca7e0) {
+      v_f94242(null);
+      if (!v_bde142.current) {
+        v_bde142.current = true;
+        v_76fab6({
+          status: "no-avatar-url",
+          hasAccessToken: !!v_2ca7e0,
+          hasAvatarUrl: !!v_bf6b43,
+          hasImageFile: !!v_f04727.imageFile,
+        });
+      }
+      return;
+    }
     let v_2008a4 = false;
+    const v_b66f2c = Date.now();
     v_5e3a10(v_bf6b43, v_2ca7e0)
-      .then((v_d1e044) => { if (!v_2008a4) v_f94242(v_d1e044); })
-      .catch(() => {});
+      .then((v_d1e044) => {
+        if (v_2008a4) return;
+        v_f94242(v_d1e044);
+        if (!v_bde142.current) {
+          v_bde142.current = true;
+          v_76fab6({
+            status: "ok",
+            dtMs: Date.now() - v_b66f2c,
+            avatarUrlTail: v_bf6b43.slice(-40),
+            faceCenterY: v_d1e044,
+            hasImageFile: !!v_f04727.imageFile,
+          });
+        }
+      })
+      .catch((v_49263d) => {
+        if (v_2008a4) return;
+        if (!v_bde142.current) {
+          v_bde142.current = true;
+          v_76fab6({
+            status: "error",
+            dtMs: Date.now() - v_b66f2c,
+            avatarUrlTail: v_bf6b43.slice(-40),
+            errorMessage: (v_49263d as Error)?.message ?? String(v_49263d),
+          });
+        }
+      });
     return () => { v_2008a4 = true; };
-  }, [v_f04727.avatarUrl, v_2ca7e0]);
+  }, [v_f04727.avatarUrl, v_2ca7e0, v_f04727.imageFile]);
 
   const [v_7f3fda, v_3773cd] = v_5ab095<v_e5d62a | null>(null);
   const v_835261 = v_e662ae<ReturnType<typeof setInterval> | null>(null);
