@@ -29,6 +29,7 @@ import { v_5401ae } from "../../testIDs";
 
 import { v_003cf2 } from "../../api/clones";
 import type { v_affcc0 } from "../../types/clone";
+import { v_fa822f } from "../../components/CloneAvatar";
 
 type Props = v_432191<v_2d88fc, "CloneDetail">;
 
@@ -75,6 +76,8 @@ export default function v_51ae06({ route: v_c7daf6, navigation: v_c65f5d }: Prop
   }, [v_6e0fd3, v_6a109b, v_2ca7e0, v_7a98d1, v_7b301e, v_3b9363]);
 
   const v_eb25ce = v_6a109b;
+
+  const [v_bb13e9, v_7d426c] = v_5ab095<{ w: number; h: number } | null>(null);
   const v_033e14 = v_e0068c();
 
   const v_f9771e = v_c18c22(0);
@@ -155,14 +158,29 @@ export default function v_51ae06({ route: v_c7daf6, navigation: v_c65f5d }: Prop
 
   return (
     <View style={v_fd5f43.container}>
-      {}
-      {v_eb25ce.imageUrl ? (
-        <Image
-          source={{ uri: v_eb25ce.imageUrl }}
-          style={v_fd5f43.bgImage}
-          resizeMode="cover"
-        />
-      ) : null}
+      {
+}
+      {v_eb25ce.imageUrl ? (() => {
+        const v_3f4e2e = v_fa822f(v_0d9f50, v_28d8d8, v_eb25ce.faceCenterY, v_bb13e9);
+        return (
+          <Image
+            source={{ uri: v_eb25ce.imageUrl }}
+            style={{
+              position: "absolute",
+              width: v_3f4e2e.width,
+              height: v_3f4e2e.height,
+              left: v_3f4e2e.left,
+              top: v_3f4e2e.top,
+              opacity: v_bb13e9 ? 1 : 0,
+            }}
+            resizeMode="cover"
+            onLoad={(v_9e86fd) => {
+              const { width: v_8e4fb6, height: v_c86e33 } = v_9e86fd.nativeEvent.source;
+              v_7d426c({ w: v_8e4fb6, h: v_c86e33 });
+            }}
+          />
+        );
+      })() : null}
 
       {}
       <LinearGradient

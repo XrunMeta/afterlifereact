@@ -74,6 +74,13 @@ function v_55172c(over: Partial<v_f2c1af>): v_f2c1af {
 
     frameWidth: 0,
     frameHeight: 0,
+
+    bytesReceived: 0,
+    retransmittedBytesReceived: 0,
+    qpSum: 0,
+    nackCount: 0,
+    pliCount: 0,
+    firCount: 0,
     ...v_b71f86,
   };
 }
@@ -117,5 +124,77 @@ describe('diffInboundVideoStats', () => {
     const v_ba2215 = v_55172c({ ts: 2000 });
     const v_c3bc75 = v_55172c({ ts: 2000 });
     expect(v_9b9e9c(v_ba2215, v_c3bc75)).toBeNull();
+  });
+
+  it('bytesReceived 델타에서 retransmittedBytesReceived 를 빼 실효 bitrate 를 계산한다', () => {
+
+    const v_ba2215 = v_55172c({
+      framesReceived: 100,
+      framesDecoded: 100,
+      ts: 0,
+      bytesReceived: 500000,
+      retransmittedBytesReceived: 10000,
+    });
+    const v_c3bc75 = v_55172c({
+      framesReceived: 150,
+      framesDecoded: 150,
+      ts: 2000,
+      bytesReceived: 600000,
+      retransmittedBytesReceived: 35000,
+    });
+    const v_d5dda0 = v_9b9e9c(v_ba2215, v_c3bc75)!;
+    expect(v_d5dda0.effectiveBitrateKbps).toBeCloseTo(300, 0);
+  });
+
+  it('qpSum delta / decoded delta 로 평균 QP 를 계산한다', () => {
+
+    const v_ba2215 = v_55172c({ framesReceived: 100, framesDecoded: 100, ts: 0, qpSum: 2800 });
+    const v_c3bc75 = v_55172c({ framesReceived: 140, framesDecoded: 140, ts: 2000, qpSum: 4000 });
+    const v_d5dda0 = v_9b9e9c(v_ba2215, v_c3bc75)!;
+    expect(v_d5dda0.avgQp).toBeCloseTo(30, 1);
+  });
+
+  it('packetLossRatio = lostΔ / (recvΔ + lostΔ)', () => {
+
+    const v_ba2215 = v_55172c({
+      framesReceived: 100,
+      framesDecoded: 100,
+      ts: 0,
+      packetsReceived: 5000,
+      packetsLost: 10,
+    });
+    const v_c3bc75 = v_55172c({
+      framesReceived: 150,
+      framesDecoded: 150,
+      ts: 2000,
+      packetsReceived: 5995,
+      packetsLost: 15,
+    });
+    const v_d5dda0 = v_9b9e9c(v_ba2215, v_c3bc75)!;
+    expect(v_d5dda0.packetLossRatio).toBeCloseTo(0.005, 3);
+  });
+
+  it('decode delta 가 0 이면 avgQp 는 null', () => {
+    const v_ba2215 = v_55172c({ framesReceived: 100, framesDecoded: 100, ts: 0, qpSum: 2800 });
+    const v_c3bc75 = v_55172c({ framesReceived: 145, framesDecoded: 100, ts: 2000, qpSum: 2800 });
+    const v_d5dda0 = v_9b9e9c(v_ba2215, v_c3bc75)!;
+    expect(v_d5dda0.avgQp).toBeNull();
+  });
+
+  it('bytes delta 음수(샘플 리셋/트랙 교체)면 effectiveBitrateKbps 는 null', () => {
+    const v_ba2215 = v_55172c({
+      framesReceived: 100,
+      framesDecoded: 100,
+      ts: 0,
+      bytesReceived: 500000,
+    });
+    const v_c3bc75 = v_55172c({
+      framesReceived: 150,
+      framesDecoded: 150,
+      ts: 2000,
+      bytesReceived: 100000,
+    });
+    const v_d5dda0 = v_9b9e9c(v_ba2215, v_c3bc75)!;
+    expect(v_d5dda0.effectiveBitrateKbps).toBeNull();
   });
 });

@@ -30,9 +30,10 @@ describe("cropToAvatar", () => {
     const [v_2031f0, v_dd943a, v_328259] = v_116814.mock.calls[0];
     expect(v_2031f0).toBe("file:///in.jpg");
     expect(v_dd943a[0]).toEqual({ crop: { originX: 250, originY: 0, width: 500, height: 1000 } });
-    expect(v_dd943a[1]).toEqual({ resize: { width: 512, height: 1024 } });
-    expect(v_328259).toEqual({ compress: 0.9, format: "jpeg" });
-    expect(v_b4e82e).toEqual({ width: 512, height: 1024 });
+
+    expect(v_dd943a[1]).toEqual({ resize: { width: 768, height: 1536 } });
+    expect(v_328259).toEqual({ compress: 1, format: "jpeg" });
+    expect(v_b4e82e).toEqual({ width: 768, height: 1536 });
   });
 
   it("scale < 1 이면 레터박스 경로로 저장", async () => {
