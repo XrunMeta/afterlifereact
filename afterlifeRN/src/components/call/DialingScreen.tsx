@@ -15,23 +15,48 @@ const v_7bc42a = 2;
 const v_7eb43c = 1500;
 
 const v_e57ca6 = 96;
-function v_7125b0(
+const v_4f0f27 = 2.0; 
+
+interface AvatarCoverStyle {
+  width: number;
+  height: number;
+  left: number;
+  top: number;
+}
+
+function v_fe8213(
   v_60c71c,
   v_42b810,
-): number {
-  if (v_60c71c == null) return 0;
-  const v_d1e044 = Math.max(0, Math.min(1, v_60c71c));
-  if (!v_42b810) {
+): AvatarCoverStyle {
 
-    const v_059b2f = v_e57ca6 * 1.33 * (0.5 - v_d1e044);
-    return Math.max(-16, Math.min(16, v_059b2f));
+  if (!v_42b810) {
+    return { width: v_e57ca6, height: v_e57ca6, left: 0, top: 0 };
   }
-  const v_a37637 = Math.max(v_e57ca6 / v_42b810.w, v_e57ca6 / v_42b810.h);
-  const v_376373 = v_42b810.h * v_a37637;
-  if (v_376373 <= v_e57ca6 + 0.5) return 0; 
-  const v_96af81 = (v_376373 - v_e57ca6) / 2;
-  const v_059b2f = v_376373 * (0.5 - v_d1e044);
-  return Math.max(-v_96af81, Math.min(v_96af81, v_059b2f));
+  const v_d1e044 = v_60c71c == null ? 0.5 : Math.max(0, Math.min(1, v_60c71c));
+
+  const v_475100 = Math.max(v_e57ca6 / v_42b810.w, v_e57ca6 / v_42b810.h);
+  const v_503218 = v_42b810.h * v_475100;
+  const v_5b5786 = Math.max(0, (v_503218 - v_e57ca6) / 2);
+  const v_d1563e = Math.abs(v_503218 * (0.5 - v_d1e044));
+
+  let v_f91f33 = 1;
+  if (v_60c71c != null && v_5b5786 > 0 && v_d1563e > v_5b5786) {
+    v_f91f33 = Math.min(v_4f0f27, v_d1563e / v_5b5786);
+  }
+  const v_0c2c0c = v_475100 * v_f91f33;
+  const v_c5aa3d = v_42b810.w * v_0c2c0c;
+  const v_c66b7f = v_42b810.h * v_0c2c0c;
+  const v_132594 = (v_c66b7f - v_e57ca6) / 2;
+
+  const v_bf4cea = v_c66b7f * (0.5 - v_d1e044);
+  const v_e2fb17 = Math.max(-v_132594, Math.min(v_132594, v_bf4cea));
+
+  return {
+    width: v_c5aa3d,
+    height: v_c66b7f,
+    left: (v_e57ca6 - v_c5aa3d) / 2,
+    top: (v_e57ca6 - v_c66b7f) / 2 + v_e2fb17,
+  };
 }
 
 export function v_1980fb(props: {
@@ -72,7 +97,7 @@ export function v_1980fb(props: {
       (v_32f7b8, v_65a2cd) => {
         if (v_2008a4) return;
         v_f877b1({ w: v_32f7b8, h: v_65a2cd });
-        const v_e2fb17 = v_7125b0(v_056af4, { w: v_32f7b8, h: v_65a2cd });
+        const v_e2fb17 = avatarFaceTranslateY(v_056af4, { w: v_32f7b8, h: v_65a2cd });
 
         console.log(`[Dial][crop] image ${v_32f7b8}x${v_65a2cd} (ratio=${(v_65a2cd/v_32f7b8).toFixed(2)}) faceCenterY=${v_056af4 ?? 'null'} shift=${v_e2fb17.toFixed(1)}px`);
 
@@ -213,18 +238,27 @@ export function v_1980fb(props: {
         {
 
 }
-        <View style={[v_d81136.avatar, v_d81136.avatarFallback]} />
-        {v_0e38ad ? (
-          <Image
-            source={{ uri: v_0e38ad }}
-            style={[
-              v_d81136.avatar,
-              v_d81136.avatarOverlay,
-              { transform: [{ translateY: v_7125b0(v_056af4, v_42b810) }] },
-            ]}
-            resizeMode="cover"
-          />
-        ) : null}
+        {
+}
+        <View style={v_d81136.avatarClip}>
+          <View style={v_d81136.avatarFallbackClipped} />
+          {v_0e38ad ? (() => {
+            const v_3f4e2e = v_fe8213(v_056af4, v_42b810);
+            return (
+              <Image
+                source={{ uri: v_0e38ad }}
+                style={{
+                  position: 'absolute',
+                  width: v_3f4e2e.width,
+                  height: v_3f4e2e.height,
+                  left: v_3f4e2e.left,
+                  top: v_3f4e2e.top,
+                }}
+                resizeMode="cover"
+              />
+            );
+          })() : null}
+        </View>
       </View>
 
       <View style={v_d81136.actions}>
@@ -280,6 +314,13 @@ const v_d81136 = v_472849.create({
 
   avatarFallback: { position: 'absolute', backgroundColor: v_1bfbd0.zinc700 },
   avatarOverlay: { position: 'absolute' },
+
+  avatarClip: { width: 96, height: 96, borderRadius: 48, overflow: 'hidden' },
+  avatarFallbackClipped: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: v_1bfbd0.zinc700,
+  },
   ring: {
     position: 'absolute',
     width: 96,
