@@ -18,24 +18,35 @@ export async function v_a31fa7(
   env: v_273a0c,
   v_8a33c8,
 ): Promise<number | null> {
+
+  const v_d9d1b6 = async (v_2ae4e7, v_f91f33 = {}): Promise<void> => {
+    try {
+      await v_c9c489.DB.prepare(
+        `INSERT INTO crash_reports (user_id, ts, is_fatal, message, screen, extra_json) VALUES (NULL, ?, 0, ?, ?, ?)`,
+      )
+        .bind(Date.now(), "vision-debug", "vision", JSON.stringify({ stage: v_2ae4e7, tail: v_8a33c8?.slice(-40), ...v_f91f33 }))
+        .run();
+    } catch {  }
+  };
+
   if (!v_c9c489.GOOGLE_VISION_API_KEY) {
-    console.log("[vision] GOOGLE_VISION_API_KEY 미설정 → face_center_y null");
+    await v_d9d1b6("no-key");
     return null;
   }
-  if (!v_8a33c8) return null;
+  if (!v_8a33c8) {
+    await v_d9d1b6("no-url");
+    return null;
+  }
 
   try {
+    await v_d9d1b6("enter", { keyLen: v_c9c489.GOOGLE_VISION_API_KEY.length });
     const v_132fbc = await fetch(v_8a33c8);
-    if (!v_132fbc.ok) {
-      console.warn(`[vision] image fetch failed status=${v_132fbc.status} url=${v_8a33c8.slice(0, 80)}`);
-      return null;
-    }
+    await v_d9d1b6("img-fetched", { status: v_132fbc.status, ok: v_132fbc.ok });
+    if (!v_132fbc.ok) return null;
     const v_fbb6da = new Uint8Array(await v_132fbc.arrayBuffer());
     const v_05b441 = v_333679(v_fbb6da);
-    if (!v_05b441) {
-      console.warn(`[vision] unsupported image format (not JPEG/PNG)`);
-      return null;
-    }
+    await v_d9d1b6("img-sized", { bytesLen: v_fbb6da.length, size: v_05b441 });
+    if (!v_05b441) return null;
 
     const v_8a9589 = v_222d64(v_fbb6da);
     const v_8a32c8 = `https://vision.googleapis.com/v1/images:annotate?key=${encodeURIComponent(v_c9c489.GOOGLE_VISION_API_KEY)}`;
@@ -59,6 +70,16 @@ export async function v_a31fa7(
     }
     const v_9390e8 = (await v_2668f2.json()) as VisionResponse;
     const v_eb792a = v_9390e8.responses?.[0];
+
+    await v_d9d1b6("vision-replied", {
+      httpStatus: v_2668f2.status,
+      hasError: !!v_eb792a?.error,
+      errMsg: v_eb792a?.error?.message ?? null,
+      errCode: v_eb792a?.error?.code ?? null,
+      faceCount: v_eb792a?.faceAnnotations?.length ?? 0,
+      firstConf: v_eb792a?.faceAnnotations?.[0]?.detectionConfidence ?? null,
+      rawFirst400: JSON.stringify(v_9390e8).slice(0, 400),
+    });
 
     if (v_eb792a?.error) {
       console.warn(`[vision] API error: ${v_eb792a.error.message}`);
