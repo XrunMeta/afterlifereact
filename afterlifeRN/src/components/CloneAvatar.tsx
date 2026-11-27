@@ -116,3 +116,49 @@ export function v_fa822f(
 const v_d81136 = v_472849.create({
   center: { alignItems: 'center', justifyContent: 'center' },
 });
+
+export function v_3e22e0({
+  url: v_f71b56,
+  faceCenterY: v_60c71c,
+  style: v_7fa4e4,
+}: {
+  url: string;
+  faceCenterY: number | null | undefined;
+  style?: v_961e77<v_7e4944>;
+}) {
+  const [v_a38d42, v_3736b7] = v_5ab095<{ w: number; h: number } | null>(null);
+  const [v_48a672, v_5275fc] = v_5ab095<{ w: number; h: number } | null>(null);
+  return (
+    <View
+      style={[v_7fa4e4, { overflow: 'hidden' }]}
+      onLayout={(v_9e86fd) => {
+        const { width: v_8e4fb6, height: v_c86e33 } = v_9e86fd.nativeEvent.layout;
+        v_3736b7((v_ba2215) =>
+          v_ba2215 && v_ba2215.w === v_8e4fb6 && v_ba2215.h === v_c86e33 ? v_ba2215 : { w: v_8e4fb6, h: v_c86e33 },
+        );
+      }}
+    >
+      {v_a38d42 ? (() => {
+        const v_3f4e2e = v_fa822f(v_a38d42.w, v_a38d42.h, v_60c71c, v_48a672);
+        return (
+          <Image
+            source={{ uri: v_f71b56 }}
+            style={{
+              position: 'absolute',
+              width: v_3f4e2e.width,
+              height: v_3f4e2e.height,
+              left: v_3f4e2e.left,
+              top: v_3f4e2e.top,
+              opacity: v_48a672 ? 1 : 0,
+            }}
+            resizeMode="cover"
+            onLoad={(v_9e86fd) => {
+              const { width: v_8e4fb6, height: v_c86e33 } = v_9e86fd.nativeEvent.source;
+              v_5275fc({ w: v_8e4fb6, h: v_c86e33 });
+            }}
+          />
+        );
+      })() : null}
+    </View>
+  );
+}
