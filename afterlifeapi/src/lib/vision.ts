@@ -92,12 +92,13 @@ function v_333679(v_fbb6da): { width: number; height: number } | null {
       if (v_fbb6da[v_ebec57] !== 0xff) return null;
       const v_5e3dbb = v_fbb6da[v_ebec57 + 1];
       if (v_5e3dbb === 0xc0 || v_5e3dbb === 0xc1 || v_5e3dbb === 0xc2 || v_5e3dbb === 0xc3) {
-        const v_c86e33 = (v_fbb6da[v_ebec57 + 5] << 8) | v_fbb6da[v_ebec57 + 6];
-        const v_8e4fb6 = (v_fbb6da[v_ebec57 + 7] << 8) | v_fbb6da[v_ebec57 + 8];
+
+        const v_c86e33 = ((v_fbb6da[v_ebec57 + 5] ?? 0) << 8) | (v_fbb6da[v_ebec57 + 6] ?? 0);
+        const v_8e4fb6 = ((v_fbb6da[v_ebec57 + 7] ?? 0) << 8) | (v_fbb6da[v_ebec57 + 8] ?? 0);
         return { width: v_8e4fb6, height: v_c86e33 };
       }
 
-      const v_7dc832 = (v_fbb6da[v_ebec57 + 2] << 8) | v_fbb6da[v_ebec57 + 3];
+      const v_7dc832 = ((v_fbb6da[v_ebec57 + 2] ?? 0) << 8) | (v_fbb6da[v_ebec57 + 3] ?? 0);
       if (v_7dc832 < 2) return null;
       v_ebec57 += 2 + v_7dc832;
     }
@@ -108,8 +109,8 @@ function v_333679(v_fbb6da): { width: number; height: number } | null {
     v_fbb6da[0] === 0x89 && v_fbb6da[1] === 0x50 && v_fbb6da[2] === 0x4e && v_fbb6da[3] === 0x47 &&
     v_fbb6da[4] === 0x0d && v_fbb6da[5] === 0x0a && v_fbb6da[6] === 0x1a && v_fbb6da[7] === 0x0a
   ) {
-    const v_8e4fb6 = (v_fbb6da[16] << 24) | (v_fbb6da[17] << 16) | (v_fbb6da[18] << 8) | v_fbb6da[19];
-    const v_c86e33 = (v_fbb6da[20] << 24) | (v_fbb6da[21] << 16) | (v_fbb6da[22] << 8) | v_fbb6da[23];
+    const v_8e4fb6 = ((v_fbb6da[16] ?? 0) << 24) | ((v_fbb6da[17] ?? 0) << 16) | ((v_fbb6da[18] ?? 0) << 8) | (v_fbb6da[19] ?? 0);
+    const v_c86e33 = ((v_fbb6da[20] ?? 0) << 24) | ((v_fbb6da[21] ?? 0) << 16) | ((v_fbb6da[22] ?? 0) << 8) | (v_fbb6da[23] ?? 0);
     return { width: v_8e4fb6, height: v_c86e33 };
   }
 
