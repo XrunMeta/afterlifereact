@@ -402,8 +402,9 @@ export default function CallScreen(props: Props) {
         onCancel={() => void faceConsent.cancel()}
       />
 
-      {}
-      <CallBufferingOverlay visible={callBuffering && dialingDone} />
+      {
+
+}
 
       {}
       <AiCallNoticeModal
@@ -3582,6 +3583,10 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
           <Feather name={isVideoOff ? "video-off" : "video"} size={24} color={COLORS.white} />
         </TouchableOpacity>
       </View>
+
+      {
+}
+      <CallBufferingOverlay visible={callBuffering && dialingDone} />
 
       {}
       <Modal
