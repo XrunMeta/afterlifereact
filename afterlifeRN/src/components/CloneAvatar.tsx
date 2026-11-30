@@ -102,7 +102,9 @@ export function v_fa822f(
     return { width: v_4ccc26, height: v_6c377e, left: 0, top: 0 };
   }
 
-  const v_d1e044 = v_60c71c == null ? 0.25 : Math.max(0, Math.min(1, v_60c71c));
+  const v_c90154 = v_42b810.h / v_42b810.w;
+  const v_1a8036 = v_c90154 > 1.25 ? 0.25 : 0.5;
+  const v_d1e044 = v_60c71c == null ? v_1a8036 : Math.max(0, Math.min(1, v_60c71c));
   const v_a37637 = Math.max(v_4ccc26 / v_42b810.w, v_6c377e / v_42b810.h);
   const v_2921d2 = v_42b810.w * v_a37637;
   const v_376373 = v_42b810.h * v_a37637;
