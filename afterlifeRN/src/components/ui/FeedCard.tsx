@@ -117,17 +117,11 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
   const [v_f22492, v_81e59a] = v_a3453e.useState(0);
   return (
     <View style={[v_d81136.container, { height: v_3d6201 }]}>
-      {
-}
-      {typeof v_8c0b26.image === "number" ? (
-        <Image source={v_8c0b26.image} style={v_d81136.bgImage} />
-      ) : (
-        <CloneImageCovered
-          url={v_b938fd(v_8c0b26.image) ?? v_8c0b26.image}
-          faceCenterY={v_8c0b26.faceCenterY}
-          style={v_d81136.bgImage}
-        />
-      )}
+      {}
+      <Image
+        source={typeof v_8c0b26.image === "number" ? v_8c0b26.image : { uri: v_b938fd(v_8c0b26.image) ?? v_8c0b26.image }}
+        style={v_d81136.bgImage}
+      />
       {}
       <LinearGradient
         colors={["transparent", "rgba(0,0,0,0.3)", "rgba(0,0,0,0.8)"]}
@@ -158,13 +152,7 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
             activeOpacity={0.7}
           >
             {v_8c0b26.ownerAvatarUrl ? (
-
-              <CloneAvatar
-                url={v_b938fd(v_8c0b26.ownerAvatarUrl) ?? v_8c0b26.ownerAvatarUrl}
-                size={40}
-                name={v_8c0b26.ownerName ?? null}
-                faceCenterY={null}
-              />
+              <Image source={{ uri: v_b938fd(v_8c0b26.ownerAvatarUrl) ?? v_8c0b26.ownerAvatarUrl }} style={v_d81136.ownerAvatar} />
             ) : (
               <View style={[v_d81136.ownerAvatar, v_d81136.ownerAvatarPlaceholder]}>
                 <Feather name="user" size={14} color={v_1bfbd0.zinc400} />
