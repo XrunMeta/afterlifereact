@@ -139,7 +139,8 @@ function v_78ed2a({ uri: v_cd1446, onShown: v_92dfb5 }: { uri: string; onShown?:
       {v_a38d42 ? (
         <VideoView
           player={v_86394a}
-          style={{ position: "absolute", top: 0, left: 0, width: v_a38d42.w, height: v_a38d42.h * 1.4 }}
+
+          style={{ position: "absolute", top: 0, left: 0, width: v_a38d42.w, height: v_a38d42.h * 2 }}
           contentFit="cover"
           nativeControls={false}
           onFirstFrameRender={v_92dfb5}
