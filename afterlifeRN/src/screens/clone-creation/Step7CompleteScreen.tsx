@@ -866,7 +866,7 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
               {v_f04727.imageFile && (
                 <CloneImageCovered
                   url={v_f04727.imageFile}
-                  faceCenterY={v_3236a7}
+                  faceCenterY={null}
                   style={v_472849.absoluteFillObject}
                 />
               )}
@@ -891,7 +891,7 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
               {v_f04727.imageFile && (
                 <CloneImageCovered
                   url={v_f04727.imageFile}
-                  faceCenterY={v_3236a7}
+                  faceCenterY={null}
                   style={v_472849.absoluteFillObject}
                 />
               )}
@@ -899,7 +899,7 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
           ) : v_f04727.imageFile ? (
             <CloneImageCovered
               url={v_f04727.imageFile}
-              faceCenterY={v_3236a7}
+              faceCenterY={null}
               style={v_d81136.previewBox}
             />
           ) : (
