@@ -30,7 +30,7 @@ import { v_1ed7d9 } from "../../stores/authStore";
 import { v_1bfbd0, v_9b1a04, v_8b0c90, v_a9d3e9, v_8f28b1 } from "../../components/constants";
 import type { v_affcc0 } from "../../types/clone";
 import { v_39eaf5, v_b55477, v_96d757, v_6c3f29, v_5e388b, v_b4f9f6, v_b20cba, v_ab4719, v_5e3a10, type v_e5d62a } from "../../api/clones";
-import { v_fa822f, v_3e22e0 } from "../../components/CloneAvatar";
+import v_64fdee, { v_fa822f, v_3e22e0 } from "../../components/CloneAvatar";
 import { v_cc9198 } from "../../config/apiBase";
 
 function v_76fab6(v_9390e8): void {
@@ -133,26 +133,18 @@ function v_78ed2a({ uri: v_cd1446, onShown: v_92dfb5 }: { uri: string; onShown?:
     v_e2a85c.play();
   });
 
+  const [v_a38d42, v_3736b7] = v_5ab095<{ w: number; h: number } | null>(null);
   return (
-    <View style={v_d81136.previewBox}>
-      <View
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          aspectRatio: 0.75, 
-        }}
-      >
+    <View style={v_d81136.previewBox} onLayout={(v_9e86fd) => v_3736b7({ w: v_9e86fd.nativeEvent.layout.width, h: v_9e86fd.nativeEvent.layout.height })}>
+      {v_a38d42 ? (
         <VideoView
           player={v_86394a}
-          style={v_472849.absoluteFillObject}
+          style={{ position: "absolute", top: 0, left: 0, width: v_a38d42.w, height: v_a38d42.h * 1.4 }}
           contentFit="cover"
           nativeControls={false}
-
           onFirstFrameRender={v_92dfb5}
         />
-      </View>
+      ) : null}
     </View>
   );
 }
@@ -846,7 +838,8 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
           {}
           <View style={v_d81136.authorRow}>
             {v_ee89db ? (
-              <Image source={{ uri: v_ee89db }} style={v_d81136.authorAvatar} />
+
+              <CloneAvatar url={v_ee89db} size={36} name={v_8a1355} faceCenterY={null} />
             ) : (
               <View style={[v_d81136.authorAvatar, v_d81136.authorAvatarPh]}>
                 <Feather name="user" size={16} color={v_1bfbd0.zinc400} />
