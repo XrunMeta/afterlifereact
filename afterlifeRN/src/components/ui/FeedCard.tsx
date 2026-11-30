@@ -16,6 +16,7 @@ import type { v_5b8240 } from "ykfzqfftuciufdadykzsyvzknqnwb";
 import type { v_97a9a8 } from "../../navigation/types";
 import { v_1bfbd0, v_9b1a04, v_8b0c90 } from "../constants";
 import type { v_19b433 } from "../../types/feed";
+import v_64fdee, { v_3e22e0 } from "../CloneAvatar";
 import v_5778ce from "../common/HashtagText";
 import v_8fba67 from "./ExpertBadge";
 import v_53fcee from "./AiBadge";
@@ -116,11 +117,17 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
   const [v_f22492, v_81e59a] = v_a3453e.useState(0);
   return (
     <View style={[v_d81136.container, { height: v_3d6201 }]}>
-      {}
-      <Image
-        source={typeof v_8c0b26.image === "number" ? v_8c0b26.image : { uri: v_b938fd(v_8c0b26.image) ?? v_8c0b26.image }}
-        style={v_d81136.bgImage}
-      />
+      {
+}
+      {typeof v_8c0b26.image === "number" ? (
+        <Image source={v_8c0b26.image} style={v_d81136.bgImage} />
+      ) : (
+        <CloneImageCovered
+          url={v_b938fd(v_8c0b26.image) ?? v_8c0b26.image}
+          faceCenterY={v_8c0b26.faceCenterY}
+          style={v_d81136.bgImage}
+        />
+      )}
       {}
       <LinearGradient
         colors={["transparent", "rgba(0,0,0,0.3)", "rgba(0,0,0,0.8)"]}
@@ -151,7 +158,13 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
             activeOpacity={0.7}
           >
             {v_8c0b26.ownerAvatarUrl ? (
-              <Image source={{ uri: v_b938fd(v_8c0b26.ownerAvatarUrl) ?? v_8c0b26.ownerAvatarUrl }} style={v_d81136.ownerAvatar} />
+
+              <CloneAvatar
+                url={v_b938fd(v_8c0b26.ownerAvatarUrl) ?? v_8c0b26.ownerAvatarUrl}
+                size={40}
+                name={v_8c0b26.ownerName ?? null}
+                faceCenterY={null}
+              />
             ) : (
               <View style={[v_d81136.ownerAvatar, v_d81136.ownerAvatarPlaceholder]}>
                 <Feather name="user" size={14} color={v_1bfbd0.zinc400} />

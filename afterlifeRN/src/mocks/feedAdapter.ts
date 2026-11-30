@@ -81,5 +81,7 @@ export function v_f386b1(f: v_bc3df4): v_19b433 {
 
     createdAt: v_3f4e2e?.createdAt ?? null,
     followerCount: 0,
+
+    faceCenterY: v_3f4e2e?.faceCenterY ?? null,
   };
 }
