@@ -10,6 +10,8 @@ export interface UserProfileClone {
   cloneType: string;
   category: string | null;
   avatarUrl: string | null;
+
+  faceCenterY?: number | null;
   visibility: string;
   followersCount: number;
   likesCount: number;
