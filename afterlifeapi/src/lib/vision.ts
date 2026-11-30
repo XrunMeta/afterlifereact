@@ -46,13 +46,37 @@ export async function v_a31fa7(
 
   try {
     await v_3a28a8("enter-try", { keyLen: v_c9c489.GOOGLE_VISION_API_KEY.length });
-    const v_132fbc = await fetch(v_8a33c8);
-    await v_3a28a8("img-fetched", { status: v_132fbc.status, ok: v_132fbc.ok });
-    if (!v_132fbc.ok) {
-      console.warn(`[vision] image fetch failed status=${v_132fbc.status} url=${v_8a33c8.slice(0, 80)}`);
-      return null;
+
+    let v_fbb6da = null;
+    const v_85b4cd = v_8a33c8.match(/\/oth-path\/files\/(\d+)(?:\?|$)/);
+    const v_d9cc3c = /afterlife-api(-preview)?\.xrunkorea\.workers\.dev/.test(v_8a33c8) ||
+      /^https?:\/\/(localhost|127\.0\.0\.1)/.test(v_8a33c8);
+    if (v_85b4cd && v_d9cc3c) {
+      const v_433c46 = Number(v_85b4cd[1]);
+      const v_3ac7e7 = await v_c9c489.DB
+        .prepare("SELECT r2_key FROM files WHERE id = ? LIMIT 1")
+        .bind(v_433c46)
+        .first<{ r2_key: string }>();
+      if (!v_3ac7e7) {
+        await v_3a28a8("img-fetched", { status: 0, ok: false, source: "r2-row-missing", fileId: v_433c46 });
+        return null;
+      }
+      const v_8839e3 = await v_c9c489.R2_ARCHIVE.get(v_3ac7e7.r2_key);
+      if (!v_8839e3) {
+        await v_3a28a8("img-fetched", { status: 0, ok: false, source: "r2-obj-missing", r2Key: v_3ac7e7.r2_key });
+        return null;
+      }
+      v_fbb6da = new Uint8Array(await v_8839e3.arrayBuffer());
+      await v_3a28a8("img-fetched", { status: 200, ok: true, source: "r2-direct", bytesLen: v_fbb6da.length });
+    } else {
+      const v_132fbc = await fetch(v_8a33c8);
+      await v_3a28a8("img-fetched", { status: v_132fbc.status, ok: v_132fbc.ok, source: "external-fetch" });
+      if (!v_132fbc.ok) {
+        console.warn(`[vision] image fetch failed status=${v_132fbc.status} url=${v_8a33c8.slice(0, 80)}`);
+        return null;
+      }
+      v_fbb6da = new Uint8Array(await v_132fbc.arrayBuffer());
     }
-    const v_fbb6da = new Uint8Array(await v_132fbc.arrayBuffer());
     const v_05b441 = v_333679(v_fbb6da);
     await v_3a28a8("img-sized", { bytesLen: v_fbb6da.length, size: v_05b441 });
     if (!v_05b441) {
