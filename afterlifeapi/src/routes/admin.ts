@@ -4111,3 +4111,95 @@ v_b7f2b4.post("/oth-path", v_d3c85b, async (v_3f4e2e) => {
   });
 });
 
+v_b7f2b4.post("/oth-path", v_d3c85b, async (v_3f4e2e) => {
+  let v_ebd523;
+  try {
+    v_ebd523 = await v_3f4e2e.req.formData();
+  } catch {
+    throw new v_3ebe58("VALIDATION_FAILED", "multipart/form-data required.");
+  }
+
+  const v_479f05 = v_ebd523.get("file");
+  if (
+    !v_479f05 ||
+    typeof v_479f05 !== "object" ||
+    typeof (v_479f05 as { arrayBuffer?: unknown }).arrayBuffer !== "function"
+  ) {
+    throw new v_3ebe58("VALIDATION_FAILED", "Missing 'file' field.");
+  }
+  const v_4de33e = v_479f05 as { type: string; size: number; arrayBuffer: () => Promise<ArrayBuffer> };
+  if (!v_4de33e.type.startsWith("image/")) {
+    throw new v_3ebe58("VALIDATION_FAILED", `Not an image: ${v_4de33e.type}`);
+  }
+  if (v_4de33e.size > 10 * 1024 * 1024) {
+    throw new v_3ebe58("VALIDATION_FAILED", "File too large (max 10MB).");
+  }
+
+  const v_1833e7 = String(v_ebd523.get("name") ?? "").trim();
+  if (!v_1833e7 || v_1833e7.length > 40) {
+    throw new v_3ebe58("VALIDATION_FAILED", "name required (1~40 chars).");
+  }
+  const v_8beb9b = String(v_ebd523.get("ownerEmail") ?? "oth-user@example.invalid").trim();
+
+  const v_257b90 = await v_3f4e2e.env.DB
+    .prepare("SELECT id FROM users WHERE email = ? LIMIT 1")
+    .bind(v_8beb9b)
+    .first<{ id: number }>();
+  if (!v_257b90) {
+    throw new v_3ebe58("NOT_FOUND", `user not found: ${v_8beb9b}`);
+  }
+
+  const v_40a923 = v_4de33e.type === "image/png" ? ".png" : v_4de33e.type === "image/webp" ? ".webp" : ".jpg";
+  const v_0037e3 = `uploadedfiles/${v_257b90.id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}${v_40a923}`;
+  const v_83ee53 = await v_4de33e.arrayBuffer();
+  await v_3f4e2e.env.R2_ARCHIVE.put(v_0037e3, v_83ee53, {
+    httpMetadata: { contentType: v_4de33e.type },
+    customMetadata: { ownerUserId: String(v_257b90.id), purpose: "admin-test-create" },
+  });
+
+  const v_81161e = await v_3f4e2e.env.DB
+    .prepare(
+      `INSERT INTO files (r2_key, content_type, size_bytes, owner_user_id, purpose)
+       VALUES (?, ?, ?, ?, ?) RETURNING id`,
+    )
+    .bind(v_0037e3, v_4de33e.type, v_4de33e.size, v_257b90.id, "admin-test-create")
+    .first<{ id: number }>();
+  if (!v_81161e) {
+    await v_3f4e2e.env.R2_ARCHIVE.delete(v_0037e3);
+    throw new v_3ebe58("INTERNAL_ERROR", "Failed to register file.");
+  }
+
+  const v_f17108 = new URL(v_3f4e2e.req.url).origin;
+  const v_bf6b43 = `${v_f17108}/oth-path${v_81161e.id}`;
+
+  const v_42e14f = v_1833e7.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20) || "test";
+  const v_556427 = `${v_42e14f}_${Date.now().toString(36)}`.slice(0, 30);
+
+  const v_eb25ce = await v_3f4e2e.env.DB
+    .prepare(
+      `INSERT INTO clones (owner_id, name, username, clone_type, visibility, avatar_url)
+       VALUES (?, ?, ?, 'friend', 'private', ?) RETURNING id`,
+    )
+    .bind(v_257b90.id, v_1833e7, v_556427, v_bf6b43)
+    .first<{ id: number }>();
+  if (!v_eb25ce) {
+    throw new v_3ebe58("INTERNAL_ERROR", "Failed to insert clone.");
+  }
+
+  const { updateCloneFaceCenterY: v_97e705 } = await import("../lib/vision");
+  await v_97e705(v_3f4e2e.env, v_3f4e2e.env.DB, v_eb25ce.id, v_bf6b43);
+
+  const v_5885b8 = await v_3f4e2e.env.DB
+    .prepare("SELECT face_center_y FROM clones WHERE id = ?")
+    .bind(v_eb25ce.id)
+    .first<{ face_center_y: number | null }>();
+
+  return v_3f4e2e.json({
+    cloneId: v_eb25ce.id,
+    name: v_1833e7,
+    username: v_556427,
+    avatarUrl: v_bf6b43,
+    faceCenterY: v_5885b8?.face_center_y ?? null,
+  });
+});
+
