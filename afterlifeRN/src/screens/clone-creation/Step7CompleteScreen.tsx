@@ -132,17 +132,27 @@ function v_78ed2a({ uri: v_cd1446, onShown: v_92dfb5 }: { uri: string; onShown?:
     v_e2a85c.muted = true;
     v_e2a85c.play();
   });
+
   return (
     <View style={v_d81136.previewBox}>
-      <VideoView
-        player={v_86394a}
-        style={v_472849.absoluteFillObject}
-        contentFit="cover"
-        nativeControls={false}
+      <View
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          aspectRatio: 0.75, 
+        }}
+      >
+        <VideoView
+          player={v_86394a}
+          style={v_472849.absoluteFillObject}
+          contentFit="cover"
+          nativeControls={false}
 
-        onFirstFrameRender={v_92dfb5}
-      />
-      {}
+          onFirstFrameRender={v_92dfb5}
+        />
+      </View>
     </View>
   );
 }
