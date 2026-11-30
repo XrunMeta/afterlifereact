@@ -30,4 +30,6 @@ export interface FeedItem {
 
   createdAt?: string | null;
   followerCount?: number;
+
+  faceCenterY?: number | null;
 }

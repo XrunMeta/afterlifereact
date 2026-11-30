@@ -916,6 +916,8 @@ export interface FollowedClone {
   cloneType: CloneType;
   category: string | null;
   avatarUrl: string | null;
+
+  faceCenterY?: number | null;
   interests?: string[];
 
   stats: {
