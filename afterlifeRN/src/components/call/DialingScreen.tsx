@@ -31,7 +31,8 @@ function v_fe8213(
   if (!v_42b810) {
     return { width: v_e57ca6, height: v_e57ca6, left: 0, top: 0 };
   }
-  const v_d1e044 = v_60c71c == null ? 0.5 : Math.max(0, Math.min(1, v_60c71c));
+
+  const v_d1e044 = v_60c71c == null ? 0.25 : Math.max(0, Math.min(1, v_60c71c));
   const v_a37637 = Math.max(v_e57ca6 / v_42b810.w, v_e57ca6 / v_42b810.h);
   const v_2921d2 = v_42b810.w * v_a37637;
   const v_376373 = v_42b810.h * v_a37637;
