@@ -47,17 +47,19 @@ export async function v_5e3a10(
   v_bf6b43,
   v_2ca7e0,
 ): Promise<number | null> {
-  const v_8f00b9 = await fetch(`${v_cc9198}/oth-path`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${v_2ca7e0}`,
-    },
-    body: JSON.stringify({ avatar_url: v_bf6b43 }),
-  });
-  if (!v_8f00b9.ok) return null;
-  const v_7ecfd1 = (await v_8f00b9.json()) as { faceCenterY?: number | null };
-  return v_7ecfd1.faceCenterY ?? null;
+  try {
+    const v_7ecfd1 = await v_3fc86a<{ faceCenterY?: number | null }>(
+      "/oth-path",
+      v_2ca7e0,
+      {
+        method: "POST",
+        body: JSON.stringify({ avatar_url: v_bf6b43 }),
+      },
+    );
+    return v_7ecfd1.faceCenterY ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export interface CreatedClone {
