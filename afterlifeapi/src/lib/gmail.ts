@@ -3,7 +3,8 @@
 import type { v_273a0c } from "./env";
 import { v_3ebe58 } from "./errors";
 
-const v_7ac62c = "gmail:access_token";
+const v_fd6ba0 = "gmail:access_token:sa";
+const v_e3b0ed = "gmail:access_token:refresh";
 const v_d7f6cb = "https://oauth2.googleapis.com/token";
 const v_57f0fd = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send";
 
@@ -12,17 +13,93 @@ interface CachedAccessToken {
   expiresAt: number; 
 }
 
-async function v_9790e6(env: v_273a0c): Promise<string> {
-  const v_e2a6a6 = await v_c9c489.KV_AUTH.get<CachedAccessToken>(v_7ac62c, "json");
-  if (v_e2a6a6 && v_e2a6a6.expiresAt - 60_000 > Date.now()) return v_e2a6a6.token;
+interface ServiceAccountJson {
+  type: string;
+  private_key: string;
+  client_email: string;
+  private_key_id?: string;
+  token_uri?: string;
+}
 
+function v_fe3dc6(v_fbb6da): string {
+  let v_d8cac9 = "";
+  for (const v_148ff6 of v_fbb6da) v_d8cac9 += String.fromCharCode(v_148ff6);
+  return btoa(v_d8cac9).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function v_de248f(v_fd5f43): string {
+  return v_fe3dc6(new TextEncoder().encode(v_fd5f43));
+}
+function v_4f6d6a(v_546824): ArrayBuffer {
+  const v_f23d49 = v_546824
+    .replace(/-----BEGIN [A-Z ]+-----/g, "")
+    .replace(/-----END [A-Z ]+-----/g, "")
+    .replace(/\s+/g, "");
+  const v_d8cac9 = atob(v_f23d49);
+  const v_83ee53 = new ArrayBuffer(v_d8cac9.length);
+  const v_2836d4 = new Uint8Array(v_83ee53);
+  for (let v_ebec57 = 0; v_ebec57 < v_d8cac9.length; v_ebec57++) v_2836d4[v_ebec57] = v_d8cac9.charCodeAt(v_ebec57);
+  return v_83ee53;
+}
+
+async function v_7f0b27(v_9ecef1, v_ba5b75): Promise<{ token: string; expiresIn: number }> {
+  let v_89cd1b;
+  try {
+    v_89cd1b = JSON.parse(v_9ecef1) as ServiceAccountJson;
+  } catch {
+    throw new v_3ebe58("UPSTREAM_FAILURE", "GOOGLE_SERVICE_ACCOUNT_JSON invalid JSON");
+  }
+  if (v_89cd1b.type !== "service_account" || !v_89cd1b.private_key || !v_89cd1b.client_email) {
+    throw new v_3ebe58("UPSTREAM_FAILURE", "GOOGLE_SERVICE_ACCOUNT_JSON missing required fields");
+  }
+
+  const v_546824 = v_89cd1b.private_key.includes("\\n") ? v_89cd1b.private_key.replace(/\\n/g, "\n") : v_89cd1b.private_key;
+
+  const v_5c2f9f = Math.floor(Date.now() / 1000);
+  const v_ad8d0d = { alg: "RS256", typ: "JWT", kid: v_89cd1b.private_key_id };
+  const v_de0f68 = {
+    iss: v_89cd1b.client_email,
+    scope: "https://mail.google.com/",
+    aud: v_89cd1b.token_uri || v_d7f6cb,
+    exp: v_5c2f9f + 3600,
+    iat: v_5c2f9f,
+    sub: v_ba5b75,
+  };
+  const v_96f115 = `${v_de248f(JSON.stringify(v_ad8d0d))}.${v_de248f(JSON.stringify(v_de0f68))}`;
+  const v_b24339 = await crypto.subtle.importKey(
+    "pkcs8",
+    v_4f6d6a(v_546824),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const v_f2c979 = await crypto.subtle.sign({ name: "RSASSA-PKCS1-v1_5" }, v_b24339, new TextEncoder().encode(v_96f115));
+  const v_56b352 = `${v_96f115}.${v_fe3dc6(new Uint8Array(v_f2c979))}`;
+
+  const v_8f00b9 = await fetch(v_d7f6cb, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: v_56b352,
+    }),
+  });
+  const v_7ecfd1 = (await v_8f00b9.json()) as { access_token?: string; expires_in?: number; error?: string; error_description?: string };
+  if (!v_8f00b9.ok || !v_7ecfd1.access_token) {
+    throw new v_3ebe58(
+      "UPSTREAM_FAILURE",
+      `Gmail SA token failed: ${v_7ecfd1.error ?? v_8f00b9.status} ${v_7ecfd1.error_description ?? ""}`,
+    );
+  }
+  return { token: v_7ecfd1.access_token, expiresIn: v_7ecfd1.expires_in ?? 3600 };
+}
+
+async function v_91aed3(env: v_273a0c): Promise<{ token: string; expiresIn: number }> {
   const v_4d33b2 = new URLSearchParams({
     client_id: v_c9c489.GOOGLE_CLIENT_ID,
     client_secret: v_c9c489.GOOGLE_CLIENT_SECRET,
     refresh_token: v_c9c489.GOOGLE_REFRESH_TOKEN,
     grant_type: "refresh_token",
   });
-
   const v_8f00b9 = await fetch(v_d7f6cb, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -35,9 +112,36 @@ async function v_9790e6(env: v_273a0c): Promise<string> {
       `Gmail token refresh failed: ${v_7ecfd1.error ?? v_8f00b9.status}`,
     );
   }
-  const v_aaa6bf = (v_7ecfd1.expires_in ?? 3600) * 1000;
-  const v_a448ad = { token: v_7ecfd1.access_token, expiresAt: Date.now() + v_aaa6bf };
-  await v_c9c489.KV_AUTH.put(v_7ac62c, JSON.stringify(v_a448ad), {
+  return { token: v_7ecfd1.access_token, expiresIn: v_7ecfd1.expires_in ?? 3600 };
+}
+
+async function v_9790e6(env: v_273a0c): Promise<string> {
+  const v_b0bf4d = !!v_c9c489.GOOGLE_SERVICE_ACCOUNT_JSON;
+  const v_7ac310 = v_b0bf4d ? v_fd6ba0 : v_e3b0ed;
+  const v_e2a6a6 = await v_c9c489.KV_AUTH.get<CachedAccessToken>(v_7ac310, "json");
+  if (v_e2a6a6 && v_e2a6a6.expiresAt - 60_000 > Date.now()) return v_e2a6a6.token;
+
+  let v_43c42e;
+  if (v_b0bf4d) {
+    const v_ba5b75 = v_c9c489.GOOGLE_IMPERSONATE || v_c9c489.GMAIL_SENDER;
+    try {
+      v_43c42e = await v_7f0b27(v_c9c489.GOOGLE_SERVICE_ACCOUNT_JSON!, v_ba5b75);
+    } catch (v_49263d) {
+
+      if (v_c9c489.GOOGLE_CLIENT_ID && v_c9c489.GOOGLE_CLIENT_SECRET && v_c9c489.GOOGLE_REFRESH_TOKEN) {
+        console.warn("[gmail] SA 실패, refresh_token 폴백:", (v_49263d as Error).message);
+        v_43c42e = await v_91aed3(v_c9c489);
+      } else {
+        throw v_49263d;
+      }
+    }
+  } else {
+    v_43c42e = await v_91aed3(v_c9c489);
+  }
+
+  const v_aaa6bf = v_43c42e.expiresIn * 1000;
+  const v_a448ad = { token: v_43c42e.token, expiresAt: Date.now() + v_aaa6bf };
+  await v_c9c489.KV_AUTH.put(v_7ac310, JSON.stringify(v_a448ad), {
     expirationTtl: Math.floor(v_aaa6bf / 1000),
   });
   return v_a448ad.token;
