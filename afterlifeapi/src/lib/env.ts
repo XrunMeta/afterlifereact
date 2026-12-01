@@ -49,6 +49,10 @@ export interface Bindings {
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
   GOOGLE_REFRESH_TOKEN: string;
+
+  GOOGLE_SERVICE_ACCOUNT_JSON?: string;
+
+  GOOGLE_IMPERSONATE?: string;
   GMAIL_SENDER: string;            
 
   GOOGLE_VISION_API_KEY?: string;
