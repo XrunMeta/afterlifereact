@@ -34,6 +34,7 @@ import {
   v_dd2158,
   v_c93bd8,
   v_5c746e,
+  v_3dcd72,
   v_7ef860,
   v_1d5b64,
   v_182fdb as v_ac9e58,
@@ -219,6 +220,20 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
           v_badeaf = v_8d41d7("auth.login.accountLocked");
         } else if (v_49263d.code === "UNAUTHENTICATED") {
           v_badeaf = v_8d41d7("auth.login.invalidCredentials");
+        } else if (v_49263d.code === "VALIDATION_FAILED") {
+
+          const v_f8a42c = Array.isArray(v_49263d.details)
+            ? (v_49263d.details as Array<{ path?: unknown[]; message?: string }>)
+            : [];
+          const v_b64199 = v_f8a42c.some((v_ebec57) =>
+            (v_ebec57.path ?? []).some((v_e2a85c) => String(v_e2a85c).toLowerCase() === "email"),
+          );
+          const v_a2ffce = v_f8a42c.some((v_ebec57) =>
+            (v_ebec57.path ?? []).some((v_e2a85c) => String(v_e2a85c).toLowerCase() === "password"),
+          );
+          if (v_b64199) v_badeaf = v_8d41d7("auth.login.emailInvalid");
+          else if (v_a2ffce) v_badeaf = v_8d41d7("auth.login.passwordInvalid");
+          else v_badeaf = v_8d41d7("auth.login.validationFailed");
         } else {
           v_badeaf = v_49263d.message;
         }
@@ -342,30 +357,50 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
           v_889fad(v_8d41d7("common.error"), v_8d41d7("auth.login.appleNoToken"));
           return;
         }
-        const v_929b58 = await v_ea1c99();
-        const v_8f00b9 = await v_c93bd8({
-          identityToken: v_68e4c4.identityToken,
-          fullName: v_68e4c4.fullName
-            ? { givenName: v_68e4c4.fullName.givenName, familyName: v_68e4c4.fullName.familyName }
-            : null,
-          deviceId: v_929b58,
-          platform: "ios",
-        });
-        const v_9ec4c0 = await v_7ef860(v_8f00b9.accessToken);
-        await v_31080f(v_8f00b9.accessToken, v_9ec4c0.user, {
-          persist: v_f53eaa,
-          refreshToken: v_8f00b9.refreshToken ?? null,
-        });
-        v_e41029("apple");
-        if (v_f53eaa) {
-          await v_e84827.setItem(v_101856, "1");
-          await v_e84827.setItem(v_6a7868, v_9ec4c0.user.email);
+
+        const v_de130a = await v_3dcd72(v_68e4c4.identityToken);
+
+        if (v_de130a.afterlifeExists || v_de130a.xrunExists) {
+          const v_929b58 = await v_ea1c99();
+          const v_8f00b9 = await v_c93bd8({
+            identityToken: v_68e4c4.identityToken,
+            fullName: v_68e4c4.fullName
+              ? { givenName: v_68e4c4.fullName.givenName, familyName: v_68e4c4.fullName.familyName }
+              : null,
+            deviceId: v_929b58,
+            platform: "ios",
+          });
+          const v_9ec4c0 = await v_7ef860(v_8f00b9.accessToken);
+          await v_31080f(v_8f00b9.accessToken, v_9ec4c0.user, {
+            persist: v_f53eaa,
+            refreshToken: v_8f00b9.refreshToken ?? null,
+          });
+          v_e41029("apple");
+          if (v_f53eaa) {
+            await v_e84827.setItem(v_101856, "1");
+            await v_e84827.setItem(v_6a7868, v_9ec4c0.user.email);
+          } else {
+            await v_e84827.setItem(v_101856, "0"); 
+            await v_e84827.removeItem(v_6a7868);
+          }
+          console.log("[AUTH/apple] user:", v_9ec4c0.user);
+          await v_232d52();
         } else {
-          await v_e84827.setItem(v_101856, "0"); 
-          await v_e84827.removeItem(v_6a7868);
+
+          v_c65f5d.navigate("Signup", {
+            apple: {
+              identityToken: v_68e4c4.identityToken,
+              email: v_de130a.email,
+              fullName: v_68e4c4.fullName
+                ? {
+                    givenName: v_68e4c4.fullName.givenName ?? null,
+                    familyName: v_68e4c4.fullName.familyName ?? null,
+                  }
+                : null,
+              isPrivateEmail: v_de130a.isPrivateEmail,
+            },
+          });
         }
-        console.log("[AUTH/apple] user:", v_9ec4c0.user);
-        await v_232d52();
       } catch (v_49263d) {
         if (v_49263d?.code === "ERR_REQUEST_CANCELED") return;
         if (await v_bab7a9(v_49263d, "apple")) return;
