@@ -1,0 +1,22 @@
+# T-NNN Loop — <제목>
+
+## 메타
+- loop_state: queued        # queued | active | blocked | pr-pending | done
+- seq: <정수>               # 루프 순서 (ヒズキ 부여, 중앙 큐 대체)
+- 상태: local              # local | testbed | live
+- 위험도: low              # low | mid | high
+- 의존성: []               # [T-xxx, ...] (미완이면 seq 작아도 스킵)
+- 필요 게이트: [Shion]      # [Shion, Mizu, Sei, El, Amane]
+
+## 서브스텝 큐 (DoD 포함)
+- [ ] S1 <스텝> — DoD: <검증 가능 조건>
+
+## 루프 카운터 (동일이슈 공전)
+- S1: 0
+
+## 게이트 결과
+| 스텝 | 게이트 | verdict | area | reason | commit |
+|------|--------|---------|------|--------|--------|
+
+## 루프 저널 (시간순, KST)
+- YYYY-MM-DD HH:MM KST · <스텝> <행동> · commit <sha>

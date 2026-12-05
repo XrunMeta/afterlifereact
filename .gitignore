@@ -85,3 +85,31 @@ docs/voices/
 # E2E 자동화 실행 산출물 (실패 시 trace/스크린샷 — 커밋하지 않는다)
 e2e-automation/runs/
 e2e-automation/screenshots/
+
+# ============================================================
+# kuro-team 핸드오프 보안 (시크릿 유출 방지, 2026-12-02 추가)
+# ============================================================
+kuro-team/handoff/**/*secrets*
+kuro-team/handoff/**/*SECRETS*
+kuro-team/handoff/**/*secret*
+kuro-team/handoff/**/VALUES*
+kuro-team/handoff/**/*VALUES*
+kuro-team/handoff/**/*values*.txt
+kuro-team/handoff/**/*.env
+kuro-team/handoff/**/*.env.*
+kuro-team/handoff/**/.dev.vars
+kuro-team/handoff/**/.dev.vars.*
+kuro-team/handoff/**/*.p8
+kuro-team/handoff/**/*.p12
+kuro-team/handoff/**/*.pem
+kuro-team/handoff/**/*.key
+kuro-team/handoff/**/*.keystore
+kuro-team/handoff/**/*.jks
+kuro-team/handoff/**/*.mobileprovision
+kuro-team/handoff/**/google-services.json
+kuro-team/handoff/**/GoogleService-Info.plist
+kuro-team/handoff/**/firebase-adminsdk*.json
+kuro-team/handoff/**/service-account*.json
+kuro-team/handoff/**/.wrangler/
+kuro-team/handoff/**/.ssh/
+kuro-team/handoff/**/wrangler.toml
