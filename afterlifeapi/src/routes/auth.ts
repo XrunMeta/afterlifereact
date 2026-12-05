@@ -98,6 +98,8 @@ const v_7b8b17 = v_1f4ea7.object({
 
   verificationCode: v_1f4ea7.string().regex(/^\d{6}$/, "6-digit code required").optional(),
   googleIdToken: v_1f4ea7.string().min(20).optional(),
+
+  appleIdentityToken: v_1f4ea7.string().min(20).optional(),
   phone: v_1f4ea7.string().min(4).max(40).optional(),
   gender: v_1f4ea7.enum(["male", "female", "other"]).optional(),
 
@@ -384,6 +386,27 @@ v_68f0aa.post("/google", async (v_3f4e2e) => {
   });
 });
 
+const v_f92670 = v_1f4ea7.object({ identityToken: v_1f4ea7.string().min(20) });
+v_68f0aa.post("/apple/check", async (v_3f4e2e) => {
+  const v_4d33b2 = await v_4c95c2(v_3f4e2e, v_f92670);
+  const v_931bf0 = await v_bb3c56(v_3f4e2e.env, v_4d33b2.identityToken);
+
+  const [v_ed2073, v_76be17] = await Promise.all([
+    v_3f4e2e.env.DB
+      .prepare(`SELECT id FROM users WHERE email = ? AND deleted_at IS NULL LIMIT 1`)
+      .bind(v_931bf0.email)
+      .first<{ id: number }>(),
+    v_a0ec33(v_3f4e2e.env, v_931bf0.email),
+  ]);
+
+  return v_3f4e2e.json({
+    afterlifeExists: !!v_ed2073,
+    xrunExists: !!v_76be17.found,
+    email: v_931bf0.email,
+    isPrivateEmail: v_931bf0.is_private_email,
+  });
+});
+
 const v_ceba43 = v_1f4ea7.object({
   identityToken: v_1f4ea7.string().min(20),
   fullName: v_1f4ea7.object({ givenName: v_1f4ea7.string().nullable().optional(), familyName: v_1f4ea7.string().nullable().optional() }).optional(),
@@ -608,9 +631,15 @@ v_68f0aa.post("/signup", async (v_3f4e2e) => {
     if (v_931bf0.email !== v_4d33b2.email) {
       throw new v_3ebe58("VALIDATION_FAILED", "Email does not match Google ID token.");
     }
+  } else if (v_4d33b2.appleIdentityToken) {
+
+    const v_931bf0 = await v_bb3c56(v_3f4e2e.env, v_4d33b2.appleIdentityToken);
+    if (v_931bf0.email !== v_4d33b2.email.trim().toLowerCase()) {
+      throw new v_3ebe58("VALIDATION_FAILED", "Email does not match Apple ID token.");
+    }
   } else {
     if (!v_4d33b2.verificationCode) {
-      throw new v_3ebe58("OTP_REQUIRED", "Either verificationCode or googleIdToken is required.");
+      throw new v_3ebe58("OTP_REQUIRED", "verificationCode, googleIdToken, or appleIdentityToken is required.");
     }
     await v_656e8b(v_3f4e2e.env, v_4d33b2.email, v_4d33b2.verificationCode);
   }

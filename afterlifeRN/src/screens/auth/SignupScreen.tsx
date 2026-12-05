@@ -327,8 +327,14 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
 
   const v_a8d185 = v_c7daf6.params?.google;
 
-  const [v_1833e7, v_318f24] = v_5ab095(v_a8d185?.name ?? "");
-  const [v_e0c7e8, v_fedf34] = v_5ab095(v_a8d185?.email ?? "");
+  const v_13f57b = v_c7daf6.params?.apple;
+  const v_7ca269 = v_a8d185 ? "google" : v_13f57b ? "apple" : null;
+  const v_2bdad2 = v_13f57b
+    ? [v_13f57b.fullName?.givenName, v_13f57b.fullName?.familyName].filter(Boolean).join(" ")
+    : "";
+
+  const [v_1833e7, v_318f24] = v_5ab095(v_a8d185?.name ?? v_2bdad2 ?? "");
+  const [v_e0c7e8, v_fedf34] = v_5ab095(v_a8d185?.email ?? v_13f57b?.email ?? "");
   const [v_adc076, v_52b279] = v_5ab095("");
   const [v_0b3ebe, v_241a35] = v_5ab095("");
 
@@ -649,7 +655,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
   };
 
   v_c4deb2(() => {
-    if (v_a8d185) return; 
+    if (v_7ca269) return; 
     const v_2f361a = v_e0c7e8.trim();
     if (!v_2f361a) {
       v_11c6c1("idle");
@@ -682,7 +688,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
       }
     }, 500);
     return () => clearTimeout(v_cb36b1);
-  }, [v_e0c7e8, v_a8d185]);
+  }, [v_e0c7e8, v_7ca269]);
 
   const [v_7e4acc, v_de86c2] = v_5ab095(0);
   v_c4deb2(() => {
@@ -736,7 +742,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
       return;
     }
 
-    if (!v_a8d185) {
+    if (!v_7ca269) {
       if (v_b37c6e === "checking") {
         v_889fad(
           v_8d41d7("common.notice"),
@@ -900,6 +906,59 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
         return;
       }
 
+      if (v_13f57b) {
+        const v_931bf0 = {
+          email: v_e0c7e8,
+          password: v_adc076,
+          name: v_1833e7,
+          phone: v_d74a81.trim() || undefined,
+          gender: v_c3eac4 || undefined,
+          birthDate: v_598ded,
+          country: v_a4d981,
+          mobileCode: v_6c3a47,
+          region: v_222917,
+          marketingConsent: v_8c98c4,
+          deviceId: v_929b58 ?? undefined,
+          pushToken: v_1a29d0 ?? undefined,
+          platform: v_ea920b ?? undefined,
+          appleIdentityToken: v_13f57b.identityToken,
+          referralCode: v_b04ddd,
+        };
+        console.log("[AUTH/apple.signup] payload (token omitted):", JSON.stringify({ ...v_931bf0, appleIdentityToken: "<redacted>" }, null, 2));
+        const v_8f00b9 = await v_35200c(v_931bf0);
+        if (v_7f128f) {
+          try {
+            await v_7f847d(v_8f00b9.accessToken, "granted", { channel: "signup" });
+          } catch (v_49263d) {
+            console.warn("[AUTH/signup] saveCallLearningConsent (apple) failed:", v_49263d);
+          }
+        }
+        try {
+          await v_421733(
+            v_8f00b9.accessToken,
+            v_d2929b(v_a03498),
+            { termsVersion: "v1", channel: "signup" },
+          );
+        } catch (v_49263d) {
+          console.warn("[AUTH/signup] saveFaceBiometricConsent (apple) failed:", v_49263d);
+        }
+        if (v_540cd3) {
+          try {
+            await v_2d09bf(v_8f00b9.accessToken, "granted", { channel: "signup" });
+          } catch (v_49263d) {
+            console.warn("[AUTH/signup] saveLocationConsent (apple) failed:", v_49263d);
+          }
+        }
+        void v_fa872d(v_8f00b9.accessToken);
+        void v_c65c18({
+          accessToken: v_8f00b9.accessToken,
+          refreshToken: v_8f00b9.refreshToken ?? null,
+          persist: true,
+          registrationMethod: "apple",
+        });
+        return;
+      }
+
       try {
         const v_de130a = await v_2efafe(v_e0c7e8);
         if (v_de130a.afterlifeExists || v_de130a.xrunExists) {
@@ -946,6 +1005,23 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
       });
     } catch (v_49263d) {
       let v_badeaf = v_8d41d7("auth.signup.sendCodeFailed");
+
+      if (v_13f57b && v_49263d instanceof v_84a859 && v_49263d.code === "UNAUTHENTICATED") {
+        v_889fad(
+          v_8d41d7("common.notice"),
+          v_8d41d7("auth.signup.appleTokenExpired", {
+            defaultValue: "Apple 로그인 인증이 만료됐어요. 로그인 화면에서 다시 시도해 주세요.",
+          }),
+          [
+            {
+              text: v_8d41d7("common.confirm", { defaultValue: "확인" }),
+              onPress: () => v_c65f5d.navigate("Login" as never),
+            },
+          ],
+        );
+        v_ee9ec1(false);
+        return;
+      }
       if (v_49263d instanceof v_84a859) {
         if (v_49263d.code === "OTP_COOLDOWN") {
           v_badeaf = v_8d41d7("auth.signup.rateLimit");
@@ -989,7 +1065,13 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
   return (
     <SafeView backgroundColor={v_cafb6f.pageBg}>
       <PageHeader
-        title={v_a8d185 ? v_8d41d7("auth.signup.googleTitle", { defaultValue: "Google 회원가입" }) : v_8d41d7("auth.signup.title")}
+        title={
+          v_a8d185
+            ? v_8d41d7("auth.signup.googleTitle", { defaultValue: "Google 회원가입" })
+            : v_13f57b
+              ? v_8d41d7("auth.signup.appleTitle", { defaultValue: "Apple 회원가입" })
+              : v_8d41d7("auth.signup.title")
+        }
         showBackButton
         onBackPress={() => v_c65f5d.goBack()}
       />
@@ -1018,13 +1100,13 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
             label={v_8d41d7("auth.signup.email", { defaultValue: "이메일" })}
             placeholder={v_8d41d7("auth.signup.email", { defaultValue: "이메일" })}
             value={v_e0c7e8}
-            onChangeText={v_a8d185 ? undefined : v_fedf34}
+            onChangeText={v_7ca269 ? undefined : v_fedf34}
             keyboardType="email-address"
             autoCapitalize="none"
-            editable={!v_a8d185}
+            editable={!v_7ca269}
             rightAccessory={
 
-              v_a8d185
+              v_7ca269
                 ? <Feather name="lock" size={16} color={v_1bfbd0.zinc400} />
                 : v_b37c6e === "checking"
                   ? <ActivityIndicator size="small" color={v_cafb6f.primary} />

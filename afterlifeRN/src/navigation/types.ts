@@ -40,7 +40,18 @@ export type RootStackParamList = {
 
 export type AuthStackParamList = {
   Login: undefined;
-  Signup: { google?: { idToken: string; email: string; name?: string | null } } | undefined;
+
+  Signup:
+    | {
+        google?: { idToken: string; email: string; name?: string | null };
+        apple?: {
+          identityToken: string;
+          email: string;
+          fullName?: { givenName?: string | null; familyName?: string | null } | null;
+          isPrivateEmail?: boolean;
+        };
+      }
+    | undefined;
   EmailVerify: {
     email: string;
     password: string;
