@@ -264,7 +264,9 @@ async function v_36f334(
     body: JSON.stringify(v_4d33b2),
   });
   if (!v_8f00b9.ok) {
-    throw new Error(`HTTP ${v_8f00b9.status}`);
+
+    const v_7ef175 = await v_8f00b9.text().catch(() => "");
+    throw new Error(`HTTP ${v_8f00b9.status}${v_7ef175 ? ` body=${v_7ef175.slice(0, 200)}` : ""}`);
   }
   const v_7ecfd1 = (await v_8f00b9.json()) as { status?: string; code?: number; message?: string };
   if (v_7ecfd1.status !== "success") {
@@ -353,7 +355,9 @@ export async function v_a0ec33(
     };
   }
 
-  if (v_8f00b9.status === 404 || v_7ecfd1?.code === 404) return { found: false };
+  if (v_8f00b9.status === 404 || v_7ecfd1?.code === 404) {
+    return { found: false, reason: `not_found_at_wallet_lookup (http=${v_8f00b9.status} code=${v_7ecfd1?.code ?? "-"})` };
+  }
 
   return { found: false, reason: `xrun lookup ${v_8f00b9.status} ${v_7ecfd1?.code ?? ""}: ${v_7ecfd1?.message ?? "unknown"}` };
 }
