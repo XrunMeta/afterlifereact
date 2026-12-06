@@ -841,6 +841,9 @@ v_68f0aa.post("/signup", async (v_3f4e2e) => {
     let v_9816e7 = null;
     let v_3ac92c = null;
     let v_0cd34d = null;
+
+    let v_06788e = "n/a";
+    let v_2274f8;
     if (v_6bd187.status === "created" && v_6bd187.member) {
       v_9816e7 = v_6bd187.member;
       v_3ac92c = v_6bd187.guid ?? null;
@@ -849,9 +852,13 @@ v_68f0aa.post("/signup", async (v_3f4e2e) => {
 
       const v_534695 = await v_a0ec33(v_3f4e2e.env, v_4d33b2.email);
       if (v_534695.found && v_534695.member) {
+        v_06788e = "ok";
         v_9816e7 = v_534695.member;
         v_3ac92c = v_534695.guid ?? null;
         v_0cd34d = v_534695.wallet ?? null;
+      } else {
+        v_06788e = "miss";
+        v_2274f8 = v_534695.reason;
       }
     }
     if (v_9816e7) {
@@ -866,8 +873,18 @@ v_68f0aa.post("/signup", async (v_3f4e2e) => {
       );
     } else {
 
-      const v_b052de = v_6bd187.reason ?? "알 수 없는 오류";
-      console.warn(`[auth.signup] xrun register failed user_id=${v_81161e.id}: ${v_6bd187.status}: ${v_b052de}`);
+      const v_f086ba =
+        v_6bd187.status === "duplicate" && v_06788e === "miss";
+      const v_b052de =
+        v_6bd187.reason ??
+        (v_f086ba
+          ? "회원가입 처리 중 오류가 발생했어요.\n잠시 후 다시 시도해주시고, 계속되면 지원팀(oth-staff@example.invalid)으로 문의해주세요."
+          : "회원가입 처리 중 오류가 발생했어요.\n잠시 후 다시 시도해주세요.");
+      console.warn(
+        `[auth.signup] xrun register failed user_id=${v_81161e.id} email=${v_4d33b2.email} ` +
+          `status=${v_6bd187.status} lookup=${v_06788e} ` +
+          `xrunReason=${v_6bd187.reason ?? "<empty>"} lookupReason=${v_2274f8 ?? "<empty>"}`,
+      );
       await v_d94bcc();
       throw new v_3ebe58("XRUN_REGISTRATION_FAILED", v_b052de);
     }
