@@ -19,6 +19,7 @@ import { v_772971 } from "jmpfvteuuztnp";
 import type { v_75de9d } from "zqqvxke";
 import v_570c34 from "../../components/ui/SafeScrollView";
 import v_258c1c from "../../components/common/PageHeader";
+import v_64fdee from "../../components/CloneAvatar";
 import v_0e981f from "../../components/common/NotificationBell";
 import { v_b938fd } from "../../lib/thumbUrl";
 import { v_1ed7d9 } from "../../stores/authStore";
@@ -325,7 +326,7 @@ export default function v_ed02a5() {
                         }}
                       >
                         {v_3f4e2e.avatarUrl ? (
-                          <Image source={{ uri: v_b938fd(v_3f4e2e.avatarUrl) ?? v_3f4e2e.avatarUrl }} style={v_fd5f43.listAvatar} />
+                          <CloneAvatar url={v_b938fd(v_3f4e2e.avatarUrl) ?? v_3f4e2e.avatarUrl} size={40} name={v_3f4e2e.name} faceCenterY={v_3f4e2e.faceCenterY ?? null} />
                         ) : (
                           <View style={[v_fd5f43.listAvatar, { backgroundColor: v_1bfbd0.zinc200 }]} />
                         )}
@@ -391,7 +392,7 @@ export default function v_ed02a5() {
                       onPress={() => v_74ecfc(v_3f4e2e.id)}
                     >
                       {v_3f4e2e.avatarUrl ? (
-                        <Image source={{ uri: v_b938fd(v_3f4e2e.avatarUrl) ?? v_3f4e2e.avatarUrl }} style={v_fd5f43.listAvatar} />
+                        <CloneAvatar url={v_b938fd(v_3f4e2e.avatarUrl) ?? v_3f4e2e.avatarUrl} size={40} name={v_3f4e2e.name} faceCenterY={v_3f4e2e.faceCenterY ?? null} />
                       ) : (
                         <View style={[v_fd5f43.listAvatar, { backgroundColor: v_1bfbd0.zinc200 }]} />
                       )}

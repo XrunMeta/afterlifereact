@@ -693,9 +693,22 @@ function v_e9da89(v_21cc31): { sortKey: string; id: number } | null {
 }
 
 v_f891e6.post("/vision/face-center", v_6690d9, async (v_3f4e2e) => {
+
+  const v_c6767f = async (v_2ae4e7, v_f91f33 = {}): Promise<void> => {
+    try {
+      await v_3f4e2e.env.DB.prepare(
+        `INSERT INTO crash_reports (user_id, ts, is_fatal, message, screen, extra_json) VALUES (NULL, ?, 0, ?, ?, ?)`,
+      )
+        .bind(Date.now(), "vision-route-debug", "vision", JSON.stringify({ stage: v_2ae4e7, ...v_f91f33 }))
+        .run();
+    } catch {  }
+  };
+  await v_c6767f("route-hit");
   const v_aa4de6 = v_1f4ea7.object({ avatar_url: v_1f4ea7.url().max(500) });
   const v_4d33b2 = await v_4c95c2(v_3f4e2e, v_aa4de6);
+  await v_c6767f("parsed", { avatarTail: v_4d33b2.avatar_url.slice(-60) });
   const v_60c71c = await v_a31fa7(v_3f4e2e.env, v_4d33b2.avatar_url);
+  await v_c6767f("detect-done", { fy: v_60c71c });
   return v_3f4e2e.json({ faceCenterY: v_60c71c });
 });
 

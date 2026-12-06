@@ -20,6 +20,7 @@ import type { v_390fcc } from "xpfgrcdafpntkgxfmgxpxnedjkvmtc";
 import { v_772971 } from "jmpfvteuuztnp";
 import v_556baf from "../../components/ui/SafeView";
 import v_258c1c from "../../components/common/PageHeader";
+import { v_3e22e0 } from "../../components/CloneAvatar";
 import v_8e7ad4 from "../../components/ui/SwipeDownSheet";
 import v_4d58d7 from "../../components/common/ReportReasonModal";
 import { v_e0068c } from "vvfgtwbmdpbnvhtfbtbgudicfmpscw";
@@ -193,7 +194,12 @@ export default function v_c501aa() {
       >
         <View style={[v_fd5f43.cellImageWrap, { width: v_e66b8c, height: v_e66b8c }]}>
           {v_8c0b26.avatarUrl ? (
-            <Image source={{ uri: v_b938fd(v_8c0b26.avatarUrl) ?? v_8c0b26.avatarUrl }} style={v_fd5f43.cellImage} />
+
+            <CloneImageCovered
+              url={v_b938fd(v_8c0b26.avatarUrl) ?? v_8c0b26.avatarUrl}
+              faceCenterY={v_8c0b26.faceCenterY ?? null}
+              style={v_fd5f43.cellImage}
+            />
           ) : (
             <View style={[v_fd5f43.cellImage, v_fd5f43.cellPlaceholder]}>
               <Feather name="user" size={28} color={v_1bfbd0.zinc400} />

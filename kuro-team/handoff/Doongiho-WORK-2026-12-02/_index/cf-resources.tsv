@@ -1,0 +1,77 @@
+project	kind	name	domain_or_id	created	last_deploy	bindings	repo	note	source
+AFTERLIFE	Workers	afterlife-api	api.afterlife.app; edge-alt.example.invalid	2026-04-25	2026-12-01T10:22:10Z	D1=afterlife-db; KV=KV_AUTH,KV_CTX,KV_IDEMPOTENCY,KV_ONT,KV_RATE,KV_SHARED,KV_SHARED_VER; R2=afterlife-media-dev,afterlife-archive-dev	XrunMeta/afterlife26	production	wrangler 2026-12-02
+AFTERLIFE	Workers	afterlife-api-preview	edge-alt-preview.example.invalid	2026-04-25	2026-12-01T10:10:30Z	D1=afterlife-db-preview; KV 동일	XrunMeta/afterlife26	preview	wrangler 2026-12-02
+AFTERLIFE	Workers	afterlife-api-presecond	미확인	2026-06-04	2026-06-05T11:40:10Z	미확인	미확인	legacy 혹은 실험	wrangler 2026-12-02
+AFTERLIFE	Pages	afterlife-admin	site-x.example.invalid	2026-04-24	github	VITE_API_URL	XrunMeta/afterlife26 (afterlifeadmin)	admin UI	wrangler 2026-12-02
+AFTERLIFE	Pages	afterlifehome	site-x.example.invalid	2026-07-24	github	미확인	미확인	afterlife home page	wrangler 2026-12-02
+AFTERLIFE	D1	afterlife-db	09507858-14f8-4f3a-89e5-784244d592a4	2026-04-25	—	—	XrunMeta/afterlife26	production, 12MB	wrangler 2026-12-02
+AFTERLIFE	D1	afterlife-db-preview	a9d363db-5838-4697-acf9-c49eb04c6359	2026-04-25	—	—	XrunMeta/afterlife26	preview, 2.7MB	wrangler 2026-12-02
+AFTERLIFE	KV	afterlife-auth	1307484997f540849155979a695baabf	—	—	—	XrunMeta/afterlife26	KV_AUTH	wrangler 2026-12-02
+AFTERLIFE	KV	afterlife-ctx	d76e3b7bc9df400d88b7601009246ae2	—	—	—	XrunMeta/afterlife26	KV_CTX	wrangler 2026-12-02
+AFTERLIFE	KV	afterlife-idempotency	edf4f5a4f3f14426804cbba6dd6e0500	—	—	—	XrunMeta/afterlife26	KV_IDEMPOTENCY	wrangler 2026-12-02
+AFTERLIFE	KV	afterlife-ont	9151c3e0b1d640e0a66560b43b561c25	—	—	—	XrunMeta/afterlife26	KV_ONT	wrangler 2026-12-02
+AFTERLIFE	KV	afterlife-rate	d64fe7f5a9ba4f87b0b626316b43fba1	—	—	—	XrunMeta/afterlife26	KV_RATE	wrangler 2026-12-02
+AFTERLIFE	KV	afterlife-shared	f77182b493dd4e36a1db4677afddaa0d	—	—	—	XrunMeta/afterlife26	KV_SHARED	wrangler 2026-12-02
+AFTERLIFE	KV	afterlife-shared-ver	bdf9722018f541c59f50e6014696cddf	—	—	—	XrunMeta/afterlife26	KV_SHARED_VER	wrangler 2026-12-02
+AFTERLIFE	R2	afterlife-archive-dev	—	2026-04-25	—	—	XrunMeta/afterlife26	R2_ARCHIVE	wrangler 2026-12-02
+AFTERLIFE	R2	afterlife-media-dev	—	2026-04-25	—	—	XrunMeta/afterlife26	R2_MEDIA	wrangler 2026-12-02
+XRUN	Workers	xrun-api	api-f0013c.example.invalid; api-d2a757.example.invalid	2026-03-19	2026-12-01T09:56:44Z	D1=xrun; multi-worker api/admin/homepage	XrunMeta/xrunAppBackend	멀티 워커	wrangler 2026-12-02
+XRUN	Workers	xrun-api-preview	미확인.edge-x.example.invalid	2026-03-20	2026-11-18T02:30:33Z	미확인	XrunMeta/xrunAppBackend	preview	wrangler 2026-12-02
+XRUN	Workers	xrun-bot-d1-proxy	미확인	2026-05-31	2026-05-31T06:28:25Z	미확인	미확인	bot D1 proxy	wrangler 2026-12-02
+XRUN	Workers	xruntokensim	미확인	2026-04-22	2026-04-25T15:46:21Z	D1=xruntokensim; [assets]	XrunMeta/xruntokensim	git push 자동	wrangler 2026-12-02
+XRUN	Workers	dao-xrun-api	미확인	2026-04-17	2026-04-17T13:44:58Z	D1=xrun-dao-db; KV=dao-xrun-rate-limit	미확인	DAO 관련	wrangler 2026-12-02
+XRUN	Pages	xrun-admin	console2.example.invalid	2026-03-19	github	미확인	미확인	xrun 어드민 UI	wrangler 2026-12-02
+XRUN	Pages	xrun-homepage	site-x.example.invalid	2026-04-14	github	미확인	XrunMeta/xrunhomepage26	홈페이지	wrangler 2026-12-02
+XRUN	D1	xrun	f446edf4-05aa-45c0-a5b1-67f1f96a9544	2026-03-12	—	—	XrunMeta/xrunAppBackend 혹은 nodeServer	**950MB 대형**	wrangler 2026-12-02
+XRUN	D1	xruntokensim	88fefb78-5bb5-41d8-a8f1-328391e2efff	2026-04-22	—	—	XrunMeta/xruntokensim	198MB 설계만 코드X	wrangler 2026-12-02
+XRUN	D1	xrun-dao-db	7bc78e93-5943-4df8-8936-1a069baf6705	2026-04-17	—	—	미확인	DAO	wrangler 2026-12-02
+XRUN	KV	dao-xrun-rate-limit	4227efe0a2b24ee987c7606a26a69a84	—	—	—	미확인	DAO rate-limit	wrangler 2026-12-02
+XRUN	R2	xrun-files	—	2026-03-19	—	—	미확인	파일 저장	wrangler 2026-12-02
+XRUN	R2	xrun-ota	—	2026-02-06	—	—	미확인	OTA 번들	wrangler 2026-12-02
+XRUN	R2	xrun-share	—	2026-04-13	—	—	미확인	공유 자원	wrangler 2026-12-02
+METAHINT	Workers	mthtapi-cron	미확인	2026-03-02	2026-11-17T04:19:58Z	D1=mthtapi-db	jojo-1245/MTHTv2 혹은 metaback	cron worker	wrangler 2026-12-02
+METAHINT	Pages	mthtapi	api-c38c36.example.invalid	2026-02-09	github	D1=mthtapi-db?	미확인	Pages, API?	wrangler 2026-12-02
+METAHINT	Pages	mtht-homepage-git	site-x.example.invalid	2026-05-13	github	미확인	미확인	git-based homepage	wrangler 2026-12-02
+METAHINT	Pages	metahint-service-homepage	site-x.example.invalid	2026-11-02	미확인	미확인	미확인	service homepage	wrangler 2026-12-02
+METAHINT	Pages	metahint-new-homepage	site-x.example.invalid	2026-11-01	미확인	미확인	미확인	new homepage	wrangler 2026-12-02
+METAHINT	D1	mthtapi-db	eff98e8a-eeef-4286-ab12-5f0f220b4ac9	2026-02-09	—	—	미확인	**1GB 대형**	wrangler 2026-12-02
+METAHINT	D1	autogopax-mtht	27d912cd-f6da-4567-9b8f-82562223475d	2026-05-03	—	—	미확인	178MB autogopax	wrangler 2026-12-02
+METAHINT	KV	metahintkyes	20c09cbbb1ed48419b8f5e4232fd16b2	—	—	—	미확인	오타 metahintkeys	wrangler 2026-12-02
+METAHINT	R2	metahint-ota	—	2026-03-08	—	—	미확인	OTA	wrangler 2026-12-02
+METAHINT	R2	metahint-shop-img	—	2026-07-30	—	—	미확인	쇼핑몰 이미지 (KB T-086/T-122)	wrangler 2026-12-02
+GIFTIHUB	D1	giftihub	fe39e425-0cdf-44f3-9ce7-74ed17dbff4a	2026-02-27	—	—	미확인	3MB	wrangler 2026-12-02
+GIFTIHUB	R2	gifti-assets	—	2026-02-27	—	—	미확인	assets	wrangler 2026-12-02
+RTRIP	Workers	rtrip	미확인	2026-06-01	2026-07-23T02:57:36Z	D1=rtrip	XrunMeta/rtrip	production	wrangler 2026-12-02
+RTRIP	Workers	rtrip-preview	미확인	2026-06-02	2026-07-23T02:58:40Z	D1=rtrip-dev	XrunMeta/rtrip	preview	wrangler 2026-12-02
+RTRIP	Workers	rtrip-site	미확인	2026-06-02	2026-07-23T02:58:29Z	미확인	미확인	site worker	wrangler 2026-12-02
+RTRIP	Workers	rtrip-site-preview	미확인	2026-06-02	2026-07-23T02:58:52Z	미확인	미확인	site preview	wrangler 2026-12-02
+RTRIP	D1	rtrip	7d404989-8de8-41c2-a44e-0208bde43a7f	2026-06-01	—	—	미확인	production	wrangler 2026-12-02
+RTRIP	D1	rtrip-dev	89001f1e-ef79-4aac-a908-dd6f1c35108b	2026-06-03	—	—	미확인	dev	wrangler 2026-12-02
+RTRIP	R2	rtrip	—	2026-06-03	—	—	미확인	storage	wrangler 2026-12-02
+REALVERSE	Workers	realverse-api	미확인	2026-03-27	2026-05-01T10:51:55Z	D1=realverse-db; KV=realverse-KV; R2=realverse-storage	미확인(비공개?)	production	wrangler 2026-12-02
+REALVERSE	Workers	realverse-api-preview	미확인	2026-04-30	2026-05-01T03:52:08Z	D1=realverse-db-preview; R2=realverse-storage-preview	미확인	preview	wrangler 2026-12-02
+REALVERSE	Pages	realverseae	site-x.example.invalid	2026-06-17	미확인	미확인	미확인	Pages 사이트	wrangler 2026-12-02
+REALVERSE	D1	realverse-db	667863f4-0a25-4e2d-a22a-7f0db5505f44	2026-03-27	—	—	미확인	production	wrangler 2026-12-02
+REALVERSE	D1	realverse-db-preview	bff6b6a0-ad1a-4ab6-bbe1-0e59caed9d01	2026-04-30	—	—	미확인	preview	wrangler 2026-12-02
+REALVERSE	KV	realverse-KV	2147de58615d4d3b975cd91f2eacab1e	—	—	—	미확인	realverse rate/cache	wrangler 2026-12-02
+REALVERSE	R2	realverse-storage	—	2026-03-27	—	—	미확인	storage	wrangler 2026-12-02
+REALVERSE	R2	realverse-storage-preview	—	2026-04-30	—	—	미확인	storage preview	wrangler 2026-12-02
+공통-기타	Workers	hrp-portal	미확인	2026-09-11	2026-10-03T12:46:28Z	D1=hrp-prod	미확인	**HRP 프로젝트** 신규 발견	wrangler 2026-12-02
+공통-기타	Workers	hrp-portal-dev	미확인	2026-09-12	2026-10-07T01:33:36Z	D1=hrp-dev	미확인	HRP dev	wrangler 2026-12-02
+공통-기타	Workers	hrp-collector	미확인	2026-09-11	2026-09-11T16:46:20Z	미확인	미확인	HRP data collector	wrangler 2026-12-02
+공통-기타	Pages	hrp-verify	site-x.example.invalid	2026-09-11	github	미확인	미확인	HRP verify UI	wrangler 2026-12-02
+공통-기타	D1	hrp-dev	8b4acfd9-6f5c-41e9-aae9-2ad98a6634cf	2026-09-12	—	—	미확인	32MB HRP	wrangler 2026-12-02
+공통-기타	D1	hrp-prod	dda32d71-cf82-488e-abc7-f9bffc6352af	2026-09-11	—	—	미확인	3.8MB HRP production	wrangler 2026-12-02
+공통-기타	Workers	gpsv-ai-collector	미확인	2026-08-31	2026-08-31T00:52:11Z	미확인	미확인	**GPSV AI** 수집 Worker	wrangler 2026-12-02
+공통-기타	Workers	gpsv-d1-proxy	미확인	2026-05-03	2026-05-19T08:52:28Z	미확인	미확인	GPSV D1 proxy	wrangler 2026-12-02
+공통-기타	Workers	gpsv-d1-proxy-mtht	미확인	2026-05-03	2026-05-19T09:08:37Z	D1=autogopax-mtht?	미확인	GPSV D1 proxy for metahint	wrangler 2026-12-02
+공통-기타	D1	autogopax-xrun	602ab481-a24a-4fa5-b637-3f8bdb64e143	2026-05-03	—	—	미확인	**253MB autogopax** for xrun	wrangler 2026-12-02
+공통-기타	Workers	clubx-api	미확인	2026-05-04	2026-11-11T14:21:44Z	D1=clubx	XrunMeta/CLUBX?	clubx API 활성	wrangler 2026-12-02
+공통-기타	D1	clubx	51848503-e0e7-4c02-b30b-0dc599e55a66	2026-05-04	—	—	미확인	2.4MB	wrangler 2026-12-02
+공통-기타	R2	clubx-bgm	—	2026-10-29	—	—	미확인	BGM 자원	wrangler 2026-12-02
+공통-기타	Workers	canggu-wallet-server	미확인	2026-02-07	2026-02-07T11:43:12Z	D1=canggu-wallet	미확인	Bali Canggu wallet	wrangler 2026-12-02
+공통-기타	D1	canggu-wallet	fb535371-0ac4-426c-9a17-5cadc0e69b67	2026-02-05	—	—	미확인	32KB (최소)	wrangler 2026-12-02
+공통-기타	Workers	maintenance-page	미확인	2026-07-08	2026-07-08T07:26:31Z	미확인	미확인	점검 페이지	wrangler 2026-12-02
+공통-기타	R2	gitbook	—	2026-11-24	—	—	미확인	GitBook 연동	wrangler 2026-12-02
+공통-기타	Workers	portfolio	미확인	2026-12-01	2026-12-01T09:26:17Z	미확인	Doongiho/portfolio	**개인 포트폴리오** (계정 2)	wrangler 2026-12-02
+공통-기타	Workers	xrun-api	미확인	2026-10-13	2026-10-13T15:21:31Z	미확인	미확인	**계정 2** 의 xrun-api (개인?)	wrangler 2026-12-02
