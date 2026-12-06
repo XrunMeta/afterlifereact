@@ -1784,7 +1784,8 @@ v_de7ba7.get("/:id", v_6690d9, async (v_3f4e2e) => {
     await v_a1651b
       .prepare(
         `SELECT c.id, c.name, c.username, c.description, c.clone_type AS cloneType,
-                c.category, c.avatar_url AS avatarUrl, c.visibility, c.created_at AS createdAt,
+                c.category, c.avatar_url AS avatarUrl, c.face_center_y AS faceCenterY,
+                c.visibility, c.created_at AS createdAt,
                 COALESCE(cs.followers_count, 0) AS followersCount,
                 (SELECT COALESCE(SUM(f.likes_count), 0) FROM feeds f
                   WHERE f.clone_id = c.id) AS likesCount
@@ -1806,6 +1807,7 @@ v_de7ba7.get("/:id", v_6690d9, async (v_3f4e2e) => {
         cloneType: string;
         category: string | null;
         avatarUrl: string | null;
+        faceCenterY: number | null;
         visibility: string;
         createdAt: string;
         followersCount: number;
@@ -1835,6 +1837,7 @@ v_de7ba7.get("/:id", v_6690d9, async (v_3f4e2e) => {
       cloneType: v_cb35cb.cloneType,
       category: v_cb35cb.category,
       avatarUrl: v_cb35cb.avatarUrl,
+      faceCenterY: v_cb35cb.faceCenterY,
       visibility: v_cb35cb.visibility,
       followersCount: v_cb35cb.followersCount,
       likesCount: v_cb35cb.likesCount,

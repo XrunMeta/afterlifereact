@@ -101,15 +101,20 @@ export function v_fa822f(
   if (!v_42b810) {
     return { width: v_4ccc26, height: v_6c377e, left: 0, top: 0 };
   }
-  const v_d1e044 = v_60c71c == null ? 0.5 : Math.max(0, Math.min(1, v_60c71c));
+
+  const v_d1e044 = v_60c71c == null ? 0.3 : Math.max(0, Math.min(1, v_60c71c));
   const v_a37637 = Math.max(v_4ccc26 / v_42b810.w, v_6c377e / v_42b810.h);
   const v_2921d2 = v_42b810.w * v_a37637;
   const v_376373 = v_42b810.h * v_a37637;
+
+  const v_0b2f83 = v_6c377e / 2 - v_376373 * v_d1e044;
+  const v_f71500 = Math.min(0, v_6c377e - v_376373); 
+  const v_51f31c = Math.max(v_f71500, Math.min(0, v_0b2f83));
   return {
     width: v_2921d2,
     height: v_376373,
     left: v_4ccc26 / 2 - v_2921d2 * 0.5,
-    top: v_6c377e / 2 - v_376373 * v_d1e044,
+    top: v_51f31c,
   };
 }
 

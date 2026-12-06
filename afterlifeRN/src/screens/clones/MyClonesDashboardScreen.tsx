@@ -22,6 +22,7 @@ import {
 import * as v_d05ab5 from "khtmgrssvfqqjmzoc";
 import { v_04686a } from "../../lib/imagePicker";
 import { v_dec439, v_25515d } from "zvyjokvuouwvifyzks";
+import { v_3e22e0 } from "../../components/CloneAvatar";
 import { v_cf763b, v_ada615, v_2d8264, type v_ee3714, v_650cfa } from "ixigazcpvfldbecwtbvavtbi";
 import { v_e0068c } from "vvfgtwbmdpbnvhtfbtbgudicfmpscw";
 import { v_c18c22 } from "svuoaeceudfxfjvvpmmmchnwljywbphjgb";
@@ -649,7 +650,12 @@ export default function v_def15b() {
         <View style={v_fd5f43.cloneHeader}>
           <View style={v_fd5f43.avatarWrap}>
             {v_eb25ce.imageUrl ? (
-              <Image source={{ uri: v_eb25ce.imageUrl }} style={v_fd5f43.avatar} />
+
+              <CloneImageCovered
+                url={v_eb25ce.imageUrl}
+                faceCenterY={v_eb25ce.faceCenterY ?? null}
+                style={v_fd5f43.avatar}
+              />
             ) : (
               <View style={[v_fd5f43.avatar, { backgroundColor: v_1bfbd0.zinc100, alignItems: 'center', justifyContent: 'center' }]}>
                 <Feather name="user" size={20} color={v_1bfbd0.zinc400} />

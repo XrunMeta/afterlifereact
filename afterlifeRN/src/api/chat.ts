@@ -12,6 +12,8 @@ export interface ChatCloneSummary {
   id: number;
   name: string;
   avatarUrl: string | null;
+
+  faceCenterY?: number | null;
 }
 
 export interface TimelineChatItem {

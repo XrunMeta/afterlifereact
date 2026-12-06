@@ -22,6 +22,7 @@ import {
   type v_da479e,
 } from "rcmrninabrnb";
 import { v_dec439, v_25515d } from "zvyjokvuouwvifyzks";
+import v_64fdee from "../../components/CloneAvatar";
 import { v_ada615, v_2d8264, v_650cfa, type v_ee3714 } from "ixigazcpvfldbecwtbvavtbi";
 import type { v_390fcc } from "xpfgrcdafpntkgxfmgxpxnedjkvmtc";
 import { v_e0068c } from "vvfgtwbmdpbnvhtfbtbgudicfmpscw";
@@ -82,6 +83,8 @@ type FollowedPersona = {
   id: number;
   name: string;
   avatar: string;
+
+  faceCenterY?: number | null;
   interests: string[];
   creatorAccount: string;
   intimacy: number; 
@@ -115,6 +118,7 @@ const v_986943 = (clone: v_4b85a1, v_edb3e7): FollowedPersona => ({
   id: v_eb25ce.id,
   name: v_eb25ce.displayName,
   avatar: v_eb25ce.imageUrl ?? "",
+  faceCenterY: v_eb25ce.faceCenterY ?? null,
   interests: v_eb25ce.interests,
   creatorAccount: v_edb3e7 ? `@${v_edb3e7}` : "",
   intimacy: 0,
@@ -544,6 +548,7 @@ export default function v_14b43e() {
             id: v_23805a.clone.id,
             name: v_23805a.clone.name,
             avatar: v_23805a.clone.avatarUrl ?? "",
+            faceCenterY: v_23805a.clone.faceCenterY ?? null,
             interests: [],
             creatorAccount: "",
             intimacy: v_b74b9c,
@@ -926,10 +931,15 @@ export default function v_14b43e() {
             <Text style={v_fd5f43.msgAvatarInitial}>{v_4d4e6b}</Text>
           </View>
           {v_8c0b26.persona.avatar ? (
-            <Image
-              source={{ uri: v_8c0b26.persona.avatar }}
-              style={[v_fd5f43.msgAvatar, { position: "absolute", top: 0, left: 0 }]}
-            />
+
+            <View style={{ position: "absolute", top: 0, left: 0 }}>
+              <CloneAvatar
+                url={v_8c0b26.persona.avatar}
+                size={56}
+                name={v_8c0b26.persona.name}
+                faceCenterY={v_8c0b26.persona.faceCenterY ?? null}
+              />
+            </View>
           ) : null}
         </View>
 

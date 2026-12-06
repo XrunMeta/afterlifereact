@@ -16,6 +16,7 @@ import type { v_5b8240 } from "ykfzqfftuciufdadykzsyvzknqnwb";
 import type { v_97a9a8 } from "../../navigation/types";
 import { v_1bfbd0, v_9b1a04, v_8b0c90 } from "../constants";
 import type { v_19b433 } from "../../types/feed";
+import v_64fdee, { v_3e22e0 } from "../CloneAvatar";
 import v_5778ce from "../common/HashtagText";
 import v_8fba67 from "./ExpertBadge";
 import v_53fcee from "./AiBadge";
