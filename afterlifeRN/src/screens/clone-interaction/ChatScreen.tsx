@@ -66,6 +66,14 @@ import * as v_3c288d from "bxoplsnixpmvnirxbbkstg";
 import * as v_fba5a0 from "hfxxehldoiokdq";
 import { v_1c036d, v_d030b7 } from "../../components/common/ListStateViews";
 import { v_5401ae } from "../../testIDs";
+import { v_ca540f } from "../../fortune/fortuneClone";
+import { v_5183c2 } from "../../components/fortune/FortuneBirthSheet";
+import { v_1647bf } from "../../components/fortune/FortuneInputCard";
+import { v_5c949e } from "../../components/fortune/FortuneLetterCard";
+import {
+  v_679993,
+  type v_aebe79,
+} from "../../types/fortune";
 
 type ActionItem = {
   label: string;
@@ -98,6 +106,17 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
   const v_dfb220 = v_a4744c ?? v_eb25ce?.displayName ?? v_8d41d7("chat.personaFallback", { defaultValue: "클론" });
   const v_e7274c =
     (typeof v_c1e151 === "string" && v_c1e151) || v_eb25ce?.imageUrl || null;
+
+  const v_8f875a = v_ca540f({
+    cloneId: v_6e0fd3,
+    username: v_eb25ce?.username,
+    displayName: v_a4744c ?? v_eb25ce?.displayName,
+  });
+  const [v_e71f00, v_28a852] = v_5ab095(false);
+  const [v_ae56e5, v_ef7049] = v_5ab095<"idle" | "submitted" | "letter">(
+    "idle",
+  );
+  const [v_ccd8db, v_67818a] = v_5ab095<string | null>(null);
 
   const [v_bbda62, v_c31db7] = v_5ab095("");
 
@@ -641,6 +660,25 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
     });
   };
 
+  const v_57e7d2 = (input: v_aebe79) => {
+    const v_b9f2b7 = v_679993(v_bbda62);
+    v_67818a(v_b9f2b7);
+    v_28a852(false);
+    v_ef7049("submitted");
+    setTimeout(() => {
+      v_ef7049("letter");
+      setTimeout(() => v_5ca6b8.current?.scrollToEnd({ animated: true }), 80);
+    }, 700);
+  };
+
+  const v_19b12f = () => {
+
+    v_c65f5d.navigate("FortuneResult", {
+      summary: v_ccd8db ?? "",
+      showAd: true,
+    });
+  };
+
   const v_4f52b6 = async () => {
     if (!v_2ca7e0 || v_f61bef) return;
     const v_5a6226 = !v_842b8b;
@@ -1042,12 +1080,49 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
         {
 
 }
-        {!v_e721a8 && (
+        {}
+        {v_8f875a && (
+          <View style={v_d81136.fortuneBlock}>
+            <View style={v_d81136.personaOutsideBubble}>
+              <Text style={v_d81136.personaOutsideBubbleText}>
+                안녕하세요. 저는 연경사입니다.{"\n"}
+                생년월일을 알려주시면 올해의 흐름을 편지로 풀어드릴게요.
+              </Text>
+            </View>
+            {v_ae56e5 === "idle" ? (
+              <FortuneInputCard onPress={() => v_28a852(true)} />
+            ) : null}
+            {v_ae56e5 !== "idle" && v_ccd8db ? (
+              <View style={v_d81136.userBubbleRow}>
+                <View style={v_d81136.userBubble}>
+                  <Text style={v_d81136.userBubbleText}>{v_ccd8db}</Text>
+                </View>
+              </View>
+            ) : null}
+            {v_ae56e5 === "submitted" ? (
+              <View
+                style={[v_d81136.personaOutsideBubble, v_d81136.typingBubble]}
+                accessibilityRole="text"
+                accessibilityLabel="사주 풀이 준비 중"
+              >
+                <ChatTypingDots />
+              </View>
+            ) : null}
+            {v_ae56e5 === "letter" ? (
+              <FortuneLetterCard onOpen={v_19b12f} />
+            ) : null}
+          </View>
+        )}
+        {!v_e721a8 && !v_8f875a && (
           <View style={v_d81136.emptyWrap}>
             <Text style={v_d81136.emptyText}>{v_8d41d7("chat.emptyConversation")}</Text>
           </View>
         )}
-        {v_e721a8 && v_2810d7 !== null && v_2810d7.length === 0 && !v_dec728 && (
+        {v_e721a8 &&
+          !v_8f875a &&
+          v_2810d7 !== null &&
+          v_2810d7.length === 0 &&
+          !v_dec728 && (
           <View testID={v_5401ae.chatRoom.empty} style={v_d81136.emptyWrap}>
             <Text style={v_d81136.emptyText}>{v_8d41d7("chat.emptyConversation")}</Text>
           </View>
@@ -1056,6 +1131,23 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
 
       {}
       <View style={v_d81136.inputBar}>
+        {}
+        {v_8f875a ? (
+          <View style={v_d81136.fortuneActionRow}>
+            <TouchableOpacity
+              style={v_d81136.fortuneActionBtn}
+              onPress={() => {
+                v_0e1f26.dismiss();
+                v_28a852(true);
+              }}
+              activeOpacity={0.85}
+              accessibilityLabel="사주 정보 입력"
+            >
+              <Feather name="star" size={14} color="#C45C26" />
+              <Text style={v_d81136.fortuneActionText}>사주</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
         {}
         {v_998f5d && (
           <View style={v_d81136.replyBar}>
@@ -1144,6 +1236,14 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
         cloneName={v_dfb220}
         onClose={() => v_74f358(false)}
       />
+
+      {v_8f875a ? (
+        <FortuneBirthSheet
+          visible={v_e71f00}
+          onClose={() => v_28a852(false)}
+          onSubmit={v_57e7d2}
+        />
+      ) : null}
 
       {
 
@@ -1542,6 +1642,32 @@ const v_d81136 = v_472849.create({
     marginBottom: 8,
   },
   callBubbleText: { color: v_1bfbd0.white, fontSize: 13, lineHeight: 19 },
+
+  fortuneBlock: {
+    paddingTop: 8,
+    gap: 4,
+  },
+  fortuneActionRow: {
+    flexDirection: "row",
+    paddingHorizontal: 4,
+    paddingBottom: 8,
+  },
+  fortuneActionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "#F0D9C8",
+    backgroundColor: "#FFF4EE",
+  },
+  fortuneActionText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#C45C26",
+  },
 
   userBubble: {
     alignSelf: "flex-end",
