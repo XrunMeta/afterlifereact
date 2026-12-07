@@ -8,6 +8,10 @@ import {
   v_4623af,
   v_79c4f2,
   v_39a996,
+  v_aa7413,
+  v_9cabcb,
+  v_700696,
+  v_326be8,
 } from "rcmrninabrnb";
 import { v_dec439 } from "zvyjokvuouwvifyzks";
 import { v_ada615 } from "ixigazcpvfldbecwtbvavtbi";
@@ -23,6 +27,7 @@ import { v_1ed7d9 } from "../../stores/authStore";
 import {
   v_2c296e,
   v_ad7aba,
+  v_e804ce,
   v_84a859,
   type v_fa06b2,
   type v_cc333b,
@@ -32,7 +37,6 @@ import { v_202d44 } from "../../constants/countryDialCodes";
 import {
   v_7b2d46,
   v_a2df5a,
-  v_867937,
   v_51973b,
 } from "../../constants/xrunCodes";
 import type { v_8ad91b } from "../../navigation/types";
@@ -55,18 +59,27 @@ const v_048a83 = (v_f4e98d): "male" | "female" | "" => {
   return "";
 };
 
-const v_23ffb0 = (p: Pick<v_fa06b2, "ages" | "age">): number | null => {
-  const v_6e272b = v_b8da6a(v_e2a85c.ages);
-  if (v_6e272b != null) {
-    if (v_867937.some((v_b6c474) => v_b6c474.value === v_6e272b)) return v_6e272b;
-    if (v_6e272b === 2260) return 2250;
-  }
-  const v_2694bd = v_b8da6a(v_e2a85c.age);
-  if (v_2694bd == null || v_2694bd < 10) return v_6e272b;
-  if (v_2694bd >= 50) return 2250;
-  const v_74f5e8 = Math.floor(v_2694bd / 10);
-  return 2200 + v_74f5e8 * 10;
-};
+const v_929bb7 = 14;
+function v_43142a(v_64877a, v_35f85c): number {
+  return new Date(v_64877a, v_35f85c, 0).getDate();
+}
+function v_b08de6(v_64877a, v_35f85c, v_d5dda0): number {
+  const v_227df7 = new Date();
+  let v_2694bd = v_227df7.getFullYear() - v_64877a;
+  const v_3bafb7 = v_227df7.getMonth() + 1;
+  const v_f0b456 = v_227df7.getDate();
+  if (v_3bafb7 < v_35f85c || (v_3bafb7 === v_35f85c && v_f0b456 < v_d5dda0)) v_2694bd -= 1;
+  return v_2694bd;
+}
+function v_315245(v_64877a, v_35f85c, v_d5dda0): string {
+  return `${v_64877a.toString().padStart(4, "0")}-${v_35f85c.toString().padStart(2, "0")}-${v_d5dda0.toString().padStart(2, "0")}`;
+}
+function v_815db2(v_fd5f43): { y: number; m: number; d: number } | null {
+  if (!v_fd5f43) return null;
+  const v_00ad45 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v_fd5f43);
+  if (!v_00ad45) return null;
+  return { y: Number(v_00ad45[1]), m: Number(v_00ad45[2]), d: Number(v_00ad45[3]) };
+}
 
 type Gender = "male" | "female";
 type NavProp = v_390fcc<v_8ad91b>;
@@ -86,15 +99,8 @@ export default function v_e2b396() {
     [v_8d41d7],
   );
 
-  const v_ac0935 = v_df9f57(
-    () =>
-      v_867937.map((v_68b2be) => ({
-        value: v_68b2be.value,
-
-        label: v_8d41d7(`auth.signup.ageRange${v_68b2be.value}`, { defaultValue: v_68b2be.label }),
-      })),
-    [v_8d41d7],
-  );
+  const v_7d8cc0 = new Date().getFullYear();
+  const v_8ce3bd = v_7d8cc0 - v_929bb7;
 
   const [v_786737, v_9ed797] = v_5ab095<v_fa06b2 | null>(null);
   const [v_6361b5, v_824d29] = v_5ab095<boolean>(!!v_2ca7e0);
@@ -139,32 +145,59 @@ export default function v_e2b396() {
       : "",
   );
 
-  const [v_f83808, v_64a312] = v_5ab095<number | null>(null);
+  const v_71a734 = v_df9f57(() => v_815db2(v_b113dd?.birthDate ?? null), [v_b113dd?.birthDate]);
+  const [v_0eaaff, v_1bc832] = v_5ab095<number | null>(v_71a734?.y ?? null);
+  const [v_033a94, v_b48742] = v_5ab095<number | null>(v_71a734?.m ?? null);
+  const [v_087ffc, v_75e821] = v_5ab095<number | null>(v_71a734?.d ?? null);
+  const [v_855c14, v_be8eb2] = v_5ab095<"year" | "month" | "day" | null>(null);
+
+  const [v_d98a9c, v_4f0ed6] = v_5ab095<string | null>(v_b113dd?.birthDate ?? null);
 
   v_c4deb2(() => {
     if (!v_786737) return;
     const v_32d8c3 = v_786737.firstname ?? "";
     const v_f8874f = v_786737.mobile ?? "";
     const v_3b9456 = v_048a83(v_786737.gender);
-    const v_17ab8c = v_23ffb0(v_786737);
     console.log("[EditProfile] prefill from xrun:", JSON.stringify({
       name: v_32d8c3,
       phone: v_f8874f,
       gender: v_3b9456,
-      ages: v_786737.ages,
-      age: v_786737.age,
-      resolvedAges: v_17ab8c,
       country: v_786737.country,
       region: v_786737.region,
     }));
     v_318f24(v_32d8c3);
     v_fcce73(v_f8874f);
     v_bdc43c(v_3b9456);
-    v_64a312(v_17ab8c);
     if (v_32d8c3 && v_32d8c3 !== v_b113dd?.name) {
       v_21f395({ name: v_32d8c3 });
     }
   }, [v_786737]);
+
+  v_c4deb2(() => {
+    const v_8decf8 = v_815db2(v_b113dd?.birthDate ?? null);
+    v_4f0ed6(v_b113dd?.birthDate ?? null);
+    if (v_8decf8 && v_0eaaff == null && v_033a94 == null && v_087ffc == null) {
+      v_1bc832(v_8decf8.y);
+      v_b48742(v_8decf8.m);
+      v_75e821(v_8decf8.d);
+    }
+  }, [v_b113dd?.birthDate]);
+
+  const v_294ec5 = v_df9f57(() => {
+    const v_d0c056 = [];
+    for (let v_64877a = v_8ce3bd; v_64877a >= 1910; v_64877a -= 1) v_d0c056.push(v_64877a);
+    return v_d0c056;
+  }, [v_8ce3bd]);
+  const v_b50d00 = v_df9f57(() => Array.from({ length: 12 }, (v_37eab7, v_ebec57) => v_ebec57 + 1), []);
+  const v_780719 = v_df9f57(() => {
+    const v_d2c6bf = v_0eaaff != null && v_033a94 != null ? v_43142a(v_0eaaff, v_033a94) : 31;
+    return Array.from({ length: v_d2c6bf }, (v_37eab7, v_ebec57) => v_ebec57 + 1);
+  }, [v_0eaaff, v_033a94]);
+
+  const v_c91461 = v_df9f57(
+    () => (v_0eaaff != null && v_033a94 != null && v_087ffc != null ? v_315245(v_0eaaff, v_033a94, v_087ffc) : null),
+    [v_0eaaff, v_033a94, v_087ffc],
+  );
 
   const [v_b9bbbd, v_b7066f] = v_5ab095<v_da1883 | null>(null);
   const [v_a6c30b, v_c030e3] = v_5ab095<number | null>(null);
@@ -220,10 +253,10 @@ export default function v_e2b396() {
   const [v_35bf26, v_04e389] = v_5ab095(false);
 
   const v_12b1d1 = v_df9f57(() => {
+    const v_6e8c30 = v_c91461 !== v_d98a9c;
     if (!v_786737) {
-      return v_1833e7.trim() !== "" || v_d74a81.trim() !== "" || v_c3eac4 !== "" || v_f83808 != null || v_b9bbbd != null || v_a6c30b != null;
+      return v_1833e7.trim() !== "" || v_d74a81.trim() !== "" || v_c3eac4 !== "" || v_6e8c30 || v_b9bbbd != null || v_a6c30b != null;
     }
-    const v_c6f320 = v_23ffb0(v_786737);
     const v_6f86ba = v_b8da6a(v_786737.country);
     const v_f6907d =
       v_b9bbbd == null
@@ -235,11 +268,11 @@ export default function v_e2b396() {
       v_1833e7.trim() !== (v_786737.firstname ?? "") ||
       v_d74a81.trim() !== (v_786737.mobile ?? "") ||
       v_c3eac4 !== v_048a83(v_786737.gender) ||
-      v_f83808 !== v_c6f320 ||
+      v_6e8c30 ||
       v_f6907d !== v_6f86ba ||
       v_a6c30b !== v_b8da6a(v_786737.region)
     );
-  }, [v_1833e7, v_d74a81, v_c3eac4, v_f83808, v_b9bbbd, v_a6c30b, v_786737]);
+  }, [v_1833e7, v_d74a81, v_c3eac4, v_c91461, v_d98a9c, v_b9bbbd, v_a6c30b, v_786737]);
 
   const v_1b8283 = async () => {
     if (!v_2ca7e0 || !v_b113dd || v_35bf26 || !v_12b1d1) return;
@@ -256,12 +289,25 @@ export default function v_e2b396() {
       );
       return;
     }
-    if (v_f83808 == null) {
+
+    if (v_0eaaff == null || v_033a94 == null || v_087ffc == null) {
       v_889fad(
         v_8d41d7("common.notice", { defaultValue: "알림" }),
-        v_8d41d7("auth.signup.ageRangeRequired", {
-          defaultValue: "연령대를 선택해주세요.",
-        }),
+        v_8d41d7("auth.signup.birthDateRequired", { defaultValue: "생년월일을 입력해 주세요." }),
+      );
+      return;
+    }
+    if (v_087ffc > v_43142a(v_0eaaff, v_033a94)) {
+      v_889fad(
+        v_8d41d7("common.notice", { defaultValue: "알림" }),
+        v_8d41d7("auth.signup.birthDateInvalid", { defaultValue: "생년월일이 올바르지 않습니다." }),
+      );
+      return;
+    }
+    if (v_b08de6(v_0eaaff, v_033a94, v_087ffc) < v_929bb7) {
+      v_889fad(
+        v_8d41d7("common.notice", { defaultValue: "알림" }),
+        v_8d41d7("auth.signup.underAge", { defaultValue: "만 14세 미만은 가입할 수 없습니다." }),
       );
       return;
     }
@@ -280,9 +326,6 @@ export default function v_e2b396() {
     if (v_d1d8b2 !== (v_786737?.mobile ?? "")) v_588fa6.mobile = v_d1d8b2 || null;
     const v_7ac969 = v_d97109(v_c3eac4);
     if (v_7ac969 !== v_b8da6a(v_786737?.gender)) v_588fa6.gender = v_7ac969;
-    if (v_f83808 !== v_23ffb0(v_786737 ?? { ages: null, age: null })) {
-      v_588fa6.age = v_f83808;
-    }
     if (v_b9bbbd) {
 
       const v_f6907d =
@@ -304,21 +347,38 @@ export default function v_e2b396() {
       v_588fa6.region = v_a6c30b;
     }
 
+    const v_97d20e = v_315245(v_0eaaff, v_033a94, v_087ffc);
+    const v_f2df09 = v_97d20e !== v_d98a9c;
+
     v_04e389(true);
     try {
-      console.log("[EditProfile] save start — xrun patch:", JSON.stringify(v_588fa6));
-      if (Object.keys(v_588fa6).length === 0) {
+      console.log("[EditProfile] save start:", JSON.stringify({
+        birthDateChanged: v_f2df09,
+        xrunPatchKeys: Object.keys(v_588fa6),
+      }));
+
+      if (v_f2df09) {
+        const v_cb35cb = await v_e804ce(v_2ca7e0, v_97d20e);
+        console.log("[EditProfile] updateMyBirthDate ok:", JSON.stringify(v_cb35cb));
+        v_4f0ed6(v_cb35cb.birthDate);
+        v_21f395({ birthDate: v_cb35cb.birthDate, age: v_cb35cb.age });
+      }
+
+      if (Object.keys(v_588fa6).length > 0) {
+        const v_43c42e = await v_ad7aba(v_2ca7e0, v_588fa6);
+        console.log("[EditProfile] patchXrunProfile ok:", JSON.stringify(v_43c42e));
+        if (v_43c42e.profile) v_9ed797(v_43c42e.profile);
+        if (v_588fa6.firstname) {
+          v_21f395({ name: v_588fa6.firstname });
+        }
+      }
+
+      if (!v_f2df09 && Object.keys(v_588fa6).length === 0) {
         v_04e389(false);
         v_c65f5d.goBack();
         return;
       }
-      const v_43c42e = await v_ad7aba(v_2ca7e0, v_588fa6);
-      console.log("[EditProfile] patchXrunProfile ok:", JSON.stringify(v_43c42e));
-      if (v_43c42e.profile) v_9ed797(v_43c42e.profile);
 
-      if (v_588fa6.firstname) {
-        v_21f395({ name: v_588fa6.firstname });
-      }
       v_889fad(
         v_8d41d7("settings.editProfile.savedTitle", { defaultValue: "저장됨" }),
         v_8d41d7("settings.editProfile.savedMsg", { defaultValue: "프로필이 저장되었습니다." }),
@@ -333,7 +393,10 @@ export default function v_e2b396() {
       let v_badeaf = v_8d41d7("settings.editProfile.saveFailedMsg", {
         defaultValue: "저장 중 오류가 발생했습니다.",
       });
-      if (v_49263d instanceof v_84a859) v_badeaf = v_49263d.message;
+      if (v_49263d instanceof v_84a859) {
+
+        v_badeaf = v_49263d.message;
+      }
       v_889fad(
         v_8d41d7("settings.editProfile.saveFailedTitle", { defaultValue: "저장 실패" }),
         v_badeaf,
@@ -419,16 +482,46 @@ export default function v_e2b396() {
           </View>
           <View style={v_fd5f43.divider} />
 
-          {}
+          {
+}
           <View style={v_fd5f43.fieldRowStack}>
-            <Text style={v_fd5f43.fieldLabelStack}>{v_8d41d7("settings.editProfile.fields.age")}</Text>
-            <View style={v_fd5f43.selectWrap}>
-              <SelectField<number>
-                options={v_ac0935}
-                value={v_f83808 ?? null}
-                onChange={(v_81e2ef) => v_64a312(v_81e2ef ?? null)}
-                placeholder={v_8d41d7("auth.signup.ageRangePlaceholder", { defaultValue: "연령대" })}
-              />
+            <Text style={v_fd5f43.fieldLabelStack}>
+              {v_8d41d7("settings.editProfile.fields.birthDate", { defaultValue: "생년월일" })}
+            </Text>
+            <View style={v_fd5f43.birthRow}>
+              <TouchableOpacity
+                style={[v_fd5f43.birthPicker, { flex: 2 }]}
+                onPress={() => v_be8eb2("year")}
+                activeOpacity={0.7}
+                disabled={v_35bf26}
+              >
+                <Text style={v_0eaaff != null ? v_fd5f43.birthPickerValue : v_fd5f43.birthPickerPlaceholder}>
+                  {v_0eaaff != null ? `${v_0eaaff}` : "YYYY"}
+                </Text>
+                <Feather name="chevron-down" size={16} color={v_1bfbd0.zinc500} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[v_fd5f43.birthPicker, { flex: 1 }]}
+                onPress={() => v_be8eb2("month")}
+                activeOpacity={0.7}
+                disabled={v_35bf26}
+              >
+                <Text style={v_033a94 != null ? v_fd5f43.birthPickerValue : v_fd5f43.birthPickerPlaceholder}>
+                  {v_033a94 != null ? String(v_033a94).padStart(2, "0") : "MM"}
+                </Text>
+                <Feather name="chevron-down" size={16} color={v_1bfbd0.zinc500} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[v_fd5f43.birthPicker, { flex: 1 }]}
+                onPress={() => v_be8eb2("day")}
+                activeOpacity={0.7}
+                disabled={v_35bf26}
+              >
+                <Text style={v_087ffc != null ? v_fd5f43.birthPickerValue : v_fd5f43.birthPickerPlaceholder}>
+                  {v_087ffc != null ? String(v_087ffc).padStart(2, "0") : "DD"}
+                </Text>
+                <Feather name="chevron-down" size={16} color={v_1bfbd0.zinc500} />
+              </TouchableOpacity>
             </View>
           </View>
           <View style={v_fd5f43.divider} />
@@ -560,6 +653,75 @@ export default function v_e2b396() {
           v_c030e3(null); 
         }}
       />
+
+      {}
+      <Modal
+        animationType="slide"
+        transparent
+        visible={v_855c14 !== null}
+        onRequestClose={() => v_be8eb2(null)}
+      >
+        <View style={v_fd5f43.birthModalOverlay}>
+          <TouchableOpacity
+            style={v_fd5f43.birthModalBackdrop}
+            activeOpacity={1}
+            onPress={() => v_be8eb2(null)}
+          />
+          <View style={v_fd5f43.birthModalContent}>
+            <View style={v_fd5f43.birthModalHeader}>
+              <Text style={v_fd5f43.birthModalTitle}>
+                {v_855c14 === "year"
+                  ? (v_8d41d7("auth.signup.birthYearTitle", { defaultValue: "연도" }) as string)
+                  : v_855c14 === "month"
+                    ? (v_8d41d7("auth.signup.birthMonthTitle", { defaultValue: "월" }) as string)
+                    : (v_8d41d7("auth.signup.birthDayTitle", { defaultValue: "일" }) as string)}
+              </Text>
+              <TouchableOpacity onPress={() => v_be8eb2(null)}>
+                <Text style={v_fd5f43.birthModalClose}>✕</Text>
+              </TouchableOpacity>
+            </View>
+            <FlatList
+              data={
+                v_855c14 === "year"
+                  ? v_294ec5
+                  : v_855c14 === "month"
+                    ? v_b50d00
+                    : v_780719
+              }
+              keyExtractor={(v_f4e98d) => String(v_f4e98d)}
+              renderItem={({ item: v_8c0b26 }) => {
+                const v_587413 =
+                  (v_855c14 === "year" && v_0eaaff === v_8c0b26) ||
+                  (v_855c14 === "month" && v_033a94 === v_8c0b26) ||
+                  (v_855c14 === "day" && v_087ffc === v_8c0b26);
+                return (
+                  <TouchableOpacity
+                    style={[v_fd5f43.birthModalItem, v_587413 && v_fd5f43.birthModalItemSelected]}
+                    onPress={() => {
+                      if (v_855c14 === "year") {
+                        v_1bc832(v_8c0b26);
+                        if (v_033a94 != null && v_087ffc != null && v_087ffc > v_43142a(v_8c0b26, v_033a94)) v_75e821(null);
+                      } else if (v_855c14 === "month") {
+                        v_b48742(v_8c0b26);
+                        if (v_0eaaff != null && v_087ffc != null && v_087ffc > v_43142a(v_0eaaff, v_8c0b26)) v_75e821(null);
+                      } else {
+                        v_75e821(v_8c0b26);
+                      }
+                      v_be8eb2(null);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={v_fd5f43.birthModalItemLabel}>{String(v_8c0b26)}</Text>
+                    {v_587413 ? <Feather name="check" size={18} color={v_1bfbd0.primary} /> : null}
+                  </TouchableOpacity>
+                );
+              }}
+              contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20 }}
+              keyboardShouldPersistTaps="handled"
+            />
+          </View>
+        </View>
+      </Modal>
     </SafeScrollView>
   );
 }
@@ -645,4 +807,71 @@ const v_fd5f43 = v_472849.create({
   },
   saveBtnDisabled: { backgroundColor: v_1bfbd0.zinc300 },
   saveBtnText: { ...v_c10a43.lg, color: v_1bfbd0.white },
+
+  birthRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  birthPicker: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    height: v_8f28b1.height,
+    borderWidth: 1,
+    borderColor: v_1bfbd0.zinc200,
+    borderRadius: v_8f28b1.borderRadius,
+    backgroundColor: v_1bfbd0.white,
+    paddingHorizontal: v_8f28b1.paddingHorizontal,
+  },
+  birthPickerValue: {
+    fontSize: v_8f28b1.fontSize,
+    lineHeight: v_8f28b1.lineHeight,
+    color: v_1bfbd0.zinc900,
+    fontWeight: "500",
+  },
+  birthPickerPlaceholder: {
+    fontSize: v_8f28b1.fontSize,
+    lineHeight: v_8f28b1.lineHeight,
+    color: v_1bfbd0.zinc400,
+  },
+  birthModalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "flex-end",
+  },
+  birthModalBackdrop: { flex: 1 },
+  birthModalContent: {
+    backgroundColor: v_1bfbd0.white,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    height: v_700696.get("window").height * 0.8,
+    minHeight: v_700696.get("window").height * 0.6,
+    maxHeight: v_700696.get("window").height * 0.8,
+    paddingBottom: v_326be8.OS === "ios" ? 34 : 20,
+  },
+  birthModalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: v_1bfbd0.zinc100,
+  },
+  birthModalTitle: { fontSize: 18, fontWeight: "700", color: v_1bfbd0.zinc900 },
+  birthModalClose: { fontSize: 24, color: v_1bfbd0.zinc500, lineHeight: 24 },
+  birthModalItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 16,
+    backgroundColor: v_1bfbd0.white,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: v_1bfbd0.zinc100,
+  },
+  birthModalItemSelected: { borderColor: v_1bfbd0.primary },
+  birthModalItemLabel: { fontSize: 15, color: v_1bfbd0.zinc900, fontWeight: "500" },
 });

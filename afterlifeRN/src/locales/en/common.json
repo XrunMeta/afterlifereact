@@ -1452,6 +1452,7 @@
         "phone": "Phone Number",
         "gender": "Gender",
         "age": "Age",
+        "birthDate": "Birth Date",
         "interests": "Interests",
         "country": "Country",
         "region": "Region",
