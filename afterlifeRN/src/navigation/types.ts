@@ -36,6 +36,8 @@ export type RootStackParamList = {
   };
 
   ResetPassword: { email?: string } | undefined;
+
+  FortuneResult: { summary: string; preview?: string; showAd?: boolean };
 };
 
 export type AuthStackParamList = {
