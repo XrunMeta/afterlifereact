@@ -1452,6 +1452,7 @@
         "phone": "电话号码",
         "gender": "性别",
         "age": "年龄",
+        "birthDate": "出生日期",
         "interests": "兴趣爱好",
         "country": "国家",
         "region": "地区",
