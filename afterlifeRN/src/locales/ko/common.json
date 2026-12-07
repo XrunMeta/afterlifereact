@@ -1452,6 +1452,7 @@
         "phone": "전화번호",
         "gender": "성별",
         "age": "나이",
+        "birthDate": "생년월일",
         "interests": "관심사",
         "country": "국가",
         "region": "지역",
