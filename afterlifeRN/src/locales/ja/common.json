@@ -1452,6 +1452,7 @@
         "phone": "電話番号",
         "gender": "性別",
         "age": "年齢",
+        "birthDate": "生年月日",
         "interests": "関心事",
         "country": "国",
         "region": "地域",
