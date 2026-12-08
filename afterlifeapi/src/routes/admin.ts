@@ -1656,7 +1656,7 @@ const v_d03300 = v_1f4ea7.object({
   }),
 });
 
-v_b7f2b4.put("/oth-path", v_b09138, async (v_3f4e2e) => {
+v_b7f2b4.put("/oth-path", v_d3c85b, async (v_3f4e2e) => {
   const v_389afb = Number(v_3f4e2e.req.param("id"));
   if (!Number.isInteger(v_389afb) || v_389afb <= 0)
     throw new v_3ebe58("VALIDATION_FAILED", "Invalid clone id.");
@@ -1722,7 +1722,7 @@ v_b7f2b4.get("/oth-path", v_c0a297, async (v_3f4e2e) => {
             c.tts_output AS ttsOutput,
             c.avatar_url, c.cover_image_url, c.category, c.relation,
             c.l1_profile,
-            c.voice_preset_id, c.voice_clone_job_id,
+            c.voice_preset_id,
             c.idle_video_url, c.voice_se_url
        FROM clones c
        LEFT JOIN users u ON u.id = c.owner_id
