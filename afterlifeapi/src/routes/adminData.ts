@@ -93,6 +93,8 @@ v_133c2c.get("/oth-path", async (v_3f4e2e) => {
   const v_9d030b = v_f71b56.searchParams.get("deletionState") ?? "";
 
   const v_c21509 = v_f71b56.searchParams.get("suspended");
+
+  const v_7a71ee = v_f71b56.searchParams.get("is_system");
   const v_e42ef7 = Number(v_f71b56.searchParams.get("minReports") ?? 0);
 
   const v_7ece12 = v_f71b56.searchParams.get("trainingStatus") ?? "";
@@ -120,6 +122,11 @@ v_133c2c.get("/oth-path", async (v_3f4e2e) => {
     v_abcc8d.push("c.admin_suspended_at IS NOT NULL");
   } else if (v_c21509 === "0") {
     v_abcc8d.push("c.admin_suspended_at IS NULL");
+  }
+  if (v_7a71ee === "1") {
+    v_abcc8d.push("c.is_system = 1");
+  } else if (v_7a71ee === "0") {
+    v_abcc8d.push("c.is_system = 0");
   }
   if (v_ab6401) {
 
