@@ -63,6 +63,7 @@ import { v_bfd883 } from "../../lib/relativeTime";
 import { v_38f9da } from "../../lib/callActivity";
 import { v_650589 } from "../../lib/penaltyNotice";
 import { v_ab98d4 } from "../../hooks/useReportAcceptedGate";
+import { v_5401ae } from "../../testIDs";
 import { v_1bfbd0, v_8b0c90, v_7c5e29 } from "../../components/constants";
 import type { v_19b433 } from "../../types/feed";
 import type { v_8ad91b } from "../../navigation/types";
@@ -545,6 +546,7 @@ export default function v_c316d8() {
           onGiftPress={() => v_cc306d({ cloneId: v_8c0b26.cloneId, cloneName: v_8c0b26.author })}
 
           onDescriptionPress={() => { v_905ec3(true); v_b07dd3(v_8c0b26.id); }}
+          testIDPrefix={v_5401ae.homeFeed.card}
         />
       );
     },

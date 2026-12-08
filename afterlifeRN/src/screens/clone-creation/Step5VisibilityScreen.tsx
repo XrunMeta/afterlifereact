@@ -10,6 +10,7 @@ import v_1a40c4 from '../../components/ui/Button';
 import { v_194498 } from '../../stores/cloneStore';
 import v_bba87e from './content/DefaultVisibility';
 import { v_1bfbd0, v_9b1a04 } from '../../components/constants';
+import { v_5401ae } from '../../testIDs';
 
 type Props = { navigation: v_390fcc<v_2b51a5, 'Step5'> };
 
@@ -24,13 +25,14 @@ export default function v_f275b6({ navigation: v_c65f5d }: Props) {
   return (
     <SafeView backgroundColor={v_1bfbd0.white}>
       <PageHeader title={v_8d41d7("create.stepTitles.5")} showBackButton
-        onBackPress={() => v_c65f5d.goBack()} />
+        onBackPress={() => v_c65f5d.goBack()} backTestID={v_5401ae.create.step5Back} />
       <SafeScrollView contentContainerStyle={v_d81136.content} showBottomBackground={false}>
         <Content draft={v_f04727} onChange={v_5795de} />
       </SafeScrollView>
       <View style={v_d81136.bottomBar}>
         <Button title={v_8d41d7("create.next")}
-          onPress={() => v_c65f5d.navigate('Step7')} disabled={!v_04fddf} />
+          onPress={() => v_c65f5d.navigate('Step7')} disabled={!v_04fddf}
+          testID={v_5401ae.create.step5Next} />
       </View>
     </SafeView>
   );

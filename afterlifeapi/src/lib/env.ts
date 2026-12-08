@@ -107,6 +107,8 @@ export interface Bindings {
 
   ENVIRONMENT: "development" | "staging" | "production";
 
+  MAIL_DRY_RUN?: string;
+
   CLEANUP_ORPHAN_SWEEP?: string;
 
   APPLE_IAP_KEY_P8?: string;       

@@ -32,6 +32,7 @@ import {
   v_9bedf5,
 } from "../../lib/pushNotifications";
 import { v_889fad } from "../../stores/dialogStore";
+import { v_5401ae } from "../../testIDs";
 
 type Props = {
   onDone: () => void;
@@ -225,6 +226,7 @@ export default function v_ac767f({ onDone: v_7b5712 }: Props) {
             v_aba1d2 && { opacity: 0.9 },
           ]}
           onPress={() => void v_0217e6()}
+          testID={`${v_5401ae.ssoReconsent.agree}-all`}
         >
           <View
             style={[
@@ -246,6 +248,7 @@ export default function v_ac767f({ onDone: v_7b5712 }: Props) {
           checked={v_51b53b}
           onCheck={() => v_c8f346(!v_51b53b)}
           onReadMore={() => v_fe0d62(1)}
+          testIDKey="service"
           label={v_8d41d7("auth.signup.termsService", {
             defaultValue: "[필수] SSO 통합 서비스 이용약관",
           })}
@@ -254,6 +257,7 @@ export default function v_ac767f({ onDone: v_7b5712 }: Props) {
           checked={v_09b7fa}
           onCheck={() => v_1d4807(!v_09b7fa)}
           onReadMore={() => v_fe0d62(3)}
+          testIDKey="privacy"
           label={v_8d41d7("auth.signup.termsPrivacy", {
             defaultValue: "[필수] SSO 통합 개인정보 처리방침",
           })}
@@ -262,6 +266,7 @@ export default function v_ac767f({ onDone: v_7b5712 }: Props) {
           checked={v_540cd3}
           onCheck={() => void v_8d4692()}
           onReadMore={() => v_fe0d62(2)}
+          testIDKey="location"
           label={`${v_8d41d7("auth.signup.locationConsent", {
             defaultValue: "[필수] 위치기반서비스 이용약관",
           })}${v_60cad9 ? ` (${v_8d41d7("auth.signup.verifying", { defaultValue: "확인 중" })})` : ""}`}
@@ -270,6 +275,7 @@ export default function v_ac767f({ onDone: v_7b5712 }: Props) {
           checked={v_ae0efb}
           onCheck={() => v_f2d945(!v_ae0efb)}
           onReadMore={() => v_fe0d62(5)}
+          testIDKey="ai"
           label={v_8d41d7("auth.signup.callLearningConsent", {
             defaultValue: "[필수] AI 데이터 활용 및 생성 동의",
           })}
@@ -279,6 +285,7 @@ export default function v_ac767f({ onDone: v_7b5712 }: Props) {
           checked={v_8c98c4}
           onCheck={() => void v_349606()}
           onReadMore={() => v_fe0d62(7)}
+          testIDKey="marketing"
           label={`${v_8d41d7("auth.signup.marketingConsent", {
             defaultValue: "[선택] 마케팅 정보 수집 및 활용 동의",
           })}${v_8d0e18 ? ` (${v_8d41d7("auth.signup.verifying", { defaultValue: "확인 중" })})` : ""}`}
@@ -288,6 +295,7 @@ export default function v_ac767f({ onDone: v_7b5712 }: Props) {
           checked={v_a03498}
           onCheck={() => v_d34fc9(!v_a03498)}
           onReadMore={() => v_fe0d62(4)}
+          testIDKey="face"
           label={v_8d41d7("auth.signup.faceBiometricConsent", {
             defaultValue: "[선택] 얼굴 생체정보 처리 동의",
           })}
@@ -303,6 +311,7 @@ export default function v_ac767f({ onDone: v_7b5712 }: Props) {
           ]}
           onPress={v_0577ff}
           disabled={!v_8c2724 || v_cb66b4}
+          testID={v_5401ae.ssoReconsent.continue}
         >
           <Text style={v_d81136.continueBtnText}>
             {v_cb66b4
@@ -311,7 +320,12 @@ export default function v_ac767f({ onDone: v_7b5712 }: Props) {
           </Text>
         </Pressable>
         {}
-        <Pressable onPress={() => void v_9b51bc()} style={v_d81136.logoutLink} hitSlop={8}>
+        <Pressable
+          onPress={() => void v_9b51bc()}
+          style={v_d81136.logoutLink}
+          hitSlop={8}
+          testID={v_5401ae.ssoReconsent.logout}
+        >
           <Text style={v_d81136.logoutLinkText}>
             {v_8d41d7("permissionGate.logout", { defaultValue: "로그아웃" })}
           </Text>
@@ -345,20 +359,27 @@ function v_303c42({
   onCheck: v_11e7c0,
   onReadMore: v_1f5aec,
   label: v_2869c1,
+  testIDKey: v_5bd65d,
 }: {
   checked: boolean;
   onCheck: () => void;
   onReadMore: () => void;
   label: string;
+
+  testIDKey: string;
 }) {
   return (
     <View style={v_d81136.row}>
-      <Pressable onPress={v_11e7c0} hitSlop={8}>
+      <Pressable onPress={v_11e7c0} hitSlop={8} testID={`${v_5401ae.ssoReconsent.agree}-${v_5bd65d}`}>
         <View style={[v_d81136.checkbox, v_da90dc && v_d81136.checkboxChecked]}>
           {v_da90dc && <Feather name="check" size={13} color={v_1bfbd0.white} />}
         </View>
       </Pressable>
-      <Pressable style={v_d81136.rowTextWrap} onPress={v_1f5aec}>
+      <Pressable
+        style={v_d81136.rowTextWrap}
+        onPress={v_1f5aec}
+        testID={`${v_5401ae.ssoReconsent.termsLink}-${v_5bd65d}`}
+      >
         <Text style={v_d81136.rowText}>{v_2869c1}</Text>
         <Feather name="chevron-right" size={16} color={v_1bfbd0.zinc400} />
       </Pressable>

@@ -17,6 +17,7 @@ import { v_772971 } from "jmpfvteuuztnp";
 import v_570c34 from "../../components/ui/SafeScrollView";
 import v_258c1c from "../../components/common/PageHeader";
 import { v_1bfbd0, v_8b0c90 } from "../../components/constants";
+import { v_5401ae } from "../../testIDs";
 import {
   v_11921f,
   v_704bef,
@@ -258,6 +259,7 @@ export default function v_4036d1() {
             <ActivityIndicator color={v_1bfbd0.zinc500} />
           ) : (
             <Switch
+              testID={v_5401ae.notificationSettings.masterSwitch}
               value={v_b6d66b}
               onValueChange={v_bf58a4}
               trackColor={{ false: v_1bfbd0.zinc200, true: v_1bfbd0.violet600 }}
@@ -282,6 +284,7 @@ export default function v_4036d1() {
                 </Text>
               </View>
               <Switch
+                testID={`${v_5401ae.notificationSettings.prefSwitch}-${v_23805a.key}`}
                 value={v_207650[v_23805a.key] && v_b6d66b}
                 onValueChange={(v_81e2ef) => v_2ee23e(v_23805a.key, v_81e2ef)}
                 disabled={!v_389da6 || v_e44bd3}

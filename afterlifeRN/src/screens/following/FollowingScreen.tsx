@@ -1086,7 +1086,7 @@ export default function v_14b43e() {
       <PageHeader
         title={v_8d41d7("chat.listTitle", { defaultValue: "대화목록" })}
         hideBorder
-        rightAction={<NotificationBell />}
+        rightAction={<NotificationBell testID={v_5401ae.notifications.bell} />}
       />
 
       {

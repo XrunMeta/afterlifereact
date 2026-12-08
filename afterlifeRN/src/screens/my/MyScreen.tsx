@@ -34,6 +34,7 @@ import { v_94c936 } from "../../navigation/navigationRef";
 import v_0e3f52 from "../../components/my/AppVersionFooter";
 import { v_05537d } from "./SettingsGroupScreen";
 import { v_1bfbd0, v_9b1a04, v_8b0c90, v_c10a43, v_119e65 } from "../../components/constants";
+import { v_5401ae } from "../../testIDs";
 import type { v_e57140 } from "../../navigation/types";
 
 const v_b9d568 = 1;
@@ -178,6 +179,8 @@ export default function v_ed02a5() {
       v_06f32b.filter((v_3f4e2e) => v_3f4e2e.ownerId === v_0c8987).length;
 
   type SettingsItem = {
+
+    id: string;
     icon: keyof typeof v_dec439.glyphMap;
     labelKey: string;
     descKey: string;
@@ -187,6 +190,7 @@ export default function v_ed02a5() {
   const v_7f0fd3 = [
 
     ...v_05537d.map((v_206b88) => ({
+      id: v_206b88.id as string,
       icon: v_206b88.icon,
       labelKey: v_206b88.titleKey,
       descKey: `my.sectionDesc.${v_206b88.id}`,
@@ -200,6 +204,7 @@ export default function v_ed02a5() {
     })),
 
     {
+      id: "logout",
       icon: "log-out",
       labelKey: "my.menu.logout",
       descKey: "my.menu.logout",
@@ -211,11 +216,12 @@ export default function v_ed02a5() {
             defaultValue: "다시 사용하려면 로그인이 필요해요.",
           }),
           [
-            { text: v_8d41d7("common.cancel", { defaultValue: "취소" }), style: "cancel" },
+            { text: v_8d41d7("common.cancel", { defaultValue: "취소" }), style: "cancel", testID: v_5401ae.logout.cancel },
             {
               text: v_8d41d7("my.logout.confirm", { defaultValue: "로그아웃" }),
               style: "destructive",
               onPress: () => void v_d7d5a2(),
+              testID: v_5401ae.logout.confirm,
             },
           ],
         );
@@ -252,6 +258,7 @@ export default function v_ed02a5() {
             return (
               <TouchableOpacity
                 key={v_8c0b26.labelKey}
+                testID={`${v_5401ae.settingsHome.row}-${v_8c0b26.id}`}
                 style={[
                   v_fd5f43.settingsRow,
                   v_ebec57 < v_7f0fd3.length - 1 && v_fd5f43.settingsRowBorder,

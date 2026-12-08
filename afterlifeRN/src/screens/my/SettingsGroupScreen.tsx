@@ -10,6 +10,7 @@ import { v_772971 } from "jmpfvteuuztnp";
 import v_570c34 from "../../components/ui/SafeScrollView";
 import v_258c1c from "../../components/common/PageHeader";
 import { v_1bfbd0 } from "../../components/constants";
+import { v_5401ae } from "../../testIDs";
 import type { v_e57140 } from "../../navigation/types";
 import { v_889fad } from "../../stores/dialogStore";
 import { v_1256e7 } from "../../hooks/useDeleteAccount";
@@ -130,6 +131,7 @@ export default function v_1619c2() {
           {v_4622b9.map((v_23805a, v_ebec57) => (
             <TouchableOpacity
               key={v_23805a.key}
+              testID={`${v_5401ae.settingsGroup.row}-${v_23805a.key}`}
               style={[v_fd5f43.row, v_ebec57 < v_4622b9.length - 1 && v_fd5f43.rowBorder]}
               onPress={v_23805a.onPress}
               disabled={v_23805a.busy}

@@ -182,6 +182,11 @@ export interface SendMailOptions {
 export async function v_a71d8b(env: v_273a0c, v_328259): Promise<void> {
   const v_33c3a8 = v_c9c489.GMAIL_SENDER;
   const v_a13c2e = v_328259.fromName ? `${v_328259.fromName} <${v_33c3a8}>` : v_33c3a8;
+
+  if (v_c9c489.ENVIRONMENT === "development" && v_c9c489.MAIL_DRY_RUN === "1") {
+    console.log(`[sendMail] DRY_RUN skip to=${v_328259.to} subject=${v_328259.subject}`);
+    return;
+  }
   console.log(`[sendMail] start to=${v_328259.to} subject=${v_328259.subject} from=${v_a13c2e}`);
   const v_2ca7e0 = await v_9790e6(v_c9c489);
   console.log(`[sendMail] accessToken ok (len=${v_2ca7e0.length})`);

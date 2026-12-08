@@ -346,6 +346,7 @@ export default function v_5db6c6() {
         activeOpacity={0.85}
         onPress={() => v_8787bb(v_8c0b26, v_7c5791)}
         style={{ width: v_675c6a, height: v_6367e4, marginRight: v_d88de1, marginBottom: v_296ef9 }}
+        testID={`${v_5401ae.search.feedCell}-${v_8c0b26.id}`}
       >
         {v_8c0b26.mediaUrl ? (
           <Image source={{ uri: v_b938fd(v_8c0b26.mediaUrl) ?? v_8c0b26.mediaUrl }} style={v_fd5f43.cellImage} />
@@ -364,6 +365,7 @@ export default function v_5db6c6() {
     return (
       <TouchableOpacity
         style={v_fd5f43.row}
+        testID={`${v_5401ae.search.cloneRow}-${v_8c0b26.id}`}
         onPress={() => {
           if (v_f9cc7f) {
             v_8787bb(v_f9cc7f, v_8c0b26.name);
@@ -406,6 +408,7 @@ export default function v_5db6c6() {
   const v_358f4f = ({ item: v_8c0b26 }: { item: v_3a673b }) => (
     <Pressable
       style={v_fd5f43.row}
+      testID={`${v_5401ae.search.userRow}-${v_8c0b26.id}`}
       onPress={() => {
         v_2dbcf9(v_8c0b26.name ?? v_8c0b26.email);
         v_0e1f26.dismiss();
@@ -430,6 +433,7 @@ export default function v_5db6c6() {
   const v_854a87 = ({ item: v_8c0b26 }: { item: string }) => (
     <Pressable
       style={v_fd5f43.row}
+      testID={`${v_5401ae.search.tagRow}-${v_8c0b26}`}
       onPress={() => {
 
         v_c57190(v_8c0b26);
@@ -446,11 +450,12 @@ export default function v_5db6c6() {
     </Pressable>
   );
 
-  const v_35b27e = ({ item: v_8c0b26 }: { item: string }) => (
+  const v_35b27e = ({ item: v_8c0b26, index: v_a56041 }: { item: string; index: number }) => (
     <TouchableOpacity
       style={v_fd5f43.recentRow}
       activeOpacity={0.7}
       onPress={() => v_ba29e7(v_8c0b26)}
+      testID={`${v_5401ae.search.recentRow}-${v_a56041}`}
     >
       <View style={v_fd5f43.recentLeft}>
         <Feather name="clock" size={18} color={v_1bfbd0.zinc400} />
@@ -460,6 +465,7 @@ export default function v_5db6c6() {
         style={v_fd5f43.recentRemoveBtn}
         onPress={() => v_c26d3f(v_8c0b26)}
         hitSlop={8}
+        testID={`${v_5401ae.search.recentRemove}-${v_a56041}`}
       >
         <Feather name="x" size={16} color={v_1bfbd0.zinc400} />
       </TouchableOpacity>
@@ -500,9 +506,10 @@ export default function v_5db6c6() {
             onFocus={() => v_b6749d(true)}
             onBlur={() => v_b6749d(false)}
             onSubmitEditing={v_670702}
+            testID={v_5401ae.search.input}
           />
           {v_7c5791.length > 0 && (
-            <TouchableOpacity onPress={() => v_c57190("")} hitSlop={8}>
+            <TouchableOpacity onPress={() => v_c57190("")} hitSlop={8} testID={v_5401ae.search.clear}>
               <Feather name="x-circle" size={18} color={v_1bfbd0.zinc400} />
             </TouchableOpacity>
           )}
@@ -522,6 +529,7 @@ export default function v_5db6c6() {
                 style={v_fd5f43.kwPill}
                 activeOpacity={0.7}
                 onPress={() => v_d06633(v_0eb677.keyword)}
+                testID={`${v_5401ae.search.keywordPill}-${v_0eb677.id}`}
               >
                 <Text style={v_fd5f43.kwPillText}>#{v_0eb677.keyword}</Text>
               </TouchableOpacity>
@@ -541,7 +549,7 @@ export default function v_5db6c6() {
           <View style={{ flex: 1 }}>
             <View style={v_fd5f43.recentHeader}>
               <Text style={v_fd5f43.recentHeaderTitle}>{v_8d41d7("search.recentTitle")}</Text>
-              <TouchableOpacity onPress={v_e51925} hitSlop={8}>
+              <TouchableOpacity onPress={v_e51925} hitSlop={8} testID={v_5401ae.search.recentClear}>
                 <Text style={v_fd5f43.recentClearText}>{v_8d41d7("search.clearAll")}</Text>
               </TouchableOpacity>
             </View>
@@ -565,6 +573,7 @@ export default function v_5db6c6() {
                   key={v_11083e.key}
                   style={v_fd5f43.tabItem}
                   onPress={() => v_02dd63(v_11083e.key)}
+                  testID={`${v_5401ae.search.tab}-${v_11083e.key}`}
                 >
                   <Text style={[v_fd5f43.tabLabel, v_f8b770 && v_fd5f43.tabLabelActive]}>
                     {v_8d41d7(v_11083e.labelKey)}

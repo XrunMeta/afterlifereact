@@ -32,6 +32,7 @@ import type { v_affcc0 } from "../../types/clone";
 import { v_39eaf5, v_b55477, v_96d757, v_6c3f29, v_5e388b, v_b4f9f6, v_b20cba, v_ab4719, v_5e3a10, type v_e5d62a } from "../../api/clones";
 import v_64fdee, { v_fa822f, v_3e22e0 } from "../../components/CloneAvatar";
 import { v_cc9198 } from "../../config/apiBase";
+import { v_5401ae } from "../../testIDs";
 
 function v_76fab6(v_9390e8): void {
   const v_21cc31 = v_1ed7d9.getState().accessToken;
@@ -812,6 +813,7 @@ export default function v_448ad1({ navigation: v_c65f5d }: Props) {
       <PageHeader
         title={v_8d41d7("create.step7.reviewTitle", { defaultValue: "클론 정보 리뷰" })}
         showBackButton
+        backTestID={v_5401ae.create.step7Back}
         onBackPress={() => {
 
           if (v_c65f5d.canGoBack()) {

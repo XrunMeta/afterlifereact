@@ -27,8 +27,9 @@ import { v_003cf2 } from "../../api/clones";
 import { v_1e31b6 } from "../../lib/notificationI18n";
 import { v_1bfbd0, v_8b0c90, v_9b1a04 } from "../../components/constants";
 import type { v_8ad91b } from "../../navigation/types";
+import { v_5401ae } from "../../testIDs";
 
-type Nav = v_390fcc<v_8ad91b>;
+type Nav =v_390fcc<v_8ad91b>;
 
 const TYPE_ICON: Record<string, keyof typeof v_dec439.glyphMap> = {
   invite_received: "user-plus",
@@ -242,6 +243,7 @@ export default function v_18ad36() {
         style={[v_fd5f43.row, !v_8c0b26.isRead && v_fd5f43.rowUnread]}
         onPress={() => v_8e442f(v_8c0b26)}
         activeOpacity={0.6}
+        testID={`${v_5401ae.notifications.item}-${v_8c0b26.id}`}
       >
         <View style={v_fd5f43.body}>
           {v_9f1622 ? <Text style={v_fd5f43.title}>{v_9f1622}</Text> : null}
@@ -262,26 +264,28 @@ export default function v_18ad36() {
         title={v_8d41d7("notifications.title")}
         showBackButton
         onBackPress={() => v_c65f5d.goBack()}
+        backTestID={v_5401ae.notifications.back}
         rightAction={
           v_20d05d ? (
-            <TouchableOpacity onPress={v_e3b8da} style={{ padding: 6 }}>
+            <TouchableOpacity onPress={v_e3b8da} style={{ padding: 6 }} testID={v_5401ae.notifications.markAll}>
               <Text style={v_fd5f43.markAll}>{v_8d41d7("notifications.markAllRead")}</Text>
             </TouchableOpacity>
           ) : null
         }
       />
       {v_683210 ? (
-        <View style={v_fd5f43.center}>
+        <View style={v_fd5f43.center} testID={v_5401ae.notifications.loading}>
           <ActivityIndicator color={v_1bfbd0.zinc500} />
         </View>
       ) : v_4622b9.length === 0 ? (
-        <View style={v_fd5f43.center}>
+        <View style={v_fd5f43.center} testID={v_5401ae.notifications.empty}>
           <Feather name="bell-off" size={32} color={v_1bfbd0.zinc300} />
           <Text style={v_fd5f43.empty}>{v_8d41d7("notifications.empty")}</Text>
         </View>
       ) : (
         <FlatList
           data={v_4622b9}
+          testID={v_5401ae.notifications.list}
           keyExtractor={(v_23805a) => String(v_23805a.id)}
           renderItem={v_fcf6ec}
           refreshControl={

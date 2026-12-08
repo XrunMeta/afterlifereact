@@ -1,4 +1,5 @@
 import { v_889fad } from "../../stores/dialogStore";
+import { v_5401ae } from "../../testIDs";
 import { v_c65c18 } from "../../lib/activateAuthSession";
 import v_a3453e, { v_c4deb2, v_e662ae, v_5ab095 } from "bapkr";
 import {
@@ -66,10 +67,12 @@ export default function v_e1aa8b({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
           text: v_8d41d7("auth.emailVerify.later", { defaultValue: "나중에" }),
           style: "cancel",
           onPress: () => v_f6037c(v_2ca7e0, v_dfaee3),
+          testID: v_5401ae.emailVerify.googleLinkLater,
         },
         {
           text: v_8d41d7("auth.emailVerify.linkNow", { defaultValue: "연동하기" }),
           onPress: () => void v_ac1a42(v_2ca7e0, v_dfaee3),
+          testID: v_5401ae.emailVerify.googleLinkNow,
         },
       ],
     );
@@ -262,6 +265,7 @@ export default function v_e1aa8b({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
         title={v_8d41d7("auth.emailVerify.title")}
         showBackButton
         onBackPress={() => v_c65f5d.goBack()}
+        backTestID={v_5401ae.emailVerify.back}
       />
       <SafeScrollView
         contentContainerStyle={v_d81136.content}
@@ -280,6 +284,7 @@ export default function v_e1aa8b({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
           resendIn={v_600d5b}
           onResend={v_cf9840}
           resendLabel={v_8d41d7("auth.emailVerify.resend")}
+          testIDPrefix={v_5401ae.emailVerify.prefix}
         />
       </SafeScrollView>
     </SafeView>

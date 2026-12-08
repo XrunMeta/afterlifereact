@@ -10,6 +10,7 @@ import type { v_2b51a5 } from "../../navigation/types";
 import v_556baf from "../../components/ui/SafeView";
 import v_1a40c4 from "../../components/ui/Button";
 import { v_1bfbd0, v_9b1a04, v_8b0c90 } from "../../components/constants";
+import { v_5401ae } from "../../testIDs";
 
 type Props = v_432191<v_2b51a5, "Step8">;
 
@@ -39,6 +40,7 @@ export default function v_d19b01({ navigation: v_c65f5d }: Props) {
         <Button
           title={v_8d41d7("create.step8.confirm", { defaultValue: "확인" })}
           onPress={v_704242}
+          testID={v_5401ae.create.step8Confirm}
           variant="accent"
         />
       </View>

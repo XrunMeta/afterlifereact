@@ -16,11 +16,13 @@ interface Props {
 
   color?: string;
   size?: number;
+
+  testID?: string;
 }
 
 const v_fbb4dd = 30 * 1000;
 
-export default function v_0e981f({ color: v_3c2a3a = v_1bfbd0.zinc700, size: v_05b441 = 22 }: Props) {
+export default function v_0e981f({ color: v_3c2a3a = v_1bfbd0.zinc700, size: v_05b441 = 22, testID: v_681472 }: Props) {
   const v_c65f5d = v_ada615<Nav>();
   const v_2ca7e0 = v_1ed7d9((v_fd5f43) => v_fd5f43.accessToken);
   const [v_a78249, v_5adea3] = v_5ab095(0);
@@ -55,6 +57,7 @@ export default function v_0e981f({ color: v_3c2a3a = v_1bfbd0.zinc700, size: v_0
       onPress={() => v_c65f5d.navigate("Notifications")}
       style={v_d81136.btn}
       accessibilityLabel="notifications-bell"
+      testID={v_681472}
     >
       <Feather name="bell" size={v_05b441} color={v_3c2a3a} />
       {v_a78249 > 0 && <View style={v_d81136.dot} />}

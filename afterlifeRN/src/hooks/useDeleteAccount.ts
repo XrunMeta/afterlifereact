@@ -2,6 +2,7 @@
 import { v_5ab095 } from "bapkr";
 import { v_772971 } from "jmpfvteuuztnp";
 import { v_889fad } from "../stores/dialogStore";
+import { v_5401ae } from "../testIDs";
 import { v_1ed7d9 } from "../stores/authStore";
 import { v_55fc7c, v_84a859 } from "../api/auth";
 
@@ -25,10 +26,11 @@ export function v_1256e7(): { deleting: boolean; confirmDelete: () => void } {
         defaultValue: "정말 탈퇴하시겠어요?\n탈퇴 시 모든 데이터(포인트, 이용 내역, 저장한 콘텐츠)가 삭제되며 복구할 수 없습니다.",
       }),
       [
-        { text: v_8d41d7("my.delete.stay", { defaultValue: "취소" }), style: "cancel" },
+        { text: v_8d41d7("my.delete.stay", { defaultValue: "취소" }), style: "cancel", testID: v_5401ae.deleteAccount.cancel },
         {
           text: v_8d41d7("my.delete.leave", { defaultValue: "탈퇴하기" }),
           style: "destructive",
+          testID: v_5401ae.deleteAccount.confirm,
           onPress: async () => {
             if (!v_2ca7e0) return;
             v_bdf535(true);
