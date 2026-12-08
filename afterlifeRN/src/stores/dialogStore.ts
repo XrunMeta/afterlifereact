@@ -9,6 +9,8 @@ export interface DialogButton {
   text: string;
   onPress?: () => void;
   style?: DialogButtonStyle;
+
+  testID?: string;
 }
 
 export interface DialogState {

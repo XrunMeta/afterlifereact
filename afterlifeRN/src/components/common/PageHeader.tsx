@@ -16,6 +16,8 @@ interface PageHeaderProps {
   titleStyle?: v_5e8657;
 
   hideBorder?: boolean;
+
+  backTestID?: string;
 }
 
 const PageHeader: v_a3453e.FC<PageHeaderProps> = ({
@@ -28,6 +30,7 @@ const PageHeader: v_a3453e.FC<PageHeaderProps> = ({
   transparent: v_8d6034 = false,
   titleStyle: v_672cf3,
   hideBorder: v_66d80d = false,
+  backTestID: v_2aadb9,
 }) => {
   const v_033e14 = v_e0068c();
 
@@ -48,6 +51,7 @@ const PageHeader: v_a3453e.FC<PageHeaderProps> = ({
             <TouchableOpacity
               onPress={v_f442f6}
               style={v_d81136.backButton}
+              testID={v_2aadb9}
             >
               <Feather name="arrow-left" size={24} color={v_8d6034 ? v_1bfbd0.white : v_1bfbd0.zinc900} />
             </TouchableOpacity>

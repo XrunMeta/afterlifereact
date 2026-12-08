@@ -14,6 +14,7 @@ import { v_1bfbd0, v_9b1a04 } from '../../components/constants';
 import { v_7d2692 } from '../../api/files';
 import { v_ab4719 } from '../../api/clones';
 import { v_1ed7d9 } from '../../stores/authStore';
+import { v_5401ae } from '../../testIDs';
 
 type Props = { navigation: v_390fcc<v_2b51a5, 'Step3'> };
 
@@ -81,6 +82,7 @@ export default function v_3d9025({ navigation: v_c65f5d }: Props) {
       <PageHeader
         title={v_8d41d7("create.stepTitles.3")}
         showBackButton
+        backTestID={v_5401ae.create.step3Back}
         onBackPress={() => {
 
           v_c65f5d.getParent()?.navigate("HomeTab" as never);
@@ -94,6 +96,7 @@ export default function v_3d9025({ navigation: v_c65f5d }: Props) {
           title={v_cb66b4 ? v_8d41d7("create.submitting", { defaultValue: "잠시만요..." }) : v_8d41d7("create.next")}
           onPress={v_420661}
           disabled={!v_04fddf || v_cb66b4}
+          testID={v_5401ae.create.step3Next}
         />
       </View>
     </SafeView>

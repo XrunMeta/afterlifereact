@@ -1,6 +1,7 @@
 
 
 import { v_889fad } from "../../stores/dialogStore";
+import { v_5401ae } from "../../testIDs";
 import v_a3453e, { v_c4deb2, v_5ab095 } from "bapkr";
 import {
   v_3094a2,
@@ -205,6 +206,7 @@ export default function v_040c8f() {
         title={v_8d41d7("auth.forgot.title")}
         showBackButton
         onBackPress={() => v_c65f5d.goBack()}
+        backTestID={v_5401ae.forgotPassword.back}
       />
       <View style={v_fd5f43.body}>
         {v_729796 === "email" && (
@@ -222,6 +224,7 @@ export default function v_040c8f() {
                 keyboardType="email-address"
                 autoFocus={!v_c76a8b}
                 editable={!v_c76a8b}
+                testID={v_5401ae.forgotPassword.emailInput}
               />
               {v_b37c6e === "checking" ? (
                 <ActivityIndicator size="small" color={v_1bfbd0.zinc500} />
@@ -232,11 +235,11 @@ export default function v_040c8f() {
               ) : null}
             </View>
             {v_b37c6e === "invalid" ? (
-              <Text style={v_fd5f43.errorText}>
+              <Text style={v_fd5f43.errorText} testID={v_5401ae.forgotPassword.emailError}>
                 {v_8d41d7("auth.signup.emailInvalid", { defaultValue: "이메일 형식이 올바르지 않아요" })}
               </Text>
             ) : v_b37c6e === "notFound" ? (
-              <Text style={v_fd5f43.errorText}>
+              <Text style={v_fd5f43.errorText} testID={v_5401ae.forgotPassword.emailError}>
                 {v_8d41d7("auth.forgot.emailNotRegisteredHint", { defaultValue: "가입되지 않은 이메일입니다" })}
               </Text>
             ) : null}
@@ -244,6 +247,7 @@ export default function v_040c8f() {
               style={[v_fd5f43.primaryBtn, (v_cb66b4 || v_b37c6e !== "ok") && v_fd5f43.btnDisabled]}
               disabled={v_cb66b4 || v_b37c6e !== "ok"}
               onPress={v_2de427}
+              testID={v_5401ae.forgotPassword.sendCode}
             >
               {v_cb66b4 ? (
                 <ActivityIndicator color={v_1bfbd0.white} />
@@ -267,6 +271,7 @@ export default function v_040c8f() {
             resendIn={0}
             onResend={v_2de427}
             resendLabel={v_8d41d7("auth.forgot.sendCode")}
+            testIDPrefix={v_5401ae.forgotPassword.otpPrefix}
           />
         )}
 
@@ -288,6 +293,7 @@ export default function v_040c8f() {
                 textContentType="oneTimeCode"
                 autoComplete="off"
                 autoFocus
+                testID={v_5401ae.forgotPassword.passwordInput}
               />
               {v_adc076 ? (
                 <Feather
@@ -301,6 +307,7 @@ export default function v_040c8f() {
                 hitSlop={8}
                 accessibilityLabel={v_8d41d7("auth.forgot.togglePasswordLabel")}
                 style={v_fd5f43.toggleBtn}
+                testID={v_5401ae.forgotPassword.passwordToggle}
               >
                 <Feather
                   name={v_b5ab16 ? "eye-off" : "eye"}
@@ -309,7 +316,11 @@ export default function v_040c8f() {
                 />
               </TouchableOpacity>
             </View>
-            {!v_78c4a6 ? <Text style={v_fd5f43.errorText}>{v_79f04d}</Text> : null}
+            {!v_78c4a6 ? (
+              <Text style={v_fd5f43.errorText} testID={v_5401ae.forgotPassword.passwordHint}>
+                {v_79f04d}
+              </Text>
+            ) : null}
             <View style={v_fd5f43.inputRow}>
               <Feather name="key" size={18} color={v_1bfbd0.zinc500} style={v_fd5f43.inputIcon} />
               <TextInput
@@ -324,6 +335,7 @@ export default function v_040c8f() {
 
                 textContentType="oneTimeCode"
                 autoComplete="off"
+                testID={v_5401ae.forgotPassword.confirmInput}
               />
               {v_a41c7b !== "idle" ? (
                 <Feather
@@ -337,6 +349,7 @@ export default function v_040c8f() {
                 hitSlop={8}
                 accessibilityLabel={v_8d41d7("auth.forgot.toggleConfirmLabel")}
                 style={v_fd5f43.toggleBtn}
+                testID={v_5401ae.forgotPassword.confirmToggle}
               >
                 <Feather
                   name={v_e7340a ? "eye-off" : "eye"}
@@ -346,7 +359,7 @@ export default function v_040c8f() {
               </TouchableOpacity>
             </View>
             {v_a41c7b === "mismatch" ? (
-              <Text style={v_fd5f43.errorText}>
+              <Text style={v_fd5f43.errorText} testID={v_5401ae.forgotPassword.confirmError}>
                 {v_8d41d7("auth.signup.passwordsNotMatch", { defaultValue: "비밀번호가 일치하지 않습니다" })}
               </Text>
             ) : null}
@@ -354,6 +367,7 @@ export default function v_040c8f() {
               style={[v_fd5f43.primaryBtn, (v_cb66b4 || !v_78c4a6 || v_a41c7b !== "ok") && v_fd5f43.btnDisabled]}
               disabled={v_cb66b4 || !v_78c4a6 || v_a41c7b !== "ok"}
               onPress={v_9831a6}
+              testID={v_5401ae.forgotPassword.save}
             >
               {v_cb66b4 ? (
                 <ActivityIndicator color={v_1bfbd0.white} />

@@ -11,6 +11,7 @@ import { v_194498 } from '../../stores/cloneStore';
 import { v_889fad } from '../../stores/dialogStore';
 import v_872645, { v_2ba26d } from './content/DefaultVoiceUpload';
 import { v_1bfbd0, v_9b1a04 } from '../../components/constants';
+import { v_5401ae } from '../../testIDs';
 
 type Props = { navigation: v_390fcc<v_2b51a5, 'Step4'> };
 
@@ -57,6 +58,7 @@ export default function v_710783({ navigation: v_c65f5d }: Props) {
       <PageHeader
         title={v_8d41d7("create.stepTitles.4")}
         showBackButton
+        backTestID={v_5401ae.create.step4Back}
         onBackPress={() => {
 
           if (v_c65f5d.canGoBack()) v_c65f5d.goBack();
@@ -73,6 +75,7 @@ export default function v_710783({ navigation: v_c65f5d }: Props) {
           onPress={() => v_c65f5d.navigate('PersonaAssistant')}
           disabled={!v_04fddf}
           onDisabledPress={v_c3dcaf}
+          testID={v_5401ae.create.step4Next}
         />
       </View>
     </SafeView>

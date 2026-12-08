@@ -47,6 +47,7 @@ import v_7e6637 from "../screens/my/ReportsScreen";
 import v_9e01f7 from "../screens/my/TransactionsScreen";
 
 import v_1619c2 from "../screens/my/SettingsGroupScreen";
+import { v_5401ae } from "../testIDs";
 import v_f0969e from "../screens/my/DeactivateAccountScreen";
 
 const v_3ea452 = v_709be7<v_2d88fc>();
@@ -147,6 +148,8 @@ export default function v_19ba0e() {
       screenOptions={({ route: v_c7daf6 }) => ({
         headerShown: false,
         tabBarShowLabel: false,
+
+        tabBarButtonTestID: `${v_5401ae.tabBar.item}-${v_c7daf6.name.replace(/Tab$/, "").toLowerCase()}`,
 
         tabBarLabel: v_8d41d7(v_5efb19[v_c7daf6.name]?.labelKey ?? "", {
           defaultValue: "",

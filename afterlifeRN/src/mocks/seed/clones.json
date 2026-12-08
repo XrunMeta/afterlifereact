@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "cloneType": "memlow",
+    "cloneType": "friend",
     "ownerId": 1,
     "displayName": "Grandpa",
     "description": "Born in the 1930s and lived through the war. A reserved man whose few words carried deep resonance for Hizuki, a true guide in life.",
@@ -27,7 +27,7 @@
   },
   {
     "id": 2,
-    "cloneType": "memlow",
+    "cloneType": "friend",
     "ownerId": 3,
     "displayName": "Grandma",
     "description": "A lifelong homemaker who cared for family with warm meals. Quietly sat beside Hizuki in tough times, holding space for emotions.",
@@ -52,7 +52,7 @@
   },
   {
     "id": 3,
-    "cloneType": "memlow",
+    "cloneType": "friend",
     "ownerId": 6,
     "displayName": "Father",
     "description": "A diligent salaryman who supported the family his whole life. Showed Hizuki, by example, the quiet posture of doing your best.",
@@ -69,7 +69,7 @@
   },
   {
     "id": 4,
-    "cloneType": "memlow",
+    "cloneType": "friend",
     "ownerId": 11,
     "displayName": "Mother",
     "description": "A teacher who loved her students and the warm heart of the home. She taught Hizuki the value of books and learning.",
@@ -85,7 +85,7 @@
   },
   {
     "id": 5,
-    "cloneType": "memlow",
+    "cloneType": "friend",
     "ownerId": 12,
     "displayName": "Mungchi (Pet)",
     "description": "A family member by Hizuki side for 10 years. Loved walks and play, always greeted with unconditional love.",
@@ -101,7 +101,7 @@
   },
   {
     "id": 6,
-    "cloneType": "memlow",
+    "cloneType": "friend",
     "ownerId": 13,
     "displayName": "Childhood BFF (Minjae Kim)",
     "description": "Hizuki best friend in elementary school who played together every day. Lost suddenly to a traffic accident, but the laughter and innocence remain vivid.",

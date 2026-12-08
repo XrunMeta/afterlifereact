@@ -34,6 +34,7 @@ import { v_1ed7d9 } from "../../stores/authStore";
 import { v_b4902e } from "../../stores/followStore";
 import { v_37977a } from "../../stores/feedStore";
 import { v_889fad } from "../../stores/dialogStore";
+import { v_5401ae } from "../../testIDs";
 import {
 
   v_4208e7,
@@ -565,6 +566,7 @@ function v_75c31a({ route: v_c7daf6, navigation: v_c65f5d, feed: v_2db2a5 }: Inn
         }}
 
         onDescriptionPress={() => { v_905ec3(true); v_0c9768(true); }}
+        testIDPrefix={v_5401ae.cloneFeed.card}
       />
 
       {}
@@ -575,6 +577,7 @@ function v_75c31a({ route: v_c7daf6, navigation: v_c65f5d, feed: v_2db2a5 }: Inn
         }}
         style={[v_d81136.backBtn, { top: v_033e14.top + 8 }]}
         hitSlop={12}
+        testID={v_5401ae.cloneFeed.back}
       >
         <Feather name="arrow-left" size={26} color={v_1bfbd0.white} />
       </TouchableOpacity>

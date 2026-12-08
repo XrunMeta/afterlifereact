@@ -631,6 +631,7 @@ export default function v_def15b() {
                 style={v_fd5f43.visibilityBadge}
                 onPress={() => v_11e385(v_eb25ce.id)}
                 hitSlop={8}
+                testID={`${v_5401ae.dashboard.cloneAction}-${v_eb25ce.id}-visibility`}
               >
                 <Feather name={v_a6deb1(v_818579)} size={14} color={v_1bfbd0.zinc500} />
                 <Text style={v_fd5f43.visibilityText}>{v_82830c(v_818579)}</Text>
@@ -640,6 +641,7 @@ export default function v_def15b() {
             <TouchableOpacity
               style={v_fd5f43.moreBtn}
               onPress={() => v_8d2d61(v_eb25ce.id)}
+              testID={`${v_5401ae.dashboard.cloneAction}-${v_eb25ce.id}-more`}
             >
               <Feather name="more-vertical" size={18} color={v_1bfbd0.zinc400} />
             </TouchableOpacity>
@@ -691,6 +693,7 @@ export default function v_def15b() {
             <TouchableOpacity
               style={v_fd5f43.stat}
               onPress={() => v_d5cd7b({ type: "likes", cloneId: v_eb25ce.id, cloneName: v_eb25ce.displayName })}
+              testID={`${v_5401ae.dashboard.cloneAction}-${v_eb25ce.id}-likes`}
             >
               <Feather name="heart" size={14} color={v_1bfbd0.zinc500} />
               <Text style={v_fd5f43.statText}>{v_5c66fc(v_eb25ce.likesCount)}</Text>
@@ -699,6 +702,7 @@ export default function v_def15b() {
             <TouchableOpacity
               style={v_fd5f43.stat}
               onPress={() => v_d5cd7b({ type: "comments", cloneId: v_eb25ce.id, cloneName: v_eb25ce.displayName })}
+              testID={`${v_5401ae.dashboard.cloneAction}-${v_eb25ce.id}-comments`}
             >
               <Feather name="message-circle" size={14} color={v_1bfbd0.zinc500} />
               <Text style={v_fd5f43.statText}>{v_5c66fc(v_eb25ce.commentsCount)}</Text>
@@ -706,6 +710,7 @@ export default function v_def15b() {
             <TouchableOpacity
               style={v_fd5f43.stat}
               onPress={() => v_d5cd7b({ type: "followers", cloneId: v_eb25ce.id, cloneName: v_eb25ce.displayName })}
+              testID={`${v_5401ae.dashboard.cloneAction}-${v_eb25ce.id}-followers`}
             >
               <Feather name="user" size={14} color={v_1bfbd0.zinc500} />
               <Text style={v_fd5f43.statText} testID={`follower-count-${v_eb25ce.id}`}>
@@ -717,6 +722,7 @@ export default function v_def15b() {
             <TouchableOpacity
               style={v_fd5f43.stat}
               onPress={() => v_598141({ cloneId: v_eb25ce.id, cloneName: v_eb25ce.displayName })}
+              testID={`${v_5401ae.dashboard.cloneAction}-${v_eb25ce.id}-intimacy`}
             >
               <Ionicons name="chatbubbles-outline" size={14} color={v_1bfbd0.zinc500} />
               <Text style={v_fd5f43.statText}>{v_8d41d7("dashboard.statInteraction", { defaultValue: "받은 선물" })}</Text>
@@ -749,6 +755,7 @@ export default function v_def15b() {
         <View style={v_fd5f43.actionsRow}>
           <TouchableOpacity
             style={v_fd5f43.actionBtn}
+            testID={`${v_5401ae.dashboard.cloneAction}-${v_eb25ce.id}-call`}
             onPress={() => {
 
               v_38f9da({ cloneId: v_eb25ce.id, source: "my-clones" });
@@ -760,6 +767,7 @@ export default function v_def15b() {
           </TouchableOpacity>
           <TouchableOpacity
             style={v_fd5f43.actionBtn}
+            testID={`${v_5401ae.dashboard.cloneAction}-${v_eb25ce.id}-share`}
             onPress={async () => {
 
               const v_8f7097 = encodeURIComponent(v_eb25ce.displayName ?? "");
@@ -817,6 +825,7 @@ export default function v_def15b() {
             }
             activeOpacity={0.7}
             hitSlop={8}
+            testID={v_5401ae.dashboard.settingsButton}
           >
             <Feather name="settings" size={22} color={v_1bfbd0.zinc700} />
           </TouchableOpacity>
@@ -921,12 +930,13 @@ export default function v_def15b() {
                   </TouchableOpacity>
                 </View>
                 <View style={{ flex: 1, marginLeft: 26 }}>
-                  <Text style={v_fd5f43.profileName} numberOfLines={1}>
+                  <Text style={v_fd5f43.profileName} numberOfLines={1} testID={v_5401ae.dashboard.nicknameLabel}>
                     {v_b113dd?.name ?? v_f38ee5?.displayName ?? v_8d41d7("my.userFallback")}
                   </Text>
                   <View style={v_fd5f43.profileStatsRow}>
                     <TouchableOpacity
                       style={v_fd5f43.profileStatItem}
+                      testID={v_5401ae.dashboard.followersButton}
                       onPress={() => {
                         const v_44e218 = v_b113dd?.id;
                         if (!v_44e218) return;
@@ -937,12 +947,13 @@ export default function v_def15b() {
                         });
                       }}
                     >
-                      <Text style={v_fd5f43.profileStatValue}>{v_a7e127}</Text>
+                      <Text style={v_fd5f43.profileStatValue} testID={v_5401ae.dashboard.followersLabel}>{v_a7e127}</Text>
                       <Text style={v_fd5f43.profileStatLabel}>{v_8d41d7("dashboard.profileStatFollowers", { defaultValue: "팔로워" })}</Text>
                     </TouchableOpacity>
                     <View style={v_fd5f43.profileStatDivider} />
                     <TouchableOpacity
                       style={v_fd5f43.profileStatItem}
+                      testID={v_5401ae.dashboard.followingButton}
                       onPress={() => {
                         const v_44e218 = v_b113dd?.id;
                         if (!v_44e218) return;
@@ -953,12 +964,13 @@ export default function v_def15b() {
                         });
                       }}
                     >
-                      <Text style={v_fd5f43.profileStatValue}>{v_48d264}</Text>
+                      <Text style={v_fd5f43.profileStatValue} testID={v_5401ae.dashboard.followingLabel}>{v_48d264}</Text>
                       <Text style={v_fd5f43.profileStatLabel}>{v_8d41d7("dashboard.profileStatFollowing", { defaultValue: "팔로잉" })}</Text>
                     </TouchableOpacity>
                     <View style={v_fd5f43.profileStatDivider} />
                     <TouchableOpacity
                       style={v_fd5f43.profileStatItem}
+                      testID={v_5401ae.dashboard.clonesButton}
                       onPress={() => {
 
                         const v_44e218 = v_b113dd?.id;
@@ -969,7 +981,7 @@ export default function v_def15b() {
                         });
                       }}
                     >
-                      <Text style={v_fd5f43.profileStatValue}>{v_fc7f92.length}</Text>
+                      <Text style={v_fd5f43.profileStatValue} testID={v_5401ae.dashboard.clonesLabel}>{v_fc7f92.length}</Text>
                       <Text style={v_fd5f43.profileStatLabel}>{v_8d41d7("dashboard.profileStatClones", { defaultValue: "클론" })}</Text>
                     </TouchableOpacity>
                   </View>
@@ -1005,6 +1017,7 @@ export default function v_def15b() {
                     onPress={() => v_c65f5d.navigate("GiftBox", { view: "exchange" })}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     activeOpacity={0.7}
+                    testID={v_5401ae.dashboard.swapHistory}
                   >
                     <Text style={v_fd5f43.giftDashViewAll}>
                       {v_8d41d7("giftBox.exchangeHistoryLink", { defaultValue: "Swap 내역" })}
@@ -1014,7 +1027,7 @@ export default function v_def15b() {
                 </View>
                 <View style={v_fd5f43.giftDashRoseBody}>
                   <View style={v_fd5f43.giftDashRoseLeft}>
-                    <Text style={v_fd5f43.giftDashRoseBalance}>
+                    <Text style={v_fd5f43.giftDashRoseBalance} testID={v_5401ae.dashboard.roseBalanceLabel}>
                       {v_cfa43b}{" "}
                       <Text style={v_fd5f43.giftDashRoseUnit}>
                         {v_8d41d7("giftBox.roseUnit", { defaultValue: "ROSE" })}
@@ -1030,6 +1043,7 @@ export default function v_def15b() {
                     style={v_fd5f43.giftDashExchangeBtnCompact}
                     activeOpacity={0.85}
                     onPress={() => v_b30c04(true)}
+                    testID={v_5401ae.dashboard.swap}
                   >
                     <Text style={v_fd5f43.giftDashExchangeBtnText}>
                       {v_8d41d7("giftBox.exchangeShort", { defaultValue: "Swap" })}
@@ -1054,6 +1068,7 @@ export default function v_def15b() {
                     }
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     activeOpacity={0.7}
+                    testID={v_5401ae.dashboard.giftBoxViewAll}
                   >
                     <Text style={v_fd5f43.giftDashViewAll}>
                       {v_8d41d7("giftBox.viewAll", { defaultValue: "전체보기" })}
@@ -1065,6 +1080,7 @@ export default function v_def15b() {
                   <TouchableOpacity
                     style={[v_fd5f43.giftDashMetric, v_fd5f43.giftDashMetricBorder]}
                     activeOpacity={0.8}
+                    testID={v_5401ae.dashboard.giftReceived}
                     onPress={() =>
                       v_c65f5d.navigate("GiftBox", { view: "activity", initialTab: "received" })
                     }
@@ -1082,6 +1098,7 @@ export default function v_def15b() {
                   <TouchableOpacity
                     style={v_fd5f43.giftDashMetric}
                     activeOpacity={0.8}
+                    testID={v_5401ae.dashboard.giftSent}
                     onPress={() =>
                       v_c65f5d.navigate("GiftBox", { view: "activity", initialTab: "sent" })
                     }
@@ -1153,6 +1170,7 @@ export default function v_def15b() {
             <Text style={v_fd5f43.menuTitle}>{v_8d41d7("dashboard.manage")}</Text>
             <TouchableOpacity
               style={v_fd5f43.menuItem}
+              testID={v_5401ae.dashboard.menuEdit}
               onPress={() => {
                 const v_389afb = v_ce3af0!;
                 v_8d2d61(null);
@@ -1171,6 +1189,7 @@ export default function v_def15b() {
             {}
             <TouchableOpacity
               style={v_fd5f43.menuItem}
+              testID={v_5401ae.dashboard.menuDelete}
               onPress={() => {
                 const v_389afb = v_ce3af0!;
                 v_57fac2(v_389afb);

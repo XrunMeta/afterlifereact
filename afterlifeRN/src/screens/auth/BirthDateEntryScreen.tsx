@@ -14,6 +14,7 @@ import {
 import { v_dec439 } from "zvyjokvuouwvifyzks";
 import { v_772971 } from "jmpfvteuuztnp";
 import { v_889fad } from "../../stores/dialogStore";
+import { v_5401ae } from "../../testIDs";
 import { v_1ed7d9 } from "../../stores/authStore";
 import { v_b27ae9, v_84a859 } from "../../api/auth";
 import v_556baf from "../../components/ui/SafeView";
@@ -166,6 +167,7 @@ export default function v_cb9b4f({ onDone: v_7b5712 }: { onDone: () => void }) {
             <TouchableOpacity
               style={[v_d81136.picker, { flex: 2 }]}
               onPress={() => v_be8eb2("year")}
+              testID={`${v_5401ae.birthGate.picker}-year`}
               activeOpacity={0.7}
               disabled={v_cb66b4}
             >
@@ -177,6 +179,7 @@ export default function v_cb9b4f({ onDone: v_7b5712 }: { onDone: () => void }) {
             <TouchableOpacity
               style={[v_d81136.picker, { flex: 1 }]}
               onPress={() => v_be8eb2("month")}
+              testID={`${v_5401ae.birthGate.picker}-month`}
               activeOpacity={0.7}
               disabled={v_cb66b4}
             >
@@ -188,6 +191,7 @@ export default function v_cb9b4f({ onDone: v_7b5712 }: { onDone: () => void }) {
             <TouchableOpacity
               style={[v_d81136.picker, { flex: 1 }]}
               onPress={() => v_be8eb2("day")}
+              testID={`${v_5401ae.birthGate.picker}-day`}
               activeOpacity={0.7}
               disabled={v_cb66b4}
             >
@@ -206,6 +210,7 @@ export default function v_cb9b4f({ onDone: v_7b5712 }: { onDone: () => void }) {
             size="lg"
             disabled={v_cb66b4}
             loading={v_cb66b4}
+            testID={v_5401ae.birthGate.submit}
             style={v_d81136.submit}
           />
         </View>
@@ -233,7 +238,7 @@ export default function v_cb9b4f({ onDone: v_7b5712 }: { onDone: () => void }) {
                     ? (v_8d41d7("auth.signup.birthMonthTitle", { defaultValue: "월" }) as string)
                     : (v_8d41d7("auth.signup.birthDayTitle", { defaultValue: "일" }) as string)}
               </Text>
-              <TouchableOpacity onPress={() => v_be8eb2(null)}>
+              <TouchableOpacity onPress={() => v_be8eb2(null)} testID={v_5401ae.birthGate.close}>
                 <Text style={v_d81136.modalCloseButton}>✕</Text>
               </TouchableOpacity>
             </View>
@@ -246,6 +251,7 @@ export default function v_cb9b4f({ onDone: v_7b5712 }: { onDone: () => void }) {
                     : v_780719
               }
               keyExtractor={(v_f4e98d) => String(v_f4e98d)}
+              testID={v_5401ae.birthGate.list}
               renderItem={({ item: v_8c0b26 }) => {
                 const v_587413 =
                   (v_855c14 === "year" && v_0eaaff === v_8c0b26) ||
@@ -254,6 +260,7 @@ export default function v_cb9b4f({ onDone: v_7b5712 }: { onDone: () => void }) {
                 return (
                   <TouchableOpacity
                     style={[v_d81136.modalListItem, v_587413 && v_d81136.modalListItemSelected]}
+                    testID={`${v_5401ae.birthGate.item}-${v_855c14}-${v_8c0b26}`}
                     onPress={() => {
                       if (v_855c14 === "year") {
                         v_1bc832(v_8c0b26);

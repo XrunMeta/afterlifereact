@@ -1,6 +1,7 @@
 
 
 import { v_889fad } from '../../stores/dialogStore';
+import { v_5401ae } from '../../testIDs';
 import v_a3453e, {
   v_de06a3,
   v_c4deb2,
@@ -613,7 +614,7 @@ export default function v_8e5b58({ navigation: v_c65f5d }: Props) {
     <View style={[v_fd5f43.shell, { paddingBottom: v_130b3e }]}>
       {}
       <View style={[v_fd5f43.header, { paddingTop: v_033e14.top + 6 }]}>
-        <TouchableOpacity onPress={v_c7ac57} hitSlop={12} style={v_fd5f43.backBtn}>
+        <TouchableOpacity onPress={v_c7ac57} hitSlop={12} style={v_fd5f43.backBtn} testID={v_5401ae.create.personaBack}>
           <Feather name="arrow-left" size={22} color={v_1bfbd0.zinc900} />
         </TouchableOpacity>
         <View style={v_fd5f43.headerCenter}>
@@ -683,10 +684,11 @@ export default function v_8e5b58({ navigation: v_c65f5d }: Props) {
                 {}
                 {v_0bd65d && v_35f85c.quickReplies && !v_35f85c.replied && (
                   <View style={v_fd5f43.quickReplyRow}>
-                    {v_35f85c.quickReplies.map((v_44aa64) => (
+                    {v_35f85c.quickReplies.map((v_44aa64, v_e9ce73) => (
                       <TouchableOpacity
                         key={v_44aa64}
                         style={v_fd5f43.quickReplyBtn}
+                        testID={`${v_5401ae.create.personaQuickReply}-${v_e9ce73}`}
                         onPress={async () => {
 
                           if (v_ab4803.startsWith('schema:') && v_d776c4 !== null) {
@@ -750,12 +752,14 @@ export default function v_8e5b58({ navigation: v_c65f5d }: Props) {
                 returnKeyType={v_f05841 ? 'default' : 'send'}
                 onSubmitEditing={v_f05841 ? undefined : v_fbb22a}
                 blurOnSubmit={!v_f05841}
+                testID={v_5401ae.create.personaInput}
               />
               <TouchableOpacity
                 style={[v_fd5f43.sendBtn, !v_9399bb && v_fd5f43.sendBtnDisabled]}
                 onPress={v_fbb22a}
                 disabled={!v_9399bb}
                 activeOpacity={0.85}
+                testID={v_5401ae.create.personaSend}
               >
                 {v_dff7ca ? (
                   <ActivityIndicator size="small" color={v_1bfbd0.white} />

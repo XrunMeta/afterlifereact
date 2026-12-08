@@ -15,6 +15,7 @@ export function v_c67c5c({
   editable: v_87d063 = true,
   onComplete: v_9397ad,
   masked: v_0b292c = false,
+  testID: v_681472,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -23,12 +24,14 @@ export function v_c67c5c({
   onComplete?: () => void;
 
   masked?: boolean;
+
+  testID?: string;
 }) {
   const v_32f473 = v_e662ae<v_79c4f2>(null);
 
   void v_9397ad;
   return (
-    <Pressable style={v_fd5f43.cellRow} onPress={() => v_32f473.current?.focus()}>
+    <Pressable style={v_fd5f43.cellRow} onPress={() => v_32f473.current?.focus()} testID={v_681472}>
       {v_09875d.map((v_ebec57) => {
         const v_620da0 = v_3b402b[v_ebec57] ?? "";
         const v_f8b770 = v_ebec57 === v_3b402b.length || (v_ebec57 === v_09875d.length - 1 && v_3b402b.length === v_09875d.length);
@@ -58,6 +61,7 @@ export function v_c67c5c({
         editable={v_87d063}
         caretHidden
         style={v_fd5f43.hiddenInput}
+        testID={v_681472 ? `${v_681472}-input` : undefined}
       />
     </Pressable>
   );
@@ -77,7 +81,10 @@ export default function v_92f073({
   onResend: v_6ee6a9,
   resendLabel: v_94d343,
   footer: v_18f2fc,
+  testIDPrefix: v_54729b,
 }: {
+
+  testIDPrefix?: string;
   title: string;
 
   subtitle?: string;
@@ -115,19 +122,25 @@ export default function v_92f073({
         autoFocus
         editable={!v_cb66b4}
         onComplete={v_3bfe4c}
+        testID={v_54729b ? `${v_54729b}-code` : undefined}
       />
 
       <Button
         title={v_cb66b4 ? v_7ef19c ?? v_4f9baa : v_4f9baa}
         onPress={v_3bfe4c}
         disabled={v_cb66b4 || v_c99bd2.length !== 6}
+        testID={v_54729b ? `${v_54729b}-submit` : undefined}
       />
 
       {v_18f2fc}
 
       {typeof v_600d5b === "number" && v_6ee6a9 && (
         <View style={v_fd5f43.resendRow}>
-          <TouchableOpacity onPress={v_6ee6a9} disabled={v_600d5b > 0}>
+          <TouchableOpacity
+            onPress={v_6ee6a9}
+            disabled={v_600d5b > 0}
+            testID={v_54729b ? `${v_54729b}-resend` : undefined}
+          >
             <Text style={[v_fd5f43.resendLink, v_600d5b > 0 && v_fd5f43.resendDisabled]}>
               {v_600d5b > 0
                 ? `${v_94d343 ?? v_8d41d7("otp.resend", { defaultValue: "코드 재발송" })} (${v_600d5b}s)`

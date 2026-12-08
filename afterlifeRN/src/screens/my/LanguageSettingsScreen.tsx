@@ -12,6 +12,7 @@ import v_9c213b, { v_ae07ea } from "../../i18n";
 import v_570c34 from "../../components/ui/SafeScrollView";
 import v_258c1c from "../../components/common/PageHeader";
 import { v_1bfbd0, v_8b0c90 } from "../../components/constants";
+import { v_5401ae } from "../../testIDs";
 
 const v_d86aad = [
   { code: "ko", labelKey: "settings.language.ko" },
@@ -49,11 +50,17 @@ export default function v_d3b6fb() {
             <View key={v_5254bf.code}>
               <TouchableOpacity
                 style={v_fd5f43.row}
+                testID={`${v_5401ae.languageSettings.row}-${v_5254bf.code}`}
                 onPress={() => v_6121dc(v_5254bf.code)}
               >
                 <Text style={v_fd5f43.rowLabel}>{v_8d41d7(v_5254bf.labelKey)}</Text>
                 {v_587413 === v_5254bf.code && (
-                  <Feather name="check" size={20} color={v_1bfbd0.violet500} />
+                  <Feather
+                    name="check"
+                    size={20}
+                    color={v_1bfbd0.violet500}
+                    testID={`${v_5401ae.languageSettings.selectedMark}-${v_5254bf.code}`}
+                  />
                 )}
               </TouchableOpacity>
               {v_ebec57 < v_d86aad.length - 1 && <View style={v_fd5f43.divider} />}

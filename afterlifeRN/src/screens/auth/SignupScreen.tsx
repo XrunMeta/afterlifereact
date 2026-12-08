@@ -20,6 +20,7 @@ import type { v_390fcc } from "xpfgrcdafpntkgxfmgxpxnedjkvmtc";
 import type { v_ee3714 } from "ixigazcpvfldbecwtbvavtbi";
 
 import { v_889fad } from "../../stores/dialogStore";
+import { v_5401ae } from "../../testIDs";
 import { v_c65c18 } from "../../lib/activateAuthSession";
 import v_556baf from "../../components/ui/SafeView";
 import v_570c34 from "../../components/ui/SafeScrollView";
@@ -94,15 +95,18 @@ function v_89c10a({
   selected: v_587413,
   onPress: v_719eed,
   style: v_7fa4e4,
+  testID: v_681472,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   style?: object;
+  testID?: string;
 }) {
   return (
     <TouchableOpacity
       onPress={v_719eed}
+      testID={v_681472}
       activeOpacity={0.7}
       style={[
         v_3da94c.base,
@@ -151,13 +155,16 @@ const v_3da94c = v_472849.create({
 function v_d7c611({
   checked: v_da90dc,
   onToggle: v_0a2cea,
+  testID: v_681472,
 }: {
   checked: boolean;
   onToggle: () => void;
+  testID?: string;
 }) {
   return (
     <TouchableOpacity
       onPress={v_0a2cea}
+      testID={v_681472}
       hitSlop={8}
       activeOpacity={0.7}
       style={[
@@ -219,6 +226,10 @@ const v_368e80 = v_a3453e.forwardRef<
     rightAccessory?: v_a3453e.ReactNode;
     errorText?: string;
     showPressStyle?: boolean;
+
+    testID?: string;
+
+    errorTestID?: string;
   }
 >(function v_368e80(v_b1927c, v_6d4ed3) {
   const {
@@ -235,6 +246,8 @@ const v_368e80 = v_a3453e.forwardRef<
     leftAccessory: v_bea0eb,
     rightAccessory: v_de8f73,
     errorText: v_74dc8b,
+    testID: v_681472,
+    errorTestID: v_bacef3,
   } = v_b1927c;
 
   const v_db991d = (
@@ -255,6 +268,7 @@ const v_368e80 = v_a3453e.forwardRef<
         secureTextEntry={v_458725}
         editable={v_87d063 && !v_719eed}
         maxLength={v_701c63}
+        testID={v_719eed ? undefined : v_681472}
 
         textContentType={v_458725 ? "oneTimeCode" : undefined}
         autoComplete={v_458725 ? "off" : undefined}
@@ -267,13 +281,17 @@ const v_368e80 = v_a3453e.forwardRef<
     <View style={v_eff3be.container}>
       <Text style={v_eff3be.label}>{v_2869c1}</Text>
       {v_719eed ? (
-        <TouchableOpacity onPress={v_719eed} activeOpacity={0.7}>
+        <TouchableOpacity onPress={v_719eed} activeOpacity={0.7} testID={v_681472}>
           {v_db991d}
         </TouchableOpacity>
       ) : (
         v_db991d
       )}
-      {v_74dc8b ? <Text style={v_eff3be.errorText}>{v_74dc8b}</Text> : null}
+      {v_74dc8b ? (
+        <Text style={v_eff3be.errorText} testID={v_bacef3}>
+          {v_74dc8b}
+        </Text>
+      ) : null}
     </View>
   );
 });
@@ -1074,6 +1092,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
         }
         showBackButton
         onBackPress={() => v_c65f5d.goBack()}
+        backTestID={v_5401ae.signup.back}
       />
 
       <SafeScrollView
@@ -1092,6 +1111,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
             value={v_1833e7}
             onChangeText={v_318f24}
             autoCapitalize="none"
+            testID={v_5401ae.signup.nameInput}
           />
 
           {}
@@ -1104,16 +1124,18 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
             keyboardType="email-address"
             autoCapitalize="none"
             editable={!v_7ca269}
+            testID={v_5401ae.signup.emailInput}
+            errorTestID={v_5401ae.signup.emailError}
             rightAccessory={
 
               v_7ca269
                 ? <Feather name="lock" size={16} color={v_1bfbd0.zinc400} />
                 : v_b37c6e === "checking"
-                  ? <ActivityIndicator size="small" color={v_cafb6f.primary} />
+                  ? <ActivityIndicator size="small" color={v_cafb6f.primary} testID={`${v_5401ae.signup.emailStatus}-checking`} />
                   : v_b37c6e === "invalid" || v_b37c6e === "duplicate"
-                    ? <Feather name="x-circle" size={18} color={v_cafb6f.danger} />
+                    ? <Feather name="x-circle" size={18} color={v_cafb6f.danger} testID={`${v_5401ae.signup.emailStatus}-${v_b37c6e}`} />
                     : v_b37c6e === "ok"
-                      ? <Feather name="check-circle" size={18} color="#1A9450" />
+                      ? <Feather name="check-circle" size={18} color="#1A9450" testID={`${v_5401ae.signup.emailStatus}-ok`} />
                       : undefined
             }
             errorText={
@@ -1136,16 +1158,19 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
             onChangeText={v_52b279}
             secureTextEntry={!v_b5ab16}
             autoCapitalize="none"
+            testID={v_5401ae.signup.passwordInput}
+            errorTestID={v_5401ae.signup.passwordHint}
             rightAccessory={
 
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 {v_eb6846 === "ok" ? (
-                  <Feather name="check-circle" size={18} color="#1A9450" />
+                  <Feather name="check-circle" size={18} color="#1A9450" testID={`${v_5401ae.signup.passwordStatus}-ok`} />
                 ) : v_eb6846 === "invalid" ? (
-                  <Feather name="x-circle" size={18} color={v_cafb6f.danger} />
+                  <Feather name="x-circle" size={18} color={v_cafb6f.danger} testID={`${v_5401ae.signup.passwordStatus}-invalid`} />
                 ) : null}
                 <TouchableOpacity
                   onPress={() => v_b7733b((v_81e2ef) => !v_81e2ef)}
+                  testID={v_5401ae.signup.passwordToggle}
                   hitSlop={8}
                   style={v_d81136.eyeButton}
                 >
@@ -1172,16 +1197,19 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
             onChangeText={v_241a35}
             secureTextEntry={!v_0b85b1}
             autoCapitalize="none"
+            testID={v_5401ae.signup.passwordConfirmInput}
+            errorTestID={v_5401ae.signup.passwordConfirmError}
             rightAccessory={
 
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                 {v_a41c7b === "ok" ? (
-                  <Feather name="check-circle" size={18} color="#1A9450" />
+                  <Feather name="check-circle" size={18} color="#1A9450" testID={`${v_5401ae.signup.passwordConfirmStatus}-ok`} />
                 ) : v_a41c7b === "mismatch" ? (
-                  <Feather name="x-circle" size={18} color={v_cafb6f.danger} />
+                  <Feather name="x-circle" size={18} color={v_cafb6f.danger} testID={`${v_5401ae.signup.passwordConfirmStatus}-mismatch`} />
                 ) : null}
                 <TouchableOpacity
                   onPress={() => v_3c4c2d((v_81e2ef) => !v_81e2ef)}
+                  testID={v_5401ae.signup.passwordConfirmToggle}
                   hitSlop={8}
                   style={v_d81136.eyeButton}
                 >
@@ -1218,8 +1246,10 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
             onChangeText={(v_81e2ef) => v_fcce73(v_81e2ef.replace(/[^0-9]/g, "").slice(0, 11))}
             keyboardType="phone-pad"
             maxLength={11}
+            testID={v_5401ae.signup.phoneInput}
             leftAccessory={
               <TouchableOpacity
+                testID={v_5401ae.signup.countryButton}
                 style={v_d81136.phonePrefix}
                 onPress={() => {
 
@@ -1248,6 +1278,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               placeholder={v_8d41d7("auth.signup.regionPlaceholder", { defaultValue: "지역 선택" })}
               value={v_a6c30b != null ? v_56743f : ""}
               editable={false}
+              testID={v_5401ae.signup.regionButton}
               onPress={() => {
 
                 v_0e1f26.dismiss();
@@ -1268,18 +1299,21 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
                 selected={v_c3eac4 === ""}
                 onPress={() => v_bdc43c("")}
                 style={v_d81136.optionPill}
+                testID={`${v_5401ae.signup.gender}-none`}
               />
               <OptionButton
                 label={v_8d41d7("auth.signup.male", { defaultValue: "남성" })}
                 selected={v_c3eac4 === "male"}
                 onPress={() => v_bdc43c("male")}
                 style={v_d81136.optionPill}
+                testID={`${v_5401ae.signup.gender}-male`}
               />
               <OptionButton
                 label={v_8d41d7("auth.signup.female", { defaultValue: "여성" })}
                 selected={v_c3eac4 === "female"}
                 onPress={() => v_bdc43c("female")}
                 style={v_d81136.optionPill}
+                testID={`${v_5401ae.signup.gender}-female`}
               />
             </View>
           </View>
@@ -1293,6 +1327,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
             <View style={v_d81136.birthRow}>
               <TouchableOpacity
                 style={v_d81136.birthPicker}
+                testID={`${v_5401ae.signup.birthPicker}-year`}
                 onPress={() => {
                   v_0e1f26.dismiss();
                   v_3fd068("year");
@@ -1306,6 +1341,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               </TouchableOpacity>
               <TouchableOpacity
                 style={v_d81136.birthPicker}
+                testID={`${v_5401ae.signup.birthPicker}-month`}
                 onPress={() => {
                   v_0e1f26.dismiss();
                   v_3fd068("month");
@@ -1319,6 +1355,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               </TouchableOpacity>
               <TouchableOpacity
                 style={v_d81136.birthPicker}
+                testID={`${v_5401ae.signup.birthPicker}-day`}
                 onPress={() => {
                   v_0e1f26.dismiss();
                   v_3fd068("day");
@@ -1349,13 +1386,19 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
             }}
             autoCapitalize="characters"
             maxLength={6}
+            testID={v_5401ae.signup.referralInput}
+            errorTestID={v_5401ae.signup.referralError}
             rightAccessory={
               v_fc7051?.status === "checking" ? (
                 <ActivityIndicator size="small" color={v_cafb6f.primary} />
               ) : v_fc7051?.status === "ok" ? (
                 <Feather name="check-circle" size={18} color="#1A9450" />
               ) : v_2fa46c.length > 0 ? (
-                <TouchableOpacity onPress={() => void v_11889a(v_2fa46c)} hitSlop={8}>
+                <TouchableOpacity
+                  onPress={() => void v_11889a(v_2fa46c)}
+                  hitSlop={8}
+                  testID={v_5401ae.signup.referralCheck}
+                >
                   <Text style={v_d81136.referralCheckBtn}>{v_8d41d7("auth.signup.referralCheck", { defaultValue: "확인" })}</Text>
                 </TouchableOpacity>
               ) : null
@@ -1385,9 +1428,14 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               <SquareCheckbox
                 checked={v_51b53b}
                 onToggle={() => v_c8f346((v_81e2ef) => !v_81e2ef)}
+                testID={`${v_5401ae.signup.agree}-service`}
               />
               <Text style={v_d81136.termsText}>
-                <Text style={v_d81136.termsHighlight} onPress={() => v_fe0d62(1)}>
+                <Text
+                  style={v_d81136.termsHighlight}
+                  onPress={() => v_fe0d62(1)}
+                  testID={`${v_5401ae.signup.termsLink}-service`}
+                >
                   {v_8d41d7("auth.signup.termsService", { defaultValue: "[필수] SSO 통합 서비스 이용약관" })}
                 </Text>{" "}
                 {v_8d41d7("auth.signup.termsAgree", { defaultValue: "동의" })}
@@ -1399,9 +1447,14 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               <SquareCheckbox
                 checked={v_09b7fa}
                 onToggle={() => v_1d4807((v_81e2ef) => !v_81e2ef)}
+                testID={`${v_5401ae.signup.agree}-privacy`}
               />
               <Text style={v_d81136.termsText}>
-                <Text style={v_d81136.termsHighlight} onPress={() => v_fe0d62(3)}>
+                <Text
+                  style={v_d81136.termsHighlight}
+                  onPress={() => v_fe0d62(3)}
+                  testID={`${v_5401ae.signup.termsLink}-privacy`}
+                >
                   {v_8d41d7("auth.signup.termsPrivacy", { defaultValue: "[필수] SSO 통합 개인정보 처리방침" })}
                 </Text>{" "}
                 {v_8d41d7("auth.signup.termsAgree", { defaultValue: "동의" })}
@@ -1413,9 +1466,14 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               <SquareCheckbox
                 checked={v_540cd3}
                 onToggle={() => void v_26e7c7()}
+                testID={`${v_5401ae.signup.agree}-location`}
               />
               <Text style={v_d81136.termsText}>
-                <Text style={v_d81136.termsHighlight} onPress={() => v_fe0d62(2)}>
+                <Text
+                  style={v_d81136.termsHighlight}
+                  onPress={() => v_fe0d62(2)}
+                  testID={`${v_5401ae.signup.termsLink}-location`}
+                >
                   {v_8d41d7("auth.signup.locationConsent", { defaultValue: "[필수] 위치기반서비스 이용약관" })}
                 </Text>{" "}
                 {v_8d41d7("auth.signup.termsAgree", { defaultValue: "동의" })}
@@ -1428,9 +1486,14 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               <SquareCheckbox
                 checked={v_7f128f}
                 onToggle={() => v_06ec09((v_81e2ef) => !v_81e2ef)}
+                testID={`${v_5401ae.signup.agree}-ai`}
               />
               <Text style={v_d81136.termsText}>
-                <Text style={v_d81136.termsHighlight} onPress={() => v_fe0d62(5)}>
+                <Text
+                  style={v_d81136.termsHighlight}
+                  onPress={() => v_fe0d62(5)}
+                  testID={`${v_5401ae.signup.termsLink}-ai`}
+                >
                   {v_8d41d7("auth.signup.callLearningConsent", { defaultValue: "[필수] AI 데이터 활용 및 생성 동의" })}
                 </Text>{" "}
                 {v_8d41d7("auth.signup.termsAgree", { defaultValue: "동의" })}
@@ -1442,10 +1505,15 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               <SquareCheckbox
                 checked={v_8c98c4}
                 onToggle={v_349606}
+                testID={`${v_5401ae.signup.agree}-marketing`}
               />
               <Text style={v_d81136.termsText}>
                 {}
-                <Text style={v_d81136.termsHighlight} onPress={() => v_fe0d62(7)}>
+                <Text
+                  style={v_d81136.termsHighlight}
+                  onPress={() => v_fe0d62(7)}
+                  testID={`${v_5401ae.signup.termsLink}-marketing`}
+                >
                   {v_8d41d7("auth.signup.marketingConsent", { defaultValue: "[선택] 마케팅 정보 수집 및 활용 동의" })}
                 </Text>
                 {v_8d0e18 ? ` (${v_8d41d7("auth.signup.verifying", { defaultValue: "확인 중" })})` : ""}
@@ -1457,9 +1525,14 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               <SquareCheckbox
                 checked={v_a03498}
                 onToggle={() => v_d34fc9((v_81e2ef) => !v_81e2ef)}
+                testID={`${v_5401ae.signup.agree}-face`}
               />
               <Text style={v_d81136.termsText}>
-                <Text style={v_d81136.termsHighlight} onPress={() => v_fe0d62(4)}>
+                <Text
+                  style={v_d81136.termsHighlight}
+                  onPress={() => v_fe0d62(4)}
+                  testID={`${v_5401ae.signup.termsLink}-face`}
+                >
                   {v_8d41d7("auth.signup.faceBiometricConsent", { defaultValue: "[선택] 얼굴 생체정보 처리 동의" })}
                 </Text>{" "}
                 {v_8d41d7("auth.signup.termsAgree", { defaultValue: "동의" })}
@@ -1470,7 +1543,11 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
 
             {}
             <View style={[v_d81136.termsRow, v_d81136.termsRowAll]}>
-              <SquareCheckbox checked={v_33f2ba} onToggle={v_0217e6} />
+              <SquareCheckbox
+                checked={v_33f2ba}
+                onToggle={v_0217e6}
+                testID={`${v_5401ae.signup.agree}-all`}
+              />
               <Text style={[v_d81136.termsText, v_d81136.termsTextAll]}>
                 {v_8d41d7("auth.signup.termsAgreeAll", { defaultValue: "전체 동의" })}
               </Text>
@@ -1484,6 +1561,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               onPress={v_585b02}
               disabled={v_cb66b4}
               activeOpacity={0.85}
+              testID={v_5401ae.signup.submit}
             >
               <Text style={v_d81136.primaryButtonText}>
                 {v_cb66b4
@@ -1522,6 +1600,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
                 {v_8d41d7("auth.signup.countryPlaceholder", { defaultValue: "국가 선택" })}
               </Text>
               <TouchableOpacity
+                testID={v_5401ae.signup.countryClose}
                 onPress={() => {
                   v_a259be(false);
                   v_e03dd9("");
@@ -1535,6 +1614,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               <TextInput
                 style={v_d81136.modalSearchInput}
                 value={v_bd30a1}
+                testID={v_5401ae.signup.countrySearch}
                 onChangeText={v_e03dd9}
                 placeholder={v_8d41d7("auth.signup.countrySearch", { defaultValue: "국가 검색" })}
                 placeholderTextColor="#c4c7d1"
@@ -1555,6 +1635,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
                   <TouchableOpacity
                     style={[v_d81136.modalListItem, v_587413 && v_d81136.modalListItemSelected]}
                     onPress={() => v_de5bf5(v_8c0b26)}
+                    testID={`${v_5401ae.signup.countryItem}-${v_8c0b26.iso2.toLowerCase()}`}
                     activeOpacity={0.7}
                   >
                     {}
@@ -1605,6 +1686,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
                 {v_8d41d7("auth.signup.regionPlaceholder", { defaultValue: "지역 선택" })}
               </Text>
               <TouchableOpacity
+                testID={v_5401ae.signup.regionClose}
                 onPress={() => {
                   v_c73419(false);
                   v_6a0bf8("");
@@ -1618,6 +1700,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
               <TextInput
                 style={v_d81136.modalSearchInput}
                 value={v_7962f1}
+                testID={v_5401ae.signup.regionSearch}
                 onChangeText={v_6a0bf8}
                 placeholder={v_8d41d7("auth.signup.regionSearch", { defaultValue: "지역 검색" })}
                 placeholderTextColor="#c4c7d1"
@@ -1633,6 +1716,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
                   <TouchableOpacity
                     style={[v_d81136.modalListItem, v_587413 && v_d81136.modalListItemSelected]}
                     onPress={() => v_477add(v_8c0b26)}
+                    testID={`${v_5401ae.signup.regionItem}-${v_8c0b26.value}`}
                     activeOpacity={0.7}
                   >
                     {}
@@ -1681,7 +1765,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
                     ? (v_8d41d7("auth.signup.birthMonthTitle", { defaultValue: "출생 월" }) as string)
                     : (v_8d41d7("auth.signup.birthDayTitle", { defaultValue: "출생 일" }) as string)}
               </Text>
-              <TouchableOpacity onPress={() => v_3fd068(null)}>
+              <TouchableOpacity onPress={() => v_3fd068(null)} testID={v_5401ae.signup.birthClose}>
                 <Text style={v_d81136.modalCloseButton}>✕</Text>
               </TouchableOpacity>
             </View>
@@ -1694,6 +1778,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
                     : v_780719
               }
               keyExtractor={(v_f4e98d) => String(v_f4e98d)}
+              testID={v_5401ae.signup.birthList}
               renderItem={({ item: v_8c0b26 }) => {
                 const v_587413 =
                   (v_28cfc7 === "year" && v_a95e84 === v_8c0b26) ||
@@ -1702,6 +1787,7 @@ export default function v_f40fc5({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
                 return (
                   <TouchableOpacity
                     style={[v_d81136.modalListItem, v_587413 && v_d81136.modalListItemSelected]}
+                    testID={`${v_5401ae.signup.birthItem}-${v_28cfc7}-${v_8c0b26}`}
                     onPress={() => {
                       if (v_28cfc7 === "year") {
                         v_8d7b85(v_8c0b26);

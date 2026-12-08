@@ -60,6 +60,8 @@ interface FeedCardProps {
   contentTopInset?: number;
 
   hideHashtagsChip?: boolean;
+
+  testIDPrefix?: string;
 }
 
 const FeedCard: v_a3453e.FC<FeedCardProps> = ({
@@ -85,8 +87,10 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
   onDescriptionPress: v_9c79dc,
   contentTopInset: v_3b0493 = 0,
   hideHashtagsChip: v_ca9d56 = false,
+  testIDPrefix: v_54729b,
 }) => {
   const { t: v_8d41d7 } = v_772971();
+  const v_035f12 = (v_b24339) => (v_54729b ? `${v_54729b}-${v_b24339}` : undefined);
   const v_3c9f12 = v_ada615<v_5b8240<v_97a9a8>>();
 
   const v_43c476 = v_a3453e.useMemo<string[]>(() => {
@@ -150,6 +154,7 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
             onPress={v_b85e42}
             disabled={!v_b85e42}
             activeOpacity={0.7}
+            testID={v_035f12("owner")}
           >
             {v_8c0b26.ownerAvatarUrl ? (
               <Image source={{ uri: v_b938fd(v_8c0b26.ownerAvatarUrl) ?? v_8c0b26.ownerAvatarUrl }} style={v_d81136.ownerAvatar} />
@@ -158,7 +163,7 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
                 <Feather name="user" size={14} color={v_1bfbd0.zinc400} />
               </View>
             )}
-            <Text style={v_d81136.ownerName} numberOfLines={1}>
+            <Text style={v_d81136.ownerName} numberOfLines={1} testID={v_035f12("owner-name")}>
               {v_8c0b26.ownerName ?? ""}
             </Text>
           </TouchableOpacity>
@@ -168,6 +173,7 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
               onPress={v_27b331}
               style={v_d81136.ownerMoreBtn}
               accessibilityLabel="more-options"
+              testID={v_035f12("more")}
             >
               <Feather name="more-vertical" size={20} color={v_1bfbd0.white} />
             </TouchableOpacity>
@@ -230,7 +236,7 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
             ]}
           >
             {}
-            <TouchableOpacity onPress={v_5bca36} style={v_d81136.actionBtn} activeOpacity={0.7}>
+            <TouchableOpacity onPress={v_5bca36} style={v_d81136.actionBtn} activeOpacity={0.7} testID={v_035f12("like")}>
               <Ionicons
                 name={v_85c07b ? "heart" : "heart-outline"}
                 size={20}
@@ -238,16 +244,16 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
               />
               <Text style={v_d81136.actionLabel}>{v_8c0b26.likes}</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={v_48b0c1} style={v_d81136.actionBtn} activeOpacity={0.7}>
+            <TouchableOpacity onPress={v_48b0c1} style={v_d81136.actionBtn} activeOpacity={0.7} testID={v_035f12("comment")}>
               <Feather name="message-circle" size={20} color={v_1bfbd0.white} />
               <Text style={v_d81136.actionLabel}>{v_8c0b26.comments}</Text>
             </TouchableOpacity>
             {}
-            <TouchableOpacity onPress={v_8506d0} style={v_d81136.actionBtn} activeOpacity={0.7}>
+            <TouchableOpacity onPress={v_8506d0} style={v_d81136.actionBtn} activeOpacity={0.7} testID={v_035f12("gift")}>
               <Feather name="gift" size={20} color={v_1bfbd0.white} />
               <Text style={v_d81136.actionLabel}>{v_8c0b26.giftsReceived ?? 0}</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={v_d51485} style={v_d81136.actionBtn} activeOpacity={0.7}>
+            <TouchableOpacity onPress={v_d51485} style={v_d81136.actionBtn} activeOpacity={0.7} testID={v_035f12("share")}>
               <Feather name="share-2" size={20} color={v_1bfbd0.white} />
               {
 }
@@ -266,7 +272,7 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
             >
               <View style={v_d81136.profileInfo}>
                 <View style={v_d81136.authorRow}>
-                  <Text style={v_d81136.authorName}>{v_8c0b26.author}</Text>
+                  <Text style={v_d81136.authorName} testID={v_035f12("author")}>{v_8c0b26.author}</Text>
                   <AiBadge />
                   {v_8c0b26.cloneType === "expert" && <ExpertBadge size={22} />}
                   {}
@@ -274,6 +280,7 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
                     <TouchableOpacity
                       style={v_d81136.intimacyBadgeInline}
                       onPress={v_b85128}
+                      testID={v_035f12("intimacy")}
                       activeOpacity={0.7}
                       disabled={!v_b85128}
                       accessibilityLabel="intimacy-events"
@@ -293,6 +300,7 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
                     v_a26275 && v_d81136.followButtonActive,
                   ]}
                   activeOpacity={0.7}
+                  testID={v_035f12("follow")}
                 >
                   <Feather
                     name={v_a26275 ? "user-check" : "user-plus"}
@@ -319,6 +327,7 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
                 onPress={v_9c79dc}
                 activeOpacity={0.7}
                 disabled={!v_9c79dc}
+                testID={v_035f12("description")}
               >
                 <HashtagText
                   style={v_d81136.description}
@@ -335,6 +344,7 @@ const FeedCard: v_a3453e.FC<FeedCardProps> = ({
               onPress={v_c1d70c}
               style={v_d81136.callButton}
               activeOpacity={0.8}
+              testID={v_035f12("call")}
             >
               <Feather name="video" size={20} color={v_1bfbd0.zinc900} />
               <Text style={v_d81136.callButtonText}>{v_8d41d7("feed.callBtn")}</Text>

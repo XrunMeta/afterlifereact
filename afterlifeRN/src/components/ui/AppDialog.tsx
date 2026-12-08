@@ -12,6 +12,7 @@ import {
 } from "rcmrninabrnb";
 import { v_e8b449 } from "bbggrsnncnkpbldfggro";
 import { v_b54176, type v_2bdc79 } from "../../stores/dialogStore";
+import { v_5401ae } from "../../testIDs";
 import { v_1bfbd0, v_8b0c90, v_d43669, v_c10a43, v_119e65 } from "../constants";
 
 const v_11c329 = 350;
@@ -58,10 +59,15 @@ export default function v_d714a5() {
 
       onPress={() => {}}
     >
-      <View style={v_d81136.box} onStartShouldSetResponder={() => true}>
-        <Text style={v_d81136.title}>{v_9f1622}</Text>
+      <View style={v_d81136.box} onStartShouldSetResponder={() => true} testID={v_5401ae.appDialog.root}>
+        <Text style={v_d81136.title} testID={v_5401ae.appDialog.title}>{v_9f1622}</Text>
         {v_a8cd21 ? (
-          <Text style={[v_d81136.message, v_48225e === "left" && { textAlign: "left" }]}>{v_a8cd21}</Text>
+          <Text
+            style={[v_d81136.message, v_48225e === "left" && { textAlign: "left" }]}
+            testID={v_5401ae.appDialog.message}
+          >
+            {v_a8cd21}
+          </Text>
         ) : null}
         {v_b16388 ? <Text style={v_d81136.subMessage}>{v_b16388}</Text> : null}
         <View
@@ -87,6 +93,7 @@ export default function v_d714a5() {
                 style={[v_292ed0, { flex: v_954b83 ? undefined : 1 }]}
                 activeOpacity={0.85}
                 onPress={() => v_5ba0f2(v_8955f9)}
+                testID={v_8955f9.testID ?? `${v_5401ae.appDialog.button}-${v_e86ad8}`}
               >
                 <Text style={v_197d6e}>{v_8955f9.text}</Text>
               </TouchableOpacity>

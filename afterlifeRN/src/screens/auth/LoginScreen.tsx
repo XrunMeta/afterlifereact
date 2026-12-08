@@ -27,6 +27,7 @@ import type { v_384e19 } from "../../navigation/types";
 import v_556baf from "../../components/ui/SafeView";
 import v_570c34 from "../../components/ui/SafeScrollView";
 import v_e775af from "../../components/ui/TextField";
+import { v_5401ae } from "../../testIDs";
 import v_1a40c4 from "../../components/ui/Button";
 import { v_1ed7d9 } from "../../stores/authStore";
 import {
@@ -445,6 +446,7 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
             <TouchableOpacity
               style={[v_d81136.tab, v_34e5bb === "account" && v_d81136.tabActive]}
               onPress={() => v_038d7f("account")}
+              testID={v_5401ae.login.tabAccount}
             >
               <Text style={[v_d81136.tabText, v_34e5bb === "account" && v_d81136.tabTextActive]}>
                 {v_8d41d7("auth.login.tabAccount")}
@@ -453,6 +455,7 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
             <TouchableOpacity
               style={[v_d81136.tab, v_34e5bb === "otp" && v_d81136.tabActive]}
               onPress={() => v_038d7f("otp")}
+              testID={v_5401ae.login.tabOtp}
             >
               <Text style={[v_d81136.tabText, v_34e5bb === "otp" && v_d81136.tabTextActive]}>
                 {v_8d41d7("auth.login.tabOtp")}
@@ -466,6 +469,7 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
               {}
               <Text style={v_d81136.fieldLabel}>{v_8d41d7("auth.login.emailLabel")}</Text>
               <TextField
+                testID={v_5401ae.login.emailInput}
                 value={v_e0c7e8}
                 onChangeText={v_fedf34}
                 placeholder={v_8d41d7("auth.login.emailLabel")}
@@ -478,6 +482,7 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
                 value={v_adc076}
                 onChangeText={v_52b279}
                 placeholder={v_8d41d7("auth.login.passwordLabel")}
+                testID={v_5401ae.login.passwordInput}
                 secureTextEntry={!v_b5ab16}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -485,7 +490,10 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
                 autoComplete="password"
                 leftIcon={<Feather name="lock" size={20} color={v_1bfbd0.zinc900} />}
                 rightIcon={
-                  <TouchableOpacity onPress={() => v_b7733b(!v_b5ab16)}>
+                  <TouchableOpacity
+                    onPress={() => v_b7733b(!v_b5ab16)}
+                    testID={v_5401ae.login.passwordToggle}
+                  >
                     <Feather
                       name={v_b5ab16 ? "eye-off" : "eye"}
                       size={20}
@@ -495,19 +503,27 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
                 }
               />
               <View style={v_d81136.optionsRow}>
-                <TouchableOpacity onPress={() => v_36bbbe(!v_f53eaa)} style={v_d81136.checkboxRow}>
+                <TouchableOpacity
+                  onPress={() => v_36bbbe(!v_f53eaa)}
+                  style={v_d81136.checkboxRow}
+                  testID={v_5401ae.login.autoLoginToggle}
+                >
                   <View style={[v_d81136.checkbox, v_f53eaa && v_d81136.checkboxChecked]}>
                     {v_f53eaa && <Feather name="check" size={14} color={v_1bfbd0.white} />}
                   </View>
                   <Text style={v_d81136.checkboxLabel}>{v_8d41d7("auth.login.autoLoginLabel")}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => v_c65f5d.navigate("ForgotPassword")}>
+                <TouchableOpacity
+                  onPress={() => v_c65f5d.navigate("ForgotPassword")}
+                  testID={v_5401ae.login.forgotPassword}
+                >
                   <Text style={v_d81136.forgotPassword}>{v_8d41d7("auth.login.forgotPassword")}</Text>
                 </TouchableOpacity>
               </View>
               <Button
                 title={v_a5d73f ? v_8d41d7("auth.login.loggingIn") : v_8d41d7("auth.login.loginBtn")}
                 onPress={v_ec4736}
+                testID={v_5401ae.login.submit}
                 variant="primary"
                 disabled={v_a5d73f}
 
@@ -528,8 +544,13 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 leftIcon={<Feather name="mail" size={20} color={v_1bfbd0.zinc500} />}
+                testID={v_5401ae.login.otpEmailInput}
               />
-              <TouchableOpacity onPress={() => v_36bbbe(!v_f53eaa)} style={v_d81136.checkboxRow}>
+              <TouchableOpacity
+                onPress={() => v_36bbbe(!v_f53eaa)}
+                style={v_d81136.checkboxRow}
+                testID={v_5401ae.login.otpAutoLoginToggle}
+              >
                 <View style={[v_d81136.checkbox, v_f53eaa && v_d81136.checkboxChecked]}>
                   {v_f53eaa && <Feather name="check" size={14} color={v_1bfbd0.white} />}
                 </View>
@@ -538,6 +559,7 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
               <Button
                 title={v_5a69f1 ? v_8d41d7("auth.login.sendingOtp") : v_8d41d7("auth.login.requestOtp")}
                 onPress={v_894a7c}
+                testID={v_5401ae.login.otpSend}
                 variant="primary"
                 disabled={v_5a69f1 || !v_e0c7e8.trim()}
                 style={{ marginTop: v_9b1a04.medium }}
@@ -571,6 +593,7 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
                     onPress={() => v_78c15c("google")}
                     activeOpacity={0.7}
                     accessibilityLabel="google-signin"
+                    testID={v_5401ae.login.google}
                   >
                     <SvgXml xml={v_eb1004} width={22} height={22} />
                   </TouchableOpacity>
@@ -581,6 +604,7 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
                     onPress={() => v_78c15c("apple")}
                     activeOpacity={0.7}
                     accessibilityLabel="apple-signin"
+                    testID={v_5401ae.login.apple}
                   >
                     <Ionicons name="logo-apple" size={24} color={v_1bfbd0.zinc900} />
                   </TouchableOpacity>
@@ -593,7 +617,10 @@ export default function v_f4f851({ navigation: v_c65f5d }: Props) {
 }
           <View style={v_d81136.signupRow}>
             <Text style={v_d81136.signupText}>{v_8d41d7("auth.login.signupHint")} </Text>
-            <TouchableOpacity onPress={() => v_c65f5d.navigate("Signup", {})}>
+            <TouchableOpacity
+              onPress={() => v_c65f5d.navigate("Signup", {})}
+              testID={v_5401ae.login.signup}
+            >
               <Text style={v_d81136.signupLink}>{v_8d41d7("auth.login.signupBtn")}</Text>
             </TouchableOpacity>
           </View>

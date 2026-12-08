@@ -11,6 +11,7 @@ import v_258c1c from "../../components/common/PageHeader";
 import { v_1bfbd0 } from "../../components/constants";
 import { v_1ed7d9 } from "../../stores/authStore";
 import { v_889fad } from "../../stores/dialogStore";
+import { v_5401ae } from "../../testIDs";
 import { v_84a859, v_ab34b7, v_2d81c4 } from "../../api/auth";
 import { v_8cf39a } from "../../lib/loginMethod";
 
@@ -61,10 +62,11 @@ export default function v_f0969e() {
       v_8d41d7("deactivate.confirmTitle", { defaultValue: "계정을 비활성화할까요?" }),
       v_8d41d7("deactivate.confirmBody", { defaultValue: "모든 기기에서 바로 로그아웃돼요." }),
       [
-        { text: v_8d41d7("common.cancel", { defaultValue: "취소" }), style: "cancel" },
+        { text: v_8d41d7("common.cancel", { defaultValue: "취소" }), style: "cancel", testID: v_5401ae.deactivate.cancel },
         {
           text: v_8d41d7("deactivate.submit", { defaultValue: "비활성화" }),
           style: "destructive",
+          testID: v_5401ae.deactivate.confirm,
           onPress: async () => {
             v_b4f1d2(true);
             try {
@@ -92,6 +94,7 @@ export default function v_f0969e() {
         title={v_8d41d7("my.menu.deactivate", { defaultValue: "계정 비활성화 (일시정지)" })}
         showBackButton
         onBackPress={() => v_c65f5d.goBack()}
+        backTestID={v_5401ae.deactivate.back}
       />
       <View style={v_fd5f43.content}>
         <Text style={v_fd5f43.label}>
@@ -111,14 +114,25 @@ export default function v_f0969e() {
               placeholder={v_8d41d7("deactivate.passwordPlaceholder", { defaultValue: "비밀번호 입력" })}
               secureTextEntry={!v_b5ab16}
               autoCapitalize="none"
+              testID={v_5401ae.deactivate.passwordInput}
             />
-            <TouchableOpacity onPress={() => v_b7733b((v_81e2ef) => !v_81e2ef)} hitSlop={8} style={v_fd5f43.eyeBtn}>
+            <TouchableOpacity
+              onPress={() => v_b7733b((v_81e2ef) => !v_81e2ef)}
+              hitSlop={8}
+              style={v_fd5f43.eyeBtn}
+              testID={v_5401ae.deactivate.passwordToggle}
+            >
               <Feather name={v_b5ab16 ? "eye-off" : "eye"} size={18} color={v_1bfbd0.zinc500} />
             </TouchableOpacity>
           </View>
         ) : (
           <View style={{ gap: 10 }}>
-            <TouchableOpacity style={v_fd5f43.secondaryBtn} onPress={v_49b78a} disabled={v_3f8465}>
+            <TouchableOpacity
+              style={v_fd5f43.secondaryBtn}
+              onPress={v_49b78a}
+              disabled={v_3f8465}
+              testID={v_5401ae.deactivate.sendCode}
+            >
               <Text style={v_fd5f43.secondaryBtnText}>
                 {v_e83b97
                   ? v_8d41d7("deactivate.resendCode", { defaultValue: "인증코드 다시 받기" })
@@ -136,10 +150,11 @@ export default function v_f0969e() {
               onChangeText={(v_81e2ef) => v_537cbb(v_81e2ef.replace(/\D/g, "").slice(0, 6))}
               placeholder={v_8d41d7("deactivate.codePlaceholder", { defaultValue: "6자리 인증코드" })}
               keyboardType="number-pad"
+              testID={v_5401ae.deactivate.codeInput}
             />
           </View>
         )}
-        <TouchableOpacity style={[v_fd5f43.dangerBtn, (!v_4b57e7 || v_3f8465) && v_fd5f43.btnOff]} onPress={v_fbb22a} disabled={!v_4b57e7 || v_3f8465}>
+        <TouchableOpacity style={[v_fd5f43.dangerBtn, (!v_4b57e7 || v_3f8465) && v_fd5f43.btnOff]} onPress={v_fbb22a} disabled={!v_4b57e7 || v_3f8465} testID={v_5401ae.deactivate.submit}>
           {v_3f8465 ? (
             <ActivityIndicator color={v_1bfbd0.white} />
           ) : (

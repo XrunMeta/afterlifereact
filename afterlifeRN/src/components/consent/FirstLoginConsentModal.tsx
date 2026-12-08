@@ -9,6 +9,7 @@ import v_c0caa9, { type v_3ac6ea } from "../common/TermsModal";
 import { v_1bfbd0, v_8b0c90, v_9b1a04 } from "../constants";
 import { v_1ed7d9 } from "../../stores/authStore";
 import { v_889fad } from "../../stores/dialogStore";
+import { v_5401ae } from "../../testIDs";
 import {
   v_0f8436,
   v_421733,
@@ -105,9 +106,19 @@ export default function v_bfe02f() {
     }
   };
 
-  const v_3ac7e7 = (v_da90dc, v_0a2cea, v_2869c1, terms: v_3ac6ea) => (
+  const v_3ac7e7 = (
+    v_da90dc,
+    v_0a2cea,
+    v_2869c1,
+    terms: v_3ac6ea,
+    v_5bd65d,
+  ) => (
     <View style={v_fd5f43.row}>
-      <TouchableOpacity onPress={v_0a2cea} hitSlop={8}>
+      <TouchableOpacity
+        onPress={v_0a2cea}
+        hitSlop={8}
+        testID={`${v_5401ae.firstLoginConsent.agree}-${v_5bd65d}`}
+      >
         <View style={[v_fd5f43.checkbox, v_da90dc && v_fd5f43.checkboxChecked]}>
           {v_da90dc && <Feather name="check" size={14} color={v_1bfbd0.white} />}
         </View>
@@ -121,7 +132,7 @@ export default function v_bfe02f() {
   return (
     <Modal visible={v_cf55be} animationType="fade" transparent statusBarTranslucent onRequestClose={() => {}}>
       <View style={v_fd5f43.backdrop}>
-        <View style={v_fd5f43.card}>
+        <View style={v_fd5f43.card} testID={v_5401ae.firstLoginConsent.card}>
           <Text style={v_fd5f43.title}>
             {v_8d41d7("firstLoginConsent.title", { defaultValue: "애프터라이프 이용 동의" })}
           </Text>
@@ -131,7 +142,12 @@ export default function v_bfe02f() {
             })}
           </Text>
 
-          <TouchableOpacity style={v_fd5f43.row} onPress={() => void v_0217e6()} activeOpacity={0.7}>
+          <TouchableOpacity
+            style={v_fd5f43.row}
+            onPress={() => void v_0217e6()}
+            activeOpacity={0.7}
+            testID={`${v_5401ae.firstLoginConsent.agree}-all`}
+          >
             <View style={[v_fd5f43.checkbox, v_33f2ba && v_fd5f43.checkboxChecked]}>
               {v_33f2ba && <Feather name="check" size={14} color={v_1bfbd0.white} />}
             </View>
@@ -148,12 +164,14 @@ export default function v_bfe02f() {
               v_8d0e18 ? ` (${v_8d41d7("auth.signup.verifying", { defaultValue: "확인 중" })})` : ""
             }`,
             7,
+            "marketing",
           )}
           {v_3ac7e7(
             v_c7afb2,
             () => v_645639((v_81e2ef) => !v_81e2ef),
             v_8d41d7("auth.signup.faceBiometricConsent", { defaultValue: "[선택] 얼굴 생체정보 처리 동의" }),
             4,
+            "face",
           )}
 
           <View style={v_fd5f43.actions}>
@@ -163,6 +181,7 @@ export default function v_bfe02f() {
               disabled={v_35bf26}
               variant="primary"
               size="md"
+              testID={v_5401ae.firstLoginConsent.confirm}
             />
             {v_35bf26 && <ActivityIndicator color={v_1bfbd0.zinc500} />}
           </View>

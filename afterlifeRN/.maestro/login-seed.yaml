@@ -1,0 +1,58 @@
+# 시드 계정 로그인 (AFL-1112) — dev 빌드 + 로컬 API 전용
+#
+# 【검증함】   이메일·비밀번호 로그인 → 홈(하단 탭) 도달 → 토큰이 기기 저장소에 생김(실행기가 확인)
+# 【확인 못 함】 소셜·OTP 로그인, 로그인 실패 알림 문구
+#
+# 실행: ./run-login-seed.sh  (EMAIL·PASSWORD 는 -e 로 넘긴다 — env: 블록에 두면 -e 가 무시된다)
+# 🔴 로컬 API 전용이다. 실행기가 Metro 번들의 API 주소가 localhost 인지 먼저 확인한다.
+appId: run.xrun.afterlifeRN
+name: "시드 계정 로그인 → 홈 도달 (AFL-1112)"
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: allow
+# dev 클라이언트가 Metro 주소를 잊었을 수 있다(앱 데이터 초기화 직후) — 명시적으로 연다
+- openLink: "afterlife://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081"
+# 링크가 먹지 않고 dev 클라이언트의 서버 목록 화면에 머무는 경우가 있다 — 목록에서 직접 고른다
+- extendedWaitUntil:
+    visible: "DEVELOPMENT SERVERS"
+    timeout: 25000
+    optional: true
+- runFlow:
+    when:
+      visible: "DEVELOPMENT SERVERS"
+    commands:
+      - tapOn: "http://localhost:8081"
+# dev 클라이언트 첫 실행 안내(개발자 메뉴)가 뜨면 닫는다
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+      - back
+- extendedWaitUntil:
+    visible:
+      id: "login-email-input"
+    timeout: 90000
+    label: "로그인 화면이 뜨지 않았다 — 이미 로그인돼 있거나(먼저 로그아웃), 번들 로드가 실패했다(Metro 로그 확인)"
+- tapOn:
+    id: "login-email-input"
+- inputText: "${EMAIL}"
+- tapOn:
+    id: "login-password-input"
+- inputText: "${PASSWORD}"
+- hideKeyboard
+- takeScreenshot: 01-로그인-입력
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible:
+      id: "tab-home"
+    timeout: 60000
+    label: "로그인 후 홈에 도달하지 못했다 — 실패 알림이 떴는지, 권한 안내 화면에 막혔는지 디버그 스크린샷을 볼 것"
+- takeScreenshot: 02-로그인-후-홈

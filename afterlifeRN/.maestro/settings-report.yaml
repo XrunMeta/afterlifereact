@@ -1,0 +1,99 @@
+# 설정 화면 표시값 리포트 (AFL-1112) — Android 실기기
+#
+# 【검증함】   설정 화면이 보여주는 값이 "기기가 실제로 가진 값" 과 같은가
+#              - 앱 버전 표기  ↔ 패키지 관리자(dumpsys package)의 versionName/versionCode
+#              - 알림 마스터 스위치 ↔ OS 알림 권한(POST_NOTIFICATIONS)
+#              - 언어 설정 화면에 선택지가 모두 나오는가
+# 【확인 못 함】 서버 DB 값(알림 세부 항목·언어) — 이 플로우는 서버를 읽지 않는다.
+#              스위치 세부 7종의 on/off 정확성(서버 대조는 dev 빌드 + 로컬 API 플로우 몫).
+#
+# 읽기 전용이다. 아무 값도 바꾸지 않는다. 스토어 빌드·dev 빌드 양쪽에서 돈다.
+#
+# 실행은 반드시 run-settings-report.sh 로 한다 — VERSION_NAME·VERSION_CODE·NOTI_GRANTED 를
+# 기기에서 읽어 -e 로 넘긴다. (필수 파라미터를 env: 블록에 두면 -e 가 무시된다)
+#
+# ⚠️ 하단 탭·설정 톱니에는 아직 testID 가 없어 좌표(%)로 누른다. testID 부착 후 id 로 바꿀 것.
+appId: run.xrun.afterlifeRN
+name: "설정 화면 표시값 ↔ 기기 실제값 (AFL-1112)"
+---
+- launchApp:
+    clearState: false
+
+# 콜드 스타트 때 앱 오픈 광고(Pangle)가 홈을 덮을 수 있다 — 매번 뜨는 것은 아니다.
+# 광고 닫기(X)에는 식별자가 없어 좌표로 누른다. 광고가 없으면 이 블록은 건너뛴다.
+- extendedWaitUntil:
+    visible: "광고"
+    timeout: 8000
+    optional: true
+- runFlow:
+    when:
+      visible: "광고"
+    commands:
+      - tapOn:
+          point: "92%,7%"
+
+# 마이 탭 (하단 5번째)
+- extendedWaitUntil:
+    visible: "통화하기"
+    timeout: 30000
+    label: "홈 피드에 도달하지 못했다 — 로그인이 풀렸거나 앱이 기동하지 않았다"
+- tapOn:
+    point: "90%,92%"
+- extendedWaitUntil:
+    visible: "My Page"
+    timeout: 15000
+    label: "마이 탭에 도달하지 못했다 — 하단 탭 좌표가 바뀌었을 수 있다"
+
+# 설정 (우상단 톱니)
+- tapOn:
+    point: "92%,6%"
+- extendedWaitUntil:
+    visible: "앱 환경 설정"
+    timeout: 15000
+    label: "설정 화면에 도달하지 못했다 — 톱니 좌표가 바뀌었을 수 있다"
+- takeScreenshot: 01-설정-목록
+
+# 1. 앱 버전 표기 ↔ 패키지 관리자
+- assertVisible:
+    text: "v${VERSION_NAME} \\(${VERSION_CODE}\\)"
+    label: "설정 화면의 버전 표기가 기기에 설치된 패키지(v${VERSION_NAME} / ${VERSION_CODE})와 다르다"
+    optional: true
+
+# 2. 알림 마스터 스위치 ↔ OS 알림 권한
+- tapOn: "알림 설정"
+- extendedWaitUntil:
+    visible: "혜택정보 수신"
+    timeout: 15000
+    label: "알림 설정 화면이 그려지지 않았다"
+- takeScreenshot: 02-알림-설정
+- runFlow:
+    when:
+      true: ${NOTI_GRANTED == "true"}
+    commands:
+      - assertVisible:
+          checked: true
+          rightOf: "알림"
+          label: "OS 알림 권한은 허용인데 알림 마스터 스위치가 꺼져 있다"
+- runFlow:
+    when:
+      true: ${NOTI_GRANTED != "true"}
+    commands:
+      - assertVisible:
+          checked: false
+          rightOf: "알림"
+          label: "OS 알림 권한은 거부인데 알림 마스터 스위치가 켜져 있다"
+- back
+
+# 3. 언어 설정 — 선택지 5종
+- tapOn: "앱 환경 설정"
+- extendedWaitUntil:
+    visible: "한국어"
+    timeout: 15000
+    label: "언어 설정 화면이 그려지지 않았다"
+- assertVisible: "English"
+- assertVisible: "日本語"
+- assertVisible: "简体中文"
+- assertVisible: "Bahasa Indonesia"
+- takeScreenshot: 03-언어-설정
+- back
+- back

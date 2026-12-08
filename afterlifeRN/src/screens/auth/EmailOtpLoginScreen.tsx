@@ -2,6 +2,7 @@
 
 import { v_fec9c0 } from "../../lib/accountStatusAlert";
 import { v_889fad } from "../../stores/dialogStore";
+import { v_5401ae } from "../../testIDs";
 import v_a3453e, { v_c4deb2, v_5ab095 } from "bapkr";
 import { v_3094a2, v_472849 } from "rcmrninabrnb";
 import v_e84827 from "bkjbgtcoyuizqwgwtnaxmfkyvlqwevapsqmanbsnv";
@@ -133,7 +134,7 @@ export default function v_415807({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
 
   return (
     <SafeView backgroundColor={v_1bfbd0.zinc50}>
-      <PageHeader title={v_8d41d7("auth.emailOtpLogin.title")} showBackButton onBackPress={() => v_c65f5d.goBack()} />
+      <PageHeader title={v_8d41d7("auth.emailOtpLogin.title")} showBackButton onBackPress={() => v_c65f5d.goBack()} backTestID={v_5401ae.emailOtpLogin.back} />
       <SafeScrollView
         contentContainerStyle={v_d81136.content}
         autoAdjustKeyboardPadding
@@ -152,6 +153,7 @@ export default function v_415807({ navigation: v_c65f5d, route: v_c7daf6 }: Prop
             resendIn={v_600d5b}
             onResend={v_cf9840}
             resendLabel={v_8d41d7("auth.emailVerify.resend")}
+            testIDPrefix={v_5401ae.emailOtpLogin.prefix}
           />
         </View>
       </SafeScrollView>
