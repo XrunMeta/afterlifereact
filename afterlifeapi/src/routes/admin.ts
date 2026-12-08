@@ -9,9 +9,11 @@ import { v_60c684 } from "../lib/faceEmbed";
 import { v_74defc } from "../lib/logger";
 import { v_09b071 } from "../scheduled/cleanup";
 import { v_c0a297, v_b09138, v_d3c85b } from "../middleware/auth";
+import { v_a04a51 } from "../middleware/idempotency";
 import { v_299864, v_a4a42b, v_11eba8 } from "../lib/xrunAdminIdentity";
 import { v_c60c30 } from "../lib/penaltyLog";
 import { v_4c95c2, v_1f4ea7 } from "../lib/validate";
+import { v_9532f5, v_c79d41 } from "../lib/createCloneService";
 import { v_7a8165, v_d97b05, v_ec7e95, v_291582 } from "../lib/gabiaVoiceSync";
 import { v_a8614b, v_137694, v_dfbdd9, v_9eaae0, v_85de88, v_8ea38c } from "../lib/ale";
 import { v_e44d97 } from "../lib/kekProvider";
@@ -1701,6 +1703,7 @@ v_b7f2b4.get("/oth-path", v_c0a297, async (v_3f4e2e) => {
   if (!Number.isInteger(v_389afb) || v_389afb <= 0) {
     throw new v_3ebe58("VALIDATION_FAILED", "Invalid clone id.");
   }
+
   const v_3ac7e7 = await v_3f4e2e.env.DB.prepare(
     `SELECT c.id, c.name, c.username, c.description,
             c.clone_type AS cloneType, c.visibility,
@@ -1716,16 +1719,57 @@ v_b7f2b4.get("/oth-path", v_c0a297, async (v_3f4e2e) => {
             c.viseme_version AS visemeVersion,
             c.avatar_sdk_glb_url AS avatarSdkGlbUrl,
             c.avatar_sdk_id AS avatarSdkId,
-            c.tts_output AS ttsOutput
+            c.tts_output AS ttsOutput,
+            c.avatar_url, c.cover_image_url, c.category, c.relation,
+            c.l1_profile,
+            c.voice_preset_id, c.voice_clone_job_id,
+            c.idle_video_url, c.voice_se_url
        FROM clones c
        LEFT JOIN users u ON u.id = c.owner_id
       WHERE c.id = ?`,
   )
     .bind(v_389afb)
-    .first();
+    .first<Record<string, unknown>>();
   if (!v_3ac7e7) throw new v_3ebe58("NOT_FOUND", "Clone not found.");
-  return v_3f4e2e.json(v_3ac7e7);
+
+  let v_564b6a = null;
+  const v_16eeb0 = v_3ac7e7.l1_profile;
+  if (typeof v_16eeb0 === "string" && v_16eeb0.length > 0) {
+    try {
+      v_564b6a = JSON.parse(v_16eeb0);
+    } catch {
+      v_564b6a = null;
+    }
+  }
+
+  const [v_81c7c6, v_05870c] = await Promise.all([
+    v_3f4e2e.env.DB
+      .prepare(`SELECT interest FROM clone_interests WHERE clone_id = ? ORDER BY id`)
+      .bind(v_389afb)
+      .all<{ interest: string }>(),
+    v_3f4e2e.env.DB
+      .prepare(`SELECT user_id AS userId FROM clone_allowed_viewers WHERE clone_id = ?`)
+      .bind(v_389afb)
+      .all<{ userId: number }>(),
+  ]);
+  const v_774c91 = (v_81c7c6.results ?? []).map((v_cb35cb) => v_cb35cb.interest);
+  const v_43ed98 = (v_05870c.results ?? []).map((v_cb35cb) => v_cb35cb.userId);
+
+  delete (v_3ac7e7 as Record<string, unknown>).l1_profile;
+
+  return v_3f4e2e.json({
+    ...v_3ac7e7,
+    l1_profile: v_564b6a,
+    interests: v_774c91,
+    allowed_viewers: v_43ed98,
+  });
 });
+
+const v_ef50a7 = v_1f4ea7
+  .string()
+  .min(3)
+  .max(30)
+  .regex(/^[a-z0-9_]+$/, "username must be lowercase alphanumeric + underscore");
 
 const v_dcf9cd = v_1f4ea7.object({
   pipeline: v_1f4ea7.enum(["musetalk", "echomimic_v3", "viseme_playback", "threed"]).optional(),
@@ -1737,9 +1781,33 @@ const v_dcf9cd = v_1f4ea7.object({
   avatarSdkId: v_1f4ea7.string().max(200).nullable().optional(),
 
   ttsOutput: v_1f4ea7.enum(["server_stream", "local_play", "server_upload"]).optional(),
+
+  name: v_1f4ea7.string().min(1).max(80).optional(),
+  username: v_ef50a7.optional(),
+  description: v_1f4ea7.string().max(2000).nullable().optional(),
+  relation: v_1f4ea7.string().max(40).nullable().optional(),
+  visibility: v_1f4ea7.enum(["public", "private", "followers", "selected"]).optional(),
+  avatar_url: v_1f4ea7.string().url().max(500).nullable().optional(),
+  cover_image_url: v_1f4ea7.string().url().max(500).nullable().optional(),
+  category: v_1f4ea7.string().max(40).nullable().optional(),
+  interests: v_1f4ea7.array(v_1f4ea7.string().min(1).max(40)).max(20).optional(),
+
+  l1_profile: v_1f4ea7
+    .object({
+      attrs: v_1f4ea7.record(v_1f4ea7.string(), v_1f4ea7.string()).optional(),
+      notes: v_1f4ea7.string().max(4000).optional(),
+      personality_core: v_1f4ea7.string().max(500).optional(),
+      tone: v_1f4ea7.string().max(500).optional(),
+      knowledge: v_1f4ea7.array(v_1f4ea7.object({
+        key: v_1f4ea7.string().optional(),
+        q: v_1f4ea7.string().nullable().optional(),
+        a: v_1f4ea7.string(),
+      })).max(60).optional(),
+    })
+    .optional(),
 });
 
-v_b7f2b4.patch("/oth-path", v_c0a297, async (v_3f4e2e) => {
+v_b7f2b4.patch("/oth-path", v_d3c85b, async (v_3f4e2e) => {
   const v_389afb = Number(v_3f4e2e.req.param("id"));
   if (!Number.isInteger(v_389afb) || v_389afb <= 0) {
     throw new v_3ebe58("VALIDATION_FAILED", "Invalid clone id.");
@@ -1750,17 +1818,32 @@ v_b7f2b4.patch("/oth-path", v_c0a297, async (v_3f4e2e) => {
   }
   const v_4d33b2 = v_8decf8.data;
 
-  const v_3ac7e7 = await v_3f4e2e.env.DB
-    .prepare(`SELECT id FROM clones WHERE id = ?`)
+  const v_3c8572 = await v_3f4e2e.env.DB
+    .prepare(`SELECT id, l1_profile, avatar_url FROM clones WHERE id = ?`)
     .bind(v_389afb)
-    .first<{ id: number }>();
-  if (!v_3ac7e7) throw new v_3ebe58("NOT_FOUND", "Clone not found.");
+    .first<{ id: number; l1_profile: string | null; avatar_url: string | null }>();
+  if (!v_3c8572) throw new v_3ebe58("NOT_FOUND", "Clone not found.");
+
+  if (v_4d33b2.username !== undefined) {
+    const { USERNAME_BLACKLIST: v_d2663f } = await import("../lib/createCloneService");
+    if (v_d2663f.has(v_4d33b2.username)) {
+      throw new v_3ebe58("VALIDATION_FAILED", "username is reserved.");
+    }
+    const v_292c43 = await v_3f4e2e.env.DB
+      .prepare(`SELECT id FROM clones WHERE username = ? AND id != ? LIMIT 1`)
+      .bind(v_4d33b2.username, v_389afb)
+      .first<{ id: number }>();
+    if (v_292c43) throw new v_3ebe58("CONFLICT", "username already taken.");
+  }
 
   const v_75ae3e = [];
   const v_925171 = [];
+  const v_f73a2d = [];
+
   if (v_4d33b2.pipeline !== undefined) {
     v_75ae3e.push(`pipeline = ?`);
     v_925171.push(v_4d33b2.pipeline);
+    v_f73a2d.push("pipeline");
   }
 
   if (v_4d33b2.visemePrefix !== undefined) {
@@ -1770,37 +1853,165 @@ v_b7f2b4.patch("/oth-path", v_c0a297, async (v_3f4e2e) => {
       v_75ae3e.push(`viseme_generated_at = ?`);
       v_925171.push(Date.now());
     }
+    v_f73a2d.push("visemePrefix");
   }
   if (v_4d33b2.visemeVersion !== undefined) {
     v_75ae3e.push(`viseme_version = ?`);
     v_925171.push(v_4d33b2.visemeVersion);
+    v_f73a2d.push("visemeVersion");
   }
 
   if (v_4d33b2.avatarSdkGlbUrl !== undefined) {
     v_75ae3e.push(`avatar_sdk_glb_url = ?`);
     v_925171.push(v_4d33b2.avatarSdkGlbUrl);
+    v_f73a2d.push("avatarSdkGlbUrl");
   }
   if (v_4d33b2.avatarSdkId !== undefined) {
     v_75ae3e.push(`avatar_sdk_id = ?`);
     v_925171.push(v_4d33b2.avatarSdkId);
+    v_f73a2d.push("avatarSdkId");
   }
 
   if (v_4d33b2.ttsOutput !== undefined) {
     v_75ae3e.push(`tts_output = ?`);
     v_925171.push(v_4d33b2.ttsOutput);
+    v_f73a2d.push("ttsOutput");
   }
-  if (v_75ae3e.length === 0) {
-    return v_3f4e2e.json({ ok: true, updated: 0 });
-  }
-  v_75ae3e.push(`updated_at = CURRENT_TIMESTAMP`);
-  v_925171.push(v_389afb);
 
-  await v_3f4e2e.env.DB
-    .prepare(`UPDATE clones SET ${v_75ae3e.join(", ")} WHERE id = ?`)
-    .bind(...v_925171)
-    .run();
-  return v_3f4e2e.json({ ok: true, updated: v_75ae3e.length - 1 });
+  if (v_4d33b2.name !== undefined) {
+    v_75ae3e.push(`name = ?`);
+    v_925171.push(v_4d33b2.name);
+    v_f73a2d.push("name");
+  }
+  if (v_4d33b2.username !== undefined) {
+    v_75ae3e.push(`username = ?`);
+    v_925171.push(v_4d33b2.username);
+    v_f73a2d.push("username");
+  }
+  if (v_4d33b2.description !== undefined) {
+    v_75ae3e.push(`description = ?`);
+    v_925171.push(v_4d33b2.description);
+    v_f73a2d.push("description");
+  }
+  if (v_4d33b2.relation !== undefined) {
+    v_75ae3e.push(`relation = ?`);
+    v_925171.push(v_4d33b2.relation);
+    v_f73a2d.push("relation");
+  }
+  if (v_4d33b2.visibility !== undefined) {
+
+    v_75ae3e.push(`visibility = ?`);
+    v_925171.push(v_4d33b2.visibility);
+    v_f73a2d.push("visibility");
+  }
+  let v_6d2dfe = false;
+  if (v_4d33b2.avatar_url !== undefined) {
+    v_75ae3e.push(`avatar_url = ?`);
+    v_925171.push(v_4d33b2.avatar_url);
+    v_f73a2d.push("avatar_url");
+    if ((v_4d33b2.avatar_url ?? null) !== (v_3c8572.avatar_url ?? null)) {
+      v_6d2dfe = true;
+    }
+  }
+  if (v_4d33b2.cover_image_url !== undefined) {
+    v_75ae3e.push(`cover_image_url = ?`);
+    v_925171.push(v_4d33b2.cover_image_url);
+    v_f73a2d.push("cover_image_url");
+  }
+  if (v_4d33b2.category !== undefined) {
+    v_75ae3e.push(`category = ?`);
+    v_925171.push(v_4d33b2.category);
+    v_f73a2d.push("category");
+  }
+
+  if (v_4d33b2.l1_profile !== undefined) {
+    let v_ba2215 = {};
+    if (v_3c8572.l1_profile) {
+      try {
+        const v_e2a85c = JSON.parse(v_3c8572.l1_profile);
+        if (v_e2a85c && typeof v_e2a85c === "object") v_ba2215 = v_e2a85c as Record<string, unknown>;
+      } catch {
+
+      }
+    }
+    const v_a448ad = { ...v_ba2215 };
+    const v_b1eff4 = v_4d33b2.l1_profile;
+    if (v_b1eff4.attrs !== undefined) v_a448ad.attrs = v_b1eff4.attrs;
+    if (v_b1eff4.notes !== undefined) v_a448ad.notes = v_b1eff4.notes;
+    if (v_b1eff4.personality_core !== undefined) v_a448ad.personality_core = v_b1eff4.personality_core;
+    if (v_b1eff4.tone !== undefined) v_a448ad.tone = v_b1eff4.tone;
+    if (v_b1eff4.knowledge !== undefined) {
+      const v_825625 = v_038cdc(v_b1eff4.knowledge as never, Date.now());
+      if (!v_825625.ok) throw new v_3ebe58("VALIDATION_FAILED", v_825625.error);
+      v_a448ad.knowledge = v_825625.items;
+    }
+    v_75ae3e.push(`l1_profile = ?`);
+    v_925171.push(JSON.stringify(v_a448ad));
+    v_f73a2d.push("l1_profile");
+  }
+
+  if (v_75ae3e.length === 0 && v_4d33b2.interests === undefined) {
+    return v_3f4e2e.json({ ok: true, updated: 0, updatedFields: [] });
+  }
+
+  if (v_75ae3e.length > 0) {
+    v_75ae3e.push(`updated_at = CURRENT_TIMESTAMP`);
+    v_925171.push(v_389afb);
+    try {
+      await v_3f4e2e.env.DB
+        .prepare(`UPDATE clones SET ${v_75ae3e.join(", ")} WHERE id = ?`)
+        .bind(...v_925171)
+        .run();
+    } catch (v_49263d) {
+      const v_badeaf = (v_49263d as Error).message ?? "";
+      if (/UNIQUE constraint failed: clones\.username/i.test(v_badeaf)) {
+        throw new v_3ebe58("CONFLICT", "username already taken.");
+      }
+      throw v_49263d;
+    }
+  }
+
+  if (v_4d33b2.interests !== undefined) {
+    const v_a1651b = v_3f4e2e.env.DB;
+    const v_3e6264 = [];
+    v_3e6264.push(v_a1651b.prepare(`DELETE FROM clone_interests WHERE clone_id = ?`).bind(v_389afb));
+    const v_110a8b = new Set<string>();
+    for (const v_479f05 of v_4d33b2.interests) {
+      const v_81e2ef = v_479f05.trim();
+      if (!v_81e2ef || v_110a8b.has(v_81e2ef)) continue;
+      v_110a8b.add(v_81e2ef);
+      v_3e6264.push(
+        v_a1651b
+          .prepare(`INSERT INTO clone_interests (clone_id, interest) VALUES (?, ?)`)
+          .bind(v_389afb, v_81e2ef),
+      );
+    }
+    await v_a1651b.batch(v_3e6264);
+    v_f73a2d.push("interests");
+  }
+
+  if (v_6d2dfe) {
+    try {
+      v_3f4e2e.executionCtx.waitUntil(
+        v_3c935a(v_3f4e2e.env, v_3f4e2e.env.DB, v_389afb, v_4d33b2.avatar_url ?? null),
+      );
+    } catch {
+
+    }
+  }
+
+  return v_3f4e2e.json({ ok: true, updated: v_f73a2d.length, updatedFields: v_f73a2d });
 });
+
+async function v_3c935a(
+  env: v_de0a25["Bindings"],
+  v_a1651b,
+  v_6e0fd3,
+  v_8a33c8,
+): Promise<void> {
+  const v_06a17d = await import("../lib/vision");
+  await v_06a17d.updateCloneFaceCenterY(v_c9c489, v_a1651b, v_6e0fd3, v_8a33c8);
+}
 
 v_b7f2b4.post("/oth-path", v_c0a297, async (v_3f4e2e) => {
   const v_389afb = Number(v_3f4e2e.req.param("id"));
@@ -4201,5 +4412,324 @@ v_b7f2b4.post("/oth-path", v_d3c85b, async (v_3f4e2e) => {
     avatarUrl: v_bf6b43,
     faceCenterY: v_5885b8?.face_center_y ?? null,
   });
+});
+
+const v_f2a4e8 = "system@afterlife.internal";
+
+async function v_21da6a(v_a1651b): Promise<number | null> {
+  const v_3ac7e7 = await v_a1651b
+    .prepare(`SELECT id FROM users WHERE email = ? LIMIT 1`)
+    .bind(v_f2a4e8)
+    .first<{ id: number }>();
+  return v_3ac7e7?.id ?? null;
+}
+
+const v_d4f49e = v_592723();
+
+function v_592723() {
+
+  return v_c79d41.extend({
+    ownerUserId: v_1f4ea7.number().int().positive().optional(),
+  });
+}
+
+v_b7f2b4.post(
+  "/oth-path",
+  v_d3c85b,
+  v_a04a51("admin.clones.official.create"),
+  async (v_3f4e2e) => {
+    const v_4d33b2 = await v_4c95c2(v_3f4e2e, v_d4f49e);
+    const v_a1651b = v_3f4e2e.env.DB;
+
+    let v_07de05 = v_4d33b2.ownerUserId ?? null;
+    if (v_07de05 == null) {
+      v_07de05 = await v_21da6a(v_a1651b);
+      if (!v_07de05) {
+        throw new v_3ebe58(
+          "VALIDATION_FAILED",
+          "system user not found: check 0052_seed_halbae_clone.sql",
+        );
+      }
+    } else {
+
+      const v_ceb55a = await v_a1651b
+        .prepare(
+          `SELECT id, suspended_until, deactivated_at, deleted_at
+             FROM users WHERE id = ? LIMIT 1`,
+        )
+        .bind(v_07de05)
+        .first<{
+          id: number;
+          suspended_until: string | null;
+          deactivated_at: string | null;
+          deleted_at: string | null;
+        }>();
+      if (!v_ceb55a) throw new v_3ebe58("VALIDATION_FAILED", "ownerUserId not found.");
+      if (v_ceb55a.deleted_at) {
+        throw new v_3ebe58("VALIDATION_FAILED", "owner is deleted.");
+      }
+      if (v_ceb55a.deactivated_at) {
+        throw new v_3ebe58("VALIDATION_FAILED", "owner is deactivated.");
+      }
+      if (v_ceb55a.suspended_until) {
+
+        const v_3a5fef = new Date(v_ceb55a.suspended_until.replace(" ", "T") + "Z").getTime();
+        if (Number.isFinite(v_3a5fef) && v_3a5fef > Date.now()) {
+          throw new v_3ebe58("VALIDATION_FAILED", "owner is suspended.");
+        }
+      }
+    }
+
+    const { ownerUserId: v_eeef66, ...v_aa9266 } = v_4d33b2;
+    void v_eeef66;
+
+    const v_43c42e = await v_9532f5(v_a1651b, v_3f4e2e.env, v_aa9266, {
+      ownerUserId: v_07de05,
+      origin: new URL(v_3f4e2e.req.url).origin,
+      waitUntil: (v_e2a85c) => v_3f4e2e.executionCtx.waitUntil(v_e2a85c),
+      isSystem: true,
+      bypassPayment: true,
+      bypassQuota: true,
+      skipSuspendedCheck: true,
+      activityCtx: v_3f4e2e,
+    });
+
+    await v_74defc(v_3f4e2e, {
+      userId: v_07de05,
+      action: "admin.clone.official.create",
+      details: {
+        cloneId: v_43c42e.clone.id,
+        bypass: ["payment", "quota", "suspendedCheck"],
+        adminId: v_299864(v_3f4e2e),
+        adminEmail: v_3f4e2e.get("adminActor")?.email ?? null,
+      },
+    }).catch(() => {});
+
+    return v_3f4e2e.json(v_43c42e, 201);
+  },
+);
+
+v_b7f2b4.post("/files", v_d3c85b, async (v_3f4e2e) => {
+  const v_4fc4d0 = await v_21da6a(v_3f4e2e.env.DB);
+  if (!v_4fc4d0) {
+    throw new v_3ebe58(
+      "VALIDATION_FAILED",
+      "system user not seeded (run migration).",
+    );
+  }
+
+  let v_ebd523;
+  try {
+    v_ebd523 = await v_3f4e2e.req.formData();
+  } catch {
+    throw new v_3ebe58("VALIDATION_FAILED", "multipart/form-data required.");
+  }
+
+  const v_479f05 = v_ebd523.get("file");
+  if (
+    !v_479f05 ||
+    typeof v_479f05 !== "object" ||
+    typeof (v_479f05 as { arrayBuffer?: unknown }).arrayBuffer !== "function"
+  ) {
+    throw new v_3ebe58("VALIDATION_FAILED", "Missing 'file' field.");
+  }
+  const v_4de33e = v_479f05 as {
+    type: string;
+    size: number;
+    arrayBuffer: () => Promise<ArrayBuffer>;
+  };
+
+  const v_69dc63 = new Set([
+    "image/jpeg", "image/png", "image/webp", "image/gif",
+    "audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav",
+    "audio/mp4", "audio/x-m4a", "audio/m4a", "audio/aac",
+    "audio/webm", "audio/ogg",
+  ]);
+  const v_4fcdd2 = 5 * 1024 * 1024;
+  if (!v_69dc63.has(v_4de33e.type)) {
+    throw new v_3ebe58(
+      "VALIDATION_FAILED",
+      `Unsupported content type: ${v_4de33e.type}. Allowed: ${[...v_69dc63].join(", ")}`,
+    );
+  }
+  if (v_4de33e.size > v_4fcdd2) {
+    throw new v_3ebe58(
+      "VALIDATION_FAILED",
+      `File too large (${v_4de33e.size} bytes). Max ${v_4fcdd2} bytes.`,
+    );
+  }
+
+  const v_f90f57 = new Set(["clone_avatar", "clone_voice", "clone_cover"]);
+  const v_69d4c5 = (v_ebd523.get("purpose") as string | null)?.trim() ?? "";
+  const v_fa63e0 = v_69d4c5 === "" ? "clone_avatar" : v_69d4c5;
+  if (!v_f90f57.has(v_fa63e0)) {
+    throw new v_3ebe58(
+      "VALIDATION_FAILED",
+      `Unsupported purpose '${v_69d4c5}'. Allowed: ${[...v_f90f57].join(", ")}`,
+    );
+  }
+
+  const v_0e84b9 = "uploadedfiles/";
+  const v_40a923 = (() => {
+    switch (v_4de33e.type) {
+      case "image/jpeg": return ".jpg";
+      case "image/png": return ".png";
+      case "image/webp": return ".webp";
+      case "image/gif": return ".gif";
+      case "audio/mpeg":
+      case "audio/mp3": return ".mp3";
+      case "audio/wav":
+      case "audio/x-wav": return ".wav";
+      case "audio/mp4":
+      case "audio/x-m4a":
+      case "audio/m4a": return ".m4a";
+      case "audio/aac": return ".aac";
+      case "audio/webm": return ".webm";
+      case "audio/ogg": return ".ogg";
+      default: return ".bin";
+    }
+  })();
+  const v_2d1eeb = Math.random().toString(36).slice(2, 10);
+  const v_b96973 = Math.random().toString(36).slice(2, 10);
+  const v_8d41d7 = Date.now().toString(36);
+  const v_0037e3 = `${v_0e84b9}${v_4fc4d0}/${v_8d41d7}${v_2d1eeb}${v_b96973}${v_40a923}`;
+
+  const v_83ee53 = await v_4de33e.arrayBuffer();
+  await v_3f4e2e.env.R2_ARCHIVE.put(v_0037e3, v_83ee53, {
+    httpMetadata: { contentType: v_4de33e.type },
+    customMetadata: { ownerUserId: String(v_4fc4d0), purpose: v_fa63e0 ?? "" },
+  });
+
+  const v_81161e = await v_3f4e2e.env.DB
+    .prepare(
+      `INSERT INTO files (r2_key, content_type, size_bytes, owner_user_id, purpose)
+       VALUES (?, ?, ?, ?, ?)
+       RETURNING id`,
+    )
+    .bind(v_0037e3, v_4de33e.type, v_4de33e.size, v_4fc4d0, v_fa63e0)
+    .first<{ id: number }>();
+
+  if (!v_81161e) {
+    await v_3f4e2e.env.R2_ARCHIVE.delete(v_0037e3);
+    throw new v_3ebe58("INTERNAL_ERROR", "Failed to register file.");
+  }
+
+  const v_f17108 = new URL(v_3f4e2e.req.url).origin;
+  const v_f71b56 = `${v_f17108}/oth-path${v_81161e.id}`;
+
+  await v_74defc(v_3f4e2e, {
+    userId: v_4fc4d0,
+    action: "admin.file.upload",
+    details: {
+      fileId: v_81161e.id,
+      purpose: v_fa63e0,
+      contentType: v_4de33e.type,
+      sizeBytes: v_4de33e.size,
+      adminId: v_299864(v_3f4e2e),
+    },
+  });
+
+  const { buildAndStoreThumb: v_bb797a, THUMB_CONTENT_TYPES: v_d0b3cf } = await import("../lib/imageThumb");
+  if (v_d0b3cf.has(v_4de33e.type)) {
+    const v_433c46 = v_81161e.id;
+    const v_c8eced = (async () => {
+      const v_8d4337 = await v_bb797a(
+        v_3f4e2e.env,
+        { id: v_433c46, r2_key: v_0037e3, content_type: v_4de33e.type, owner_user_id: v_4fc4d0 },
+        v_83ee53,
+      );
+      if (!v_8d4337.ok) return;
+    })().catch((v_49263d) => {
+      console.warn(`[admin/files] thumb 생성 실패 id=${v_81161e.id}: ${(v_49263d as Error)?.message ?? v_49263d}`);
+    });
+    try {
+      v_3f4e2e.executionCtx.waitUntil(v_c8eced);
+    } catch {
+
+    }
+  }
+
+  return v_3f4e2e.json(
+    {
+      id: v_81161e.id,
+      url: v_f71b56,
+      contentType: v_4de33e.type,
+      sizeBytes: v_4de33e.size,
+    },
+    201,
+  );
+});
+
+const v_47ff17 = v_1f4ea7.object({
+  userIds: v_1f4ea7.array(v_1f4ea7.number().int().positive()).min(1).max(200),
+});
+
+v_b7f2b4.put("/oth-path", v_d3c85b, async (v_3f4e2e) => {
+  const v_6e0fd3 = Number(v_3f4e2e.req.param("id"));
+  if (!Number.isFinite(v_6e0fd3) || v_6e0fd3 <= 0) {
+    throw new v_3ebe58("VALIDATION_FAILED", "invalid clone id");
+  }
+  const v_4d33b2 = await v_4c95c2(v_3f4e2e, v_47ff17);
+
+  const v_eb25ce = await v_3f4e2e.env.DB
+    .prepare(`SELECT id, visibility FROM clones WHERE id = ?`)
+    .bind(v_6e0fd3)
+    .first<{ id: number; visibility: string }>();
+  if (!v_eb25ce) {
+    throw new v_3ebe58("NOT_FOUND", "clone not found");
+  }
+  if (v_eb25ce.visibility !== "selected") {
+    throw new v_3ebe58(
+      "VALIDATION_FAILED",
+      "clone visibility must be 'selected'",
+    );
+  }
+
+  const v_a1651b = v_3f4e2e.env.DB;
+
+  const v_6ed3ec = Array.from(new Set(v_4d33b2.userIds));
+
+  const v_1cdc07 = v_6ed3ec.map(() => "?").join(", ");
+  const v_fc3b3f = new Date().toISOString().slice(0, 19).replace("T", " ");
+  const v_2f0668 = await v_a1651b
+    .prepare(
+      `SELECT id FROM users
+        WHERE id IN (${v_1cdc07})
+          AND deleted_at IS NULL
+          AND deactivated_at IS NULL
+          AND (suspended_until IS NULL OR suspended_until <= ?)`,
+    )
+    .bind(...v_6ed3ec, v_fc3b3f)
+    .all<{ id: number }>();
+  const v_bf1f41 = new Set((v_2f0668.results ?? []).map((v_cb35cb) => v_cb35cb.id));
+  if (v_bf1f41.size !== v_6ed3ec.length) {
+    const v_d5b21c = v_6ed3ec.filter((v_389afb) => !v_bf1f41.has(v_389afb));
+    throw new v_3ebe58(
+      "VALIDATION_FAILED",
+      `some users invalid: ${v_d5b21c.slice(0, 10).join(",")}${v_d5b21c.length > 10 ? "..." : ""}`,
+      { invalidUserIds: v_d5b21c },
+    );
+  }
+
+  const v_3e6264 = [];
+  v_3e6264.push(
+    v_a1651b.prepare(`DELETE FROM clone_allowed_viewers WHERE clone_id = ?`).bind(v_6e0fd3),
+  );
+  for (const v_0c8987 of v_6ed3ec) {
+    v_3e6264.push(
+      v_a1651b
+        .prepare(`INSERT INTO clone_allowed_viewers (clone_id, user_id) VALUES (?, ?)`)
+        .bind(v_6e0fd3, v_0c8987),
+    );
+  }
+  await v_a1651b.batch(v_3e6264);
+
+  await v_74defc(v_3f4e2e, {
+    userId: null,
+    action: "admin.clone.allowed_viewers.set",
+    details: { cloneId: v_6e0fd3, count: v_6ed3ec.length, adminId: v_299864(v_3f4e2e) },
+  });
+
+  return v_3f4e2e.json({ ok: true, count: v_6ed3ec.length });
 });
 
