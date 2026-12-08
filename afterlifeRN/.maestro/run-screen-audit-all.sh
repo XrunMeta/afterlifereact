@@ -14,6 +14,9 @@
 # - 폰은 잠금 해제 + 화면 켜짐 유지 상태여야 한다(잠금 화면이면 로그인 화면을 못 찾는다).
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
+# e2e-automation/local-env.sh up 이 만든 E2E DB 를 가리킨다(인증코드를 그 DB 에서 읽는다)
+ENVF="$HERE/../../afterlifeapi/.wrangler/e2e/env.sh"
+if [ -f "$ENVF" ]; then . "$ENVF"; else echo "⚠️ $ENVF 가 없다 — 먼저 e2e-automation/local-env.sh up (없으면 개발용 로컬 DB 를 쓴다)"; fi
 STAGGER_SEC="${STAGGER_SEC:-25}"
 DRY=0; [ "${1:-}" = "--dry" ] && DRY=1
 
