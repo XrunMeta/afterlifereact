@@ -1762,6 +1762,12 @@ v_b7f2b4.get("/oth-path", v_c0a297, async (v_3f4e2e) => {
     l1_profile: v_564b6a,
     interests: v_774c91,
     allowed_viewers: v_43ed98,
+    avatarUrl: v_3ac7e7.avatar_url,
+    coverImageUrl: v_3ac7e7.cover_image_url,
+    voicePresetId: v_3ac7e7.voice_preset_id,
+    idleVideoUrl: v_3ac7e7.idle_video_url,
+    voiceSeUrl: v_3ac7e7.voice_se_url,
+    allowedViewers: v_43ed98,
   });
 });
 
