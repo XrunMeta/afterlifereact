@@ -111,7 +111,7 @@ export function v_207c31(v_3263c7, v_e38ca2, v_e3aeb3): string {
   }
 }
 
-export type MigrateHintKey = "users.phone" | "users.age_enc" | "messages.content";
+export type MigrateHintKey = "users.phone" | "users.age_enc" | "users.birth_date_enc" | "messages.content";
 
 export interface MigrateHint {
   key: MigrateHintKey;
@@ -120,15 +120,16 @@ export interface MigrateHint {
 
 interface MigrateSpec {
   table: "users" | "messages";
-  column: "phone" | "age_enc" | "content";
+  column: "phone" | "age_enc" | "birth_date_enc" | "content";
   where: "id";
-  resourceType: "user.phone" | "user.age" | "message.content";
+  resourceType: "user.phone" | "user.age" | "user.birth_date" | "message.content";
 }
 
 const v_92c4dd = {
-  "users.phone":      { table: "users",    column: "phone",   where: "id", resourceType: "user.phone" },
-  "users.age_enc":    { table: "users",    column: "age_enc", where: "id", resourceType: "user.age" },
-  "messages.content": { table: "messages", column: "content", where: "id", resourceType: "message.content" },
+  "users.phone":           { table: "users",    column: "phone",          where: "id", resourceType: "user.phone" },
+  "users.age_enc":         { table: "users",    column: "age_enc",        where: "id", resourceType: "user.age" },
+  "users.birth_date_enc":  { table: "users",    column: "birth_date_enc", where: "id", resourceType: "user.birth_date" },
+  "messages.content":      { table: "messages", column: "content",        where: "id", resourceType: "message.content" },
 };
 
 export interface OpenAnyOptions {

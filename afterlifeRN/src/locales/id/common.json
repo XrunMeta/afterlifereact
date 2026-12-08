@@ -1452,6 +1452,7 @@
         "phone": "Nomor Telepon",
         "gender": "Jenis Kelamin",
         "age": "Usia",
+        "birthDate": "Tanggal Lahir",
         "interests": "Minat",
         "country": "Negara",
         "region": "Wilayah",
