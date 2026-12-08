@@ -13,7 +13,7 @@ import { v_a04a51 } from "../middleware/idempotency";
 import { v_299864, v_a4a42b, v_11eba8 } from "../lib/xrunAdminIdentity";
 import { v_c60c30 } from "../lib/penaltyLog";
 import { v_4c95c2, v_1f4ea7 } from "../lib/validate";
-import { v_9532f5, v_c79d41 } from "../lib/createCloneService";
+import { v_9532f5, v_c79d41, v_452950 } from "../lib/createCloneService";
 import { v_7a8165, v_d97b05, v_ec7e95, v_291582 } from "../lib/gabiaVoiceSync";
 import { v_a8614b, v_137694, v_dfbdd9, v_9eaae0, v_85de88, v_8ea38c } from "../lib/ale";
 import { v_e44d97 } from "../lib/kekProvider";
@@ -4567,6 +4567,109 @@ v_b7f2b4.post(
     }).catch(() => {});
 
     return v_3f4e2e.json(v_43c42e, 201);
+  },
+);
+
+v_b7f2b4.post(
+  "/oth-path",
+  v_d3c85b,
+  v_a04a51("admin.clones.retrigger-idle"),
+  async (v_3f4e2e) => {
+    const v_389afb = Number(v_3f4e2e.req.param("id"));
+    if (!Number.isFinite(v_389afb) || v_389afb <= 0) {
+      throw new v_3ebe58("VALIDATION_FAILED", "Invalid clone id.");
+    }
+    const v_731d3f = v_3f4e2e.req.query("force") === "1";
+
+    const v_eb25ce = await v_3f4e2e.env.DB
+      .prepare(
+        `SELECT id, name, owner_id, avatar_url, idle_video_url, pipeline
+           FROM clones
+          WHERE id = ? AND deletion_state = 'active'`,
+      )
+      .bind(v_389afb)
+      .first<{
+        id: number;
+        name: string;
+        owner_id: number;
+        avatar_url: string | null;
+        idle_video_url: string | null;
+        pipeline: string | null;
+      }>();
+
+    if (!v_eb25ce) {
+      throw new v_3ebe58("NOT_FOUND", "Clone not found or not active.");
+    }
+
+    if (!v_731d3f && v_eb25ce.idle_video_url) {
+      throw new v_3ebe58(
+        "CONFLICT",
+        "idle_video_url already set. Pass ?force=1 to override.",
+        { idleVideoUrl: v_eb25ce.idle_video_url },
+      );
+    }
+
+    if (!v_eb25ce.avatar_url) {
+      throw new v_3ebe58(
+        "VALIDATION_FAILED",
+        "Clone has no avatar_url — cannot derive face source.",
+      );
+    }
+
+    const v_a63110 = v_eb25ce.avatar_url.match(/\/oth-path\/files\/(\d+)/);
+    if (!v_a63110) {
+      throw new v_3ebe58(
+        "VALIDATION_FAILED",
+        "Cannot parse file_id from avatar_url.",
+        { avatarUrl: v_eb25ce.avatar_url },
+      );
+    }
+    const v_9b041b = Number(v_a63110[1]);
+    if (!Number.isInteger(v_9b041b) || v_9b041b <= 0) {
+      throw new v_3ebe58("VALIDATION_FAILED", "Parsed file_id invalid.");
+    }
+
+    const v_4de33e = await v_3f4e2e.env.DB
+      .prepare(`SELECT id, owner_user_id FROM files WHERE id = ?`)
+      .bind(v_9b041b)
+      .first<{ id: number; owner_user_id: number | null }>();
+    if (!v_4de33e) {
+      throw new v_3ebe58(
+        "VALIDATION_FAILED",
+        "Avatar file not found in files table.",
+        { fileId: v_9b041b },
+      );
+    }
+
+    const v_f17108 = new URL(v_3f4e2e.req.url).origin;
+    const v_43c42e = await v_452950(v_3f4e2e.env.DB, v_3f4e2e.env, {
+      cloneId: v_eb25ce.id,
+      userId: v_eb25ce.owner_id,        
+      faceSrcFileId: v_9b041b,
+      voiceRawUrl: null,             
+      origin: v_f17108,
+      waitUntil: (v_e2a85c) => v_3f4e2e.executionCtx.waitUntil(v_e2a85c),
+    });
+
+    await v_74defc(v_3f4e2e, {
+      userId: v_eb25ce.owner_id,
+      action: "admin.clone.retrigger_idle_video",
+      details: {
+        cloneId: v_eb25ce.id,
+        jobId: v_43c42e.jobId,
+        force: v_731d3f,
+        previousIdleVideoUrl: v_eb25ce.idle_video_url,
+        adminId: v_299864(v_3f4e2e),
+        adminEmail: v_3f4e2e.get("adminActor")?.email ?? null,
+      },
+    }).catch(() => {});
+
+    return v_3f4e2e.json({
+      ok: true,
+      job_id: v_43c42e.jobId,
+      clone_id: v_eb25ce.id,
+      message: "Persona videos job triggered. Check again in 2-3 minutes.",
+    });
   },
 );
 

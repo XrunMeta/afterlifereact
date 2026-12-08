@@ -464,34 +464,14 @@ export async function v_9532f5(
         }
       }
 
-      const v_a12924 = crypto.randomUUID();
-      const v_51615a = await v_041f8e(
-        v_a1651b, v_a12924, v_43e90c, "persona_videos", v_7f3fda.src_file_id,
-      );
-      await v_f64843(v_a1651b, v_a12924, v_6e0fd3);
-      if (v_c9c489.ORCHESTRATOR_URL && v_c9c489.ORCH_SECRET) {
-        const v_2d0601 = `${v_f17108}/oth-path${v_7f3fda.src_file_id}`;
-        v_b40686(
-          fetch(`${v_c9c489.ORCHESTRATOR_URL}/oth-path`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${v_c9c489.ORCH_SECRET}`,
-            },
-            body: JSON.stringify({
-              job_id: v_a12924,
-              kind: "persona_videos",
-              face_url: v_2d0601,
-              clone_id: String(v_6e0fd3),
-              ...(v_35d74b ? { voice_raw_url: v_35d74b } : {}),
-              callback_token: v_51615a,
-            }),
-            signal: AbortSignal.timeout(8000),
-          })
-            .then((v_8f00b9) => v_5193f8(v_a1651b, v_a12924, v_8f00b9.ok ? "running" : "failed"))
-            .catch(() => v_5193f8(v_a1651b, v_a12924, "failed")),
-        );
-      }
+      await v_452950(v_a1651b, v_c9c489, {
+        cloneId: v_6e0fd3,
+        userId: v_43e90c,
+        faceSrcFileId: v_7f3fda.src_file_id,
+        voiceRawUrl: v_35d74b,
+        origin: v_f17108,
+        waitUntil: v_b40686,
+      });
 
       if (v_35d74b) {
         await v_842ce7(v_a1651b, {
@@ -629,4 +609,41 @@ export async function v_9532f5(
       ? { ctx_key: `ctx:${v_6e0fd3}`, shared_key: `shared:${v_6e0fd3}` }
       : null,
   };
+}
+
+export async function v_452950(
+  v_a1651b,
+  env: v_273a0c,
+  v_4317d1,
+): Promise<{ jobId: string; callbackToken: string }> {
+  const { cloneId: v_6e0fd3, userId: v_43e90c, faceSrcFileId: v_9b041b, voiceRawUrl: v_35d74b, origin: v_f17108, waitUntil: v_b40686 } = v_4317d1;
+  const v_a12924 = crypto.randomUUID();
+  const v_51615a = await v_041f8e(
+    v_a1651b, v_a12924, v_43e90c, "persona_videos", v_9b041b,
+  );
+  await v_f64843(v_a1651b, v_a12924, v_6e0fd3);
+  if (v_c9c489.ORCHESTRATOR_URL && v_c9c489.ORCH_SECRET) {
+    const v_2d0601 = `${v_f17108}/oth-path${v_9b041b}`;
+    v_b40686(
+      fetch(`${v_c9c489.ORCHESTRATOR_URL}/oth-path`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${v_c9c489.ORCH_SECRET}`,
+        },
+        body: JSON.stringify({
+          job_id: v_a12924,
+          kind: "persona_videos",
+          face_url: v_2d0601,
+          clone_id: String(v_6e0fd3),
+          ...(v_35d74b ? { voice_raw_url: v_35d74b } : {}),
+          callback_token: v_51615a,
+        }),
+        signal: AbortSignal.timeout(8000),
+      })
+        .then((v_8f00b9) => v_5193f8(v_a1651b, v_a12924, v_8f00b9.ok ? "running" : "failed"))
+        .catch(() => v_5193f8(v_a1651b, v_a12924, "failed")),
+    );
+  }
+  return { jobId: v_a12924, callbackToken: v_51615a };
 }
