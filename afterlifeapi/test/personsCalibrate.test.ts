@@ -6,6 +6,12 @@ import { v_b2eae5 } from "../src/lib/jwt";
 import { v_70df81 } from "../src/routes/persons";
 import { v_a8d2cc } from "../src/lib/faceVectors";
 import { v_929ead } from "../src/lib/cloneFaceScope";
+import { v_9c55e0, v_c74d52 } from "../src/lib/faceFingerprint";
+
+function v_966b2b(v_f9a45c): number[] {
+  const v_517c4e = v_9c55e0((v_c9c489 as { ALE_KEK: string }).ALE_KEK);
+  return v_c74d52(v_f9a45c, v_517c4e);
+}
 
 const v_a1651b = () => v_c9c489.DB as unknown as D1Database;
 
@@ -232,7 +238,7 @@ v_469bf2("POST /oth-path (HTTP 통합 — 테스트 바인딩 on 고정)", () =>
     await v_e86ad8.insert([
       {
         id: `l2p-yes-${v_ca1ec5}`,
-        values: v_f9a45c,
+        values: v_966b2b(v_f9a45c),
         namespace: v_929ead(v_43e90c, v_6e0fd3),
         metadata: { personId: String(v_ca1ec5) },
       },
@@ -262,7 +268,7 @@ v_469bf2("POST /oth-path (HTTP 통합 — 테스트 바인딩 on 고정)", () =>
     await v_e86ad8.insert([
       {
         id: `l2p-no-${v_ca1ec5}`,
-        values: v_f9a45c,
+        values: v_966b2b(v_f9a45c),
         namespace: v_929ead(v_43e90c, v_6e0fd3),
         metadata: { personId: String(v_ca1ec5) },
       },
@@ -317,7 +323,7 @@ v_469bf2("POST /oth-path (HTTP 통합 — 테스트 바인딩 on 고정)", () =>
     await v_e86ad8.insert([
       {
         id: `l2p-scope-${v_ca1ec5}`,
-        values: v_f9a45c,
+        values: v_966b2b(v_f9a45c),
         namespace: v_929ead(v_43e90c, v_c521ce),
         metadata: { personId: String(v_ca1ec5) },
       },
