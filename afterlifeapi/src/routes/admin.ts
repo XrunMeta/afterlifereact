@@ -2175,6 +2175,61 @@ v_b7f2b4.get("/oth-path", v_c0a297, async (v_3f4e2e) => {
   return v_3f4e2e.json(v_3ac7e7);
 });
 
+const v_15f666 = v_1f4ea7
+  .object({
+    name: v_1f4ea7.string().trim().min(1).max(100).optional(),
+    avatar_url: v_1f4ea7.union([v_1f4ea7.string().url().max(2048), v_1f4ea7.null()]).optional(),
+  })
+  .strict();
+
+v_b7f2b4.patch("/oth-path", v_d3c85b, async (v_3f4e2e) => {
+  const v_389afb = Number(v_3f4e2e.req.param("id"));
+  if (!Number.isInteger(v_389afb) || v_389afb <= 0) {
+    throw new v_3ebe58("VALIDATION_FAILED", "Invalid user id.");
+  }
+  const v_4d33b2 = await v_4c95c2(v_3f4e2e, v_15f666);
+
+  const v_b6c8d3 = [];
+  const v_925171 = [];
+  if (v_4d33b2.name !== undefined) {
+    v_b6c8d3.push("name = ?");
+    v_925171.push(v_4d33b2.name);
+  }
+  if (v_4d33b2.avatar_url !== undefined) {
+    v_b6c8d3.push("avatar_url = ?");
+    v_925171.push(v_4d33b2.avatar_url);
+  }
+  if (v_b6c8d3.length === 0) {
+    throw new v_3ebe58("VALIDATION_FAILED", "No fields to update.");
+  }
+
+  v_b6c8d3.push("updated_at = CURRENT_TIMESTAMP");
+
+  v_925171.push(v_389afb);
+  const v_43c42e = await v_3f4e2e.env.DB
+    .prepare(`UPDATE users SET ${v_b6c8d3.join(", ")} WHERE id = ?`)
+    .bind(...v_925171)
+    .run();
+  if (!v_43c42e.success) {
+    throw new v_3ebe58("INTERNAL_ERROR", "Failed to update user.");
+  }
+
+  const v_42de16 = await v_3f4e2e.env.DB
+    .prepare(`SELECT id, name, email, avatar_url FROM users WHERE id = ?`)
+    .bind(v_389afb)
+    .first<{ id: number; name: string | null; email: string | null; avatar_url: string | null }>();
+  if (!v_42de16) {
+    throw new v_3ebe58("NOT_FOUND", "User not found.");
+  }
+  return v_3f4e2e.json({
+    id: v_42de16.id,
+    name: v_42de16.name,
+    email: v_42de16.email,
+    avatar_url: v_42de16.avatar_url,
+    avatarUrl: v_42de16.avatar_url,
+  });
+});
+
 v_b7f2b4.post("/oth-path", v_c0a297, async (v_3f4e2e) => {
   const v_43e90c = Number(v_3f4e2e.req.param("id"));
   if (!Number.isInteger(v_43e90c) || v_43e90c <= 0) {
@@ -4565,7 +4620,7 @@ v_b7f2b4.post("/files", v_d3c85b, async (v_3f4e2e) => {
     );
   }
 
-  const v_f90f57 = new Set(["clone_avatar", "clone_voice", "clone_cover"]);
+  const v_f90f57 = new Set(["clone_avatar", "clone_voice", "clone_cover", "user_avatar"]);
   const v_69d4c5 = (v_ebd523.get("purpose") as string | null)?.trim() ?? "";
   const v_fa63e0 = v_69d4c5 === "" ? "clone_avatar" : v_69d4c5;
   if (!v_f90f57.has(v_fa63e0)) {
