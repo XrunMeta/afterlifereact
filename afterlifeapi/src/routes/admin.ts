@@ -4575,6 +4575,14 @@ v_b7f2b4.post(
   v_d3c85b,
   v_a04a51("admin.clones.retrigger-idle"),
   async (v_3f4e2e) => {
+    console.log("[admin.retrigger-idle-video] START", {
+      url: v_3f4e2e.req.url,
+      method: v_3f4e2e.req.method,
+      paramId: v_3f4e2e.req.param("id"),
+      query: new URL(v_3f4e2e.req.url).search,
+      hasIdempotencyKey: !!v_3f4e2e.req.header("X-Idempotency-Key"),
+      idempotencyKeyLen: v_3f4e2e.req.header("X-Idempotency-Key")?.length ?? 0,
+    });
     const v_389afb = Number(v_3f4e2e.req.param("id"));
     if (!Number.isFinite(v_389afb) || v_389afb <= 0) {
       throw new v_3ebe58("VALIDATION_FAILED", "Invalid clone id.");
