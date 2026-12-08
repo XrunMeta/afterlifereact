@@ -190,6 +190,27 @@ v_de7ba7.get("/me", v_6690d9, async (v_3f4e2e) => {
     }
   }
 
+  let v_598ded = null;
+  if (v_3ac7e7.birth_date_enc) {
+    try {
+      const v_eef514 = await v_137694(v_3ac7e7.birth_date_enc, {
+        db: v_3f4e2e.env.DB,
+        hkdfContext: "user.birth_date",
+        legacyProvider: v_d205b7,
+        v3Provider: v_67b8fb,
+        actor: { type: "user", id: v_43e90c },
+        auditSecret: v_3f4e2e.env.AUDIT_SECRET,
+        lazyMigrateEnabled: v_3f4e2e.env.LAZY_V2_MIGRATE_ENABLED === "1",
+        hint: { key: "users.birth_date_enc", resourceId: v_43e90c },
+      });
+      v_598ded = /^\d{4}-\d{2}-\d{2}$/.test(v_eef514) ? v_eef514 : null;
+    } catch (v_49263d) {
+      console.error(
+        `[ALE_DECRYPT_FAIL] user_id=${v_43e90c} context=user.birth_date reqId=${v_3f4e2e.get("requestId")} err=${(v_49263d as Error).message}`,
+      );
+    }
+  }
+
   return v_3f4e2e.json({
     user: {
       id: v_3ac7e7.id,
@@ -216,6 +237,8 @@ v_de7ba7.get("/me", v_6690d9, async (v_3f4e2e) => {
       needsSsoReconsent: v_3ac7e7.sso_consent_version !== v_31fb59,
 
       needsBirthDate: !v_3ac7e7.birth_date_enc,
+
+      birthDate: v_598ded,
     },
     interests: (v_774c91.results ?? []).map((v_cb35cb) => v_cb35cb.interest),
   });
@@ -360,6 +383,57 @@ v_de7ba7.post("/me/birth-date", v_6690d9, async (v_3f4e2e) => {
 
   await v_74defc(v_3f4e2e, { userId: v_43e90c, action: "auth.birth_date_set", details: { age: v_2694bd } });
   return v_3f4e2e.json({ ok: true, age: v_2694bd });
+});
+
+v_de7ba7.put("/me/birth-date", v_6690d9, async (v_3f4e2e) => {
+  const v_43e90c = v_3f4e2e.get("userId")!;
+  const v_a1651b = v_3f4e2e.env.DB;
+  const v_4d33b2 = await v_4c95c2(v_3f4e2e, v_3c8aa2);
+
+  const v_3ac7e7 = await v_a1651b
+    .prepare(`SELECT deletion_state FROM users WHERE id = ?`)
+    .bind(v_43e90c)
+    .first<{ deletion_state: string }>();
+  if (!v_3ac7e7) throw new v_3ebe58("NOT_FOUND", "User not found.");
+  if (v_3ac7e7.deletion_state !== "active") {
+    throw new v_3ebe58("ACCOUNT_DELETED", "Account is not active.");
+  }
+
+  const v_2694bd = v_213f8c(v_4d33b2.birthDate);
+
+  if (v_2694bd < v_9ecdb4) {
+
+    await v_74defc(v_3f4e2e, {
+      userId: v_43e90c,
+      action: "auth.birth_date_update_rejected",
+      details: { age: v_2694bd, reason: "under_age" },
+    });
+    throw new v_3ebe58("UNDER_AGE", "만 14세 미만은 저장할 수 없습니다.");
+  }
+
+  const v_dac30a = v_a8614b(v_3f4e2e.env.ALE_KEK);
+  const v_63b1db = v_85de88(v_4d33b2.birthDate, v_dac30a, "user.birth_date");
+  const v_1f5d19 = v_85de88(String(v_2694bd), v_dac30a, "user.age");
+  await v_a1651b
+    .prepare(
+      `UPDATE users SET birth_date_enc = ?, age_enc = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+    )
+    .bind(v_63b1db, v_1f5d19, v_43e90c)
+    .run();
+
+  const v_38066f = await v_a1651b
+    .prepare(`SELECT xrun_member_id, email FROM users WHERE id = ?`)
+    .bind(v_43e90c)
+    .first<{ xrun_member_id: number | null; email: string }>();
+  if (v_38066f?.xrun_member_id && v_38066f.email) {
+    v_3f4e2e.executionCtx.waitUntil(
+      v_c0f252(v_3f4e2e.env, v_38066f.email, { age: v_2694bd })
+        .then((v_cb35cb) => { if (!v_cb35cb.ok) console.warn(`[birth-date PUT] xrun ages sync failed: ${v_cb35cb.reason}`); }),
+    );
+  }
+
+  await v_74defc(v_3f4e2e, { userId: v_43e90c, action: "auth.birth_date_update", details: { age: v_2694bd } });
+  return v_3f4e2e.json({ ok: true, age: v_2694bd, birthDate: v_4d33b2.birthDate });
 });
 
 type NotificationPrefsBody = {

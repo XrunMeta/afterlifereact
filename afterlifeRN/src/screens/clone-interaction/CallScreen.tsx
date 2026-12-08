@@ -298,11 +298,6 @@ function emoteVideoUri(cloneId: number, key: EmoteKey): string | null {
   return `${EMOTE_BASE_URL}/${cloneId}/${key}.mp4`;
 }
 
-function koCopula(name: string): string {
-  const code = name.charCodeAt(name.length - 1) - 0xac00;
-  return code >= 0 && code <= 11171 && code % 28 !== 0 ? "이에요" : "예요";
-}
-
 export default function CallScreen(props: Props) {
   const [heavyReady, setHeavyReady] = React.useState(false);
   React.useEffect(() => {
@@ -1830,8 +1825,25 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
     newFacePromptHoldRef.current = null;
     console.log(`[Call][face-prompt] showAlert 호출 phase=${phase}`);
 
-    const lastPerson = rmState.lastConfirmedPerson;
-    const lastPersonName = lastPerson?.displayName?.trim() || null;
+    if (accountSelfMatchRef.current) {
+      const snap0 = unknownFaceSnapshotRef.current;
+      const selfVecs0 = (snap0 && snap0.length > 0 ? snap0 : getFaceEmbeddingBuffer().latest(5))
+        .slice(-5)
+        .filter((v) => v.length === FACE_EMBED_DIM);
+      if (selfVecs0.length > 0) {
+        console.log(`[Call][face] selfMatch → 팝업 skip, PreCallFaceEnroll accountSelfMatch=true (vectors=${selfVecs0.length})`);
+        accountSelfMatchRef.current = false;
+        dispatchRm({ type: "CONFIRM_PROMPT" });
+        setMidCallSelfVector(cloneId, selfVecs0);
+        (navigation as unknown as { navigate: (name: string, params: object) => void }).navigate(
+          "PreCallFaceEnroll",
+          { cloneId, name: paramName, image: paramImage, midCall: true, accountSelfMatch: true },
+        );
+        return;
+      }
+      console.log(`[Call][face] selfMatch 이나 벡터 없음 → 일반 팝업 fallback`);
+    }
+
     showAlert(
       t("call.newFaceTitle", { defaultValue: "얼굴을 등록할까요?" }),
       t("call.newFaceBody", {
@@ -1847,50 +1859,33 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
             dispatchRm({ type: "DISMISS_LATER" });
           },
         },
-        ...(lastPerson != null ? [{
-          text: lastPersonName
-            ? t("call.newFaceSelfNamed", {
-                name: lastPersonName,
-                copula: koCopula(lastPersonName),
-                defaultValue: `${lastPersonName}${koCopula(lastPersonName)}`,
-              })
-            : t("call.newFaceSelf", { defaultValue: "본인" }),
-          onPress: () => {
-
-            const snapshot = unknownFaceSnapshotRef.current;
-            const restore = rmState.lastConfirmedPerson;
-            if (snapshot && snapshot.length > 0 && restore != null && accessToken) {
-              enrollFaces(accessToken, restore.personId, snapshot, cloneId)
-                .then((res) => {
-                  console.log(`[Call][face] 나야 → enrollFaces personId=${restore.personId} vectors=${snapshot.length} enrolled=${res.enrolled}`);
-                })
-                .catch((err) => {
-                  console.warn(`[Call][face] 나야 → enrollFaces 실패 personId=${restore.personId}:`, err);
-                });
-              unknownFaceSnapshotRef.current = null;
-            }
-            accountSelfMatchRef.current = false;
-            dispatchRm({ type: "CONFIRM_SAME_PERSON" });
-          },
-        }] : []),
         {
-          text: t("call.newFaceEnroll", { defaultValue: "등록" }),
+          text: t("call.newFaceSelf", { defaultValue: "본인" }),
           onPress: () => {
-            dispatchRm({ type: "CONFIRM_PROMPT" });
-
             const snap = unknownFaceSnapshotRef.current;
             const selfVecs = (snap && snap.length > 0 ? snap : getFaceEmbeddingBuffer().latest(5))
               .slice(-5)
               .filter((v) => v.length === FACE_EMBED_DIM);
-            const useAccountSelf = accountSelfMatchRef.current && selfVecs.length > 0;
-            console.log(
-              `[Call][face] 등록 → accountSelfMatch=${accountSelfMatchRef.current} vectors=${selfVecs.length} → ${useAccountSelf ? "스캔 생략" : "스캔"}`,
-            );
+            console.log(`[Call][face] 본인 → PreCallFaceEnroll accountSelfMatch=true (vectors=${selfVecs.length})`);
+            dispatchRm({ type: "CONFIRM_PROMPT" });
             accountSelfMatchRef.current = false;
-            if (useAccountSelf) setMidCallSelfVector(cloneId, selfVecs);
+            if (selfVecs.length > 0) setMidCallSelfVector(cloneId, selfVecs);
             (navigation as unknown as { navigate: (name: string, params: object) => void }).navigate(
               "PreCallFaceEnroll",
-              { cloneId, name: paramName, image: paramImage, midCall: true, accountSelfMatch: useAccountSelf },
+              { cloneId, name: paramName, image: paramImage, midCall: true, accountSelfMatch: true },
+            );
+          },
+        },
+        {
+          text: t("call.newFaceEnroll", { defaultValue: "등록" }),
+          onPress: () => {
+
+            dispatchRm({ type: "CONFIRM_PROMPT" });
+            accountSelfMatchRef.current = false;
+            console.log(`[Call][face] 등록 → 카메라 스캔 (accountSelfMatch=false)`);
+            (navigation as unknown as { navigate: (name: string, params: object) => void }).navigate(
+              "PreCallFaceEnroll",
+              { cloneId, name: paramName, image: paramImage, midCall: true, accountSelfMatch: false },
             );
           },
         },
