@@ -178,13 +178,36 @@ v_0bc486.get("/inventory", v_6690d9, async (v_3f4e2e) => {
   const v_dbebe7 = await v_0edc13(v_3f4e2e.env);
   const v_6413c7 = new Map(v_dbebe7.map((v_206b88) => [v_206b88.id, v_206b88]));
 
+  const v_e7225f = await v_3f4e2e.env.DB
+    .prepare(
+      `SELECT gift_id,
+              SUM(xrun_price_snapshot * count_remaining) AS xrun_sum,
+              SUM(count_remaining)                       AS qty_sum
+         FROM user_gift_lots
+        WHERE user_id = ? AND count_remaining > 0
+        GROUP BY gift_id`,
+    )
+    .bind(v_43e90c)
+    .all<{ gift_id: string; xrun_sum: number; qty_sum: number }>();
+  const v_1c8404 = new Map<string, { xrunSum: number; qtySum: number }>();
+  for (const v_1614db of v_e7225f.results ?? []) {
+    v_1c8404.set(v_1614db.gift_id, { xrunSum: Number(v_1614db.xrun_sum) || 0, qtySum: Number(v_1614db.qty_sum) || 0 });
+  }
+
   const v_4622b9 = (v_18b8bf.results ?? []).map((v_cb35cb) => {
     const v_ab4c96 = v_6413c7.get(v_cb35cb.gift_id);
+    const v_41d9f0 = v_1c8404.get(v_cb35cb.gift_id);
 
-    const v_4547b1 =
-      v_ab4c96 && typeof v_ab4c96.xrunPrice === "number" && v_ab4c96.xrunPrice > 0
-        ? v_ab4c96.xrunPrice * 60
-        : v_ab4c96?.price ?? 0;
+    const v_6e938a = v_41d9f0 && v_41d9f0.qtySum > 0
+      ? v_41d9f0.xrunSum / v_41d9f0.qtySum
+      : (typeof v_ab4c96?.xrunPrice === "number" && v_ab4c96.xrunPrice > 0 ? v_ab4c96.xrunPrice : 0);
+    const v_4547b1 = v_6e938a > 0
+      ? v_6e938a * 60
+      : v_ab4c96?.price ?? 0;
+
+    const v_a5d58a = v_41d9f0 && v_41d9f0.qtySum > 0
+      ? v_41d9f0.xrunSum * 60
+      : v_4547b1 * v_cb35cb.count;
     return {
       giftId: v_cb35cb.gift_id,
       name: v_ab4c96?.name ?? v_cb35cb.gift_id,
@@ -193,7 +216,7 @@ v_0bc486.get("/inventory", v_6690d9, async (v_3f4e2e) => {
       xrunPerItem: v_4547b1,       
       count: v_cb35cb.count,
       totalReceived: v_cb35cb.total_received,
-      xrunTotal: v_4547b1 * v_cb35cb.count,  
+      xrunTotal: v_a5d58a,          
     };
   });
 
