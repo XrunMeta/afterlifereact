@@ -1814,6 +1814,9 @@ const v_dcf9cd = v_1f4ea7.object({
 
   ttsOutput: v_1f4ea7.enum(["server_stream", "local_play", "server_upload"]).optional(),
 
+  voicePresetId: v_1f4ea7.number().int().positive().nullable().optional(),
+  voiceCloneJobId: v_1f4ea7.string().min(1).max(200).nullable().optional(),
+
   name: v_1f4ea7.string().min(1).max(80).optional(),
   username: v_ef50a7.optional(),
   description: v_1f4ea7.string().max(2000).nullable().optional(),
@@ -1908,6 +1911,17 @@ v_b7f2b4.patch("/oth-path", v_d3c85b, async (v_3f4e2e) => {
     v_75ae3e.push(`tts_output = ?`);
     v_925171.push(v_4d33b2.ttsOutput);
     v_f73a2d.push("ttsOutput");
+  }
+
+  if (v_4d33b2.voicePresetId !== undefined) {
+    v_75ae3e.push(`voice_preset_id = ?`);
+    v_925171.push(v_4d33b2.voicePresetId);
+    v_f73a2d.push("voicePresetId");
+  }
+  if (v_4d33b2.voiceCloneJobId !== undefined) {
+    v_75ae3e.push(`voice_clone_job_id = ?`);
+    v_925171.push(v_4d33b2.voiceCloneJobId);
+    v_f73a2d.push("voiceCloneJobId");
   }
 
   if (v_4d33b2.name !== undefined) {
