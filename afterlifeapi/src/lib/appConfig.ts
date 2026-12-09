@@ -177,6 +177,45 @@ export async function v_9459da(env: v_273a0c, v_4622b9): Promise<void> {
     .run();
 }
 
+const v_7ed233 = "gift.share_ratio";
+export interface GiftShareRatio { uploader: number; viewer: number; }
+export const v_6fa355 = { uploader: 2, viewer: 8 };
+
+function v_604c71(v_479f05): GiftShareRatio {
+  if (!v_479f05 || typeof v_479f05 !== "object") return v_6fa355;
+  const v_ceb55a = Number((v_479f05 as { uploader?: unknown }).uploader);
+  const v_81e2ef = Number((v_479f05 as { viewer?: unknown }).viewer);
+  const v_bf4cb6 = Number.isFinite(v_ceb55a) && v_ceb55a >= 0 && v_ceb55a <= 100;
+  const v_b6f1fa = Number.isFinite(v_81e2ef) && v_81e2ef >= 0 && v_81e2ef <= 100;
+  if (!v_bf4cb6 || !v_b6f1fa) return v_6fa355;
+  if (v_ceb55a + v_81e2ef === 0) return v_6fa355;
+  return { uploader: Math.floor(v_ceb55a), viewer: Math.floor(v_81e2ef) };
+}
+
+export async function v_23c091(env: v_273a0c): Promise<GiftShareRatio> {
+  try {
+    const v_3ac7e7 = await v_c9c489.DB
+      .prepare(`SELECT value FROM app_config WHERE key = ? LIMIT 1`)
+      .bind(v_7ed233)
+      .first<{ value: string }>();
+    if (!v_3ac7e7?.value) return v_6fa355;
+    return v_604c71(JSON.parse(v_3ac7e7.value));
+  } catch {
+    return v_6fa355;
+  }
+}
+
+export async function v_cd64c0(env: v_273a0c, v_80396f): Promise<void> {
+  const v_76a373 = v_604c71(v_80396f);
+  await v_c9c489.DB
+    .prepare(
+      `INSERT INTO app_config (key, value, updated_at) VALUES (?, ?, unixepoch())
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = unixepoch()`,
+    )
+    .bind(v_7ed233, JSON.stringify(v_76a373))
+    .run();
+}
+
 export async function v_e35611(env: v_273a0c): Promise<string> {
   const v_479f05 = await v_399bbb(v_c9c489);
   if (!v_479f05) return "";
