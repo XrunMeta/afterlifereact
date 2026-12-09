@@ -38,6 +38,9 @@ import {
   v_866cbe,
   v_267b1e,
   v_1e6592,
+  v_23c091,
+  v_cd64c0,
+  type v_28a75b,
   v_52acfb,
   v_b61290,
   v_f88fcd,
@@ -300,6 +303,23 @@ v_b7f2b4.patch("/config/gift-exchange", v_c0a297, async (v_3f4e2e) => {
     };
   }
   return v_3f4e2e.json(await v_1e6592(v_3f4e2e.env, v_17dc8a));
+});
+
+const v_249c06 = v_1f4ea7.object({
+  uploader: v_1f4ea7.number().int().min(1).max(100),
+  viewer: v_1f4ea7.number().int().min(1).max(100),
+});
+v_b7f2b4.get("/afterlife/gift-share-ratio", v_d3c85b, async (v_3f4e2e) => {
+  return v_3f4e2e.json(await v_23c091(v_3f4e2e.env));
+});
+v_b7f2b4.put("/afterlife/gift-share-ratio", v_d3c85b, async (v_3f4e2e) => {
+  const v_148ff6 = await v_4c95c2(v_3f4e2e, v_249c06);
+  const next: v_28a75b = { uploader: v_148ff6.uploader, viewer: v_148ff6.viewer };
+  try {
+    return v_3f4e2e.json(await v_cd64c0(v_3f4e2e.env, v_a448ad));
+  } catch (v_9e86fd) {
+    throw new v_3ebe58("VALIDATION_FAILED", (v_9e86fd as Error).message);
+  }
 });
 
 v_b7f2b4.get("/config/gift-catalog", v_c0a297, async (v_3f4e2e) => {
