@@ -5,6 +5,7 @@ import { v_1df298, v_c9c489 } from "lwkoweqmjbnvjqw";
 import { v_b2eae5 } from "../src/lib/jwt";
 import { v_dbed3e, v_a8d2cc } from "../src/lib/faceVectors";
 import { v_929ead, v_003ee1 } from "../src/lib/cloneFaceScope";
+import { v_9c55e0, v_c74d52 } from "../src/lib/faceFingerprint";
 
 const v_a1651b = () => v_c9c489.DB as unknown as D1Database;
 
@@ -46,8 +47,13 @@ async function v_86c39f(v_43e90c): Promise<string> {
 
 async function v_a09be7(v_43e90c, v_6e0fd3, v_ca1ec5, v_f9a45c) {
   const v_f8758e = crypto.randomUUID();
+  let v_5885b8 = v_f9a45c;
+  if (v_f9a45c.length === 128) {
+    const v_517c4e = v_9c55e0((v_c9c489 as { ALE_KEK: string }).ALE_KEK);
+    v_5885b8 = v_c74d52(v_f9a45c, v_517c4e);
+  }
   await v_a8d2cc(v_c9c489 as unknown as { FACE_VECTORS?: VectorizeIndex; ENVIRONMENT?: string }).insert([
-    { id: v_f8758e, values: v_f9a45c, namespace: v_929ead(v_43e90c, v_6e0fd3), metadata: { personId: String(v_ca1ec5) } },
+    { id: v_f8758e, values: v_5885b8, namespace: v_929ead(v_43e90c, v_6e0fd3), metadata: { personId: String(v_ca1ec5) } },
   ]);
   await v_a1651b()
     .prepare(
