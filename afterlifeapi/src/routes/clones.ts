@@ -14,7 +14,7 @@ import {
   v_8e9814,
 } from "../lib/createCloneService";
 import { v_e0041f, v_cfdcb0 } from "../lib/similarity";
-import { v_e35611, v_23c091 } from "../lib/appConfig";
+import { v_e35611 } from "../lib/appConfig";
 import {
   v_74c502,
   v_a9ae28,
@@ -1498,25 +1498,20 @@ v_f891e6.post("/:id/gift", v_6690d9, async (v_3f4e2e) => {
   const v_ed9f44 = !!v_257b90?.xrun_member_id;
 
   const v_c83285 = v_d548ed(v_eddf67.email) ? v_8e9814 : v_4d33b2.amount;
-  const v_80396f = await v_23c091(v_3f4e2e.env);
-  const v_9f8204 = v_80396f.uploader + v_80396f.viewer;
-  const v_7dc501 = (v_f4e98d) => Math.round(v_f4e98d * 1_000_000) / 1_000_000;
-
-  const v_77e232 = v_ed9f44
-    ? v_7dc501((v_c83285 * v_80396f.uploader) / v_9f8204)
+  const v_22c1da = v_ed9f44
+    ? Math.round(v_c83285 * 0.6 * 1_000_000) / 1_000_000
+    : v_c83285;
+  const v_1d6a30 = v_ed9f44
+    ? Math.round(v_c83285 * 0.4 * 1_000_000) / 1_000_000
     : 0;
-
-  const v_77007c = v_7dc501((v_c83285 * v_80396f.viewer) / v_9f8204);
-
-  const v_22c1da = v_7dc501(v_c83285 - v_77e232 - v_77007c);
 
   const v_f5353f = await v_3f4e2e.env.DB
     .prepare(
       `INSERT INTO gift_logs
          (sender_user_id, clone_id, owner_user_id, gift_id, gift_name,
-          total_amount, company_amount, owner_amount, viewer_amount,
+          total_amount, company_amount, owner_amount,
           company_address, owner_address, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
     )
     .bind(
       v_f7e120,
@@ -1526,8 +1521,7 @@ v_f891e6.post("/:id/gift", v_6690d9, async (v_3f4e2e) => {
       v_4d33b2.giftName,
       v_c83285,
       v_22c1da,
-      v_77e232,
-      v_77007c,
+      v_1d6a30,
       v_72b02d,
 
       v_257b90?.xrun_wallet ?? null,
@@ -1535,21 +1529,12 @@ v_f891e6.post("/:id/gift", v_6690d9, async (v_3f4e2e) => {
     .run();
   const v_7a7843 = Number(v_f5353f.meta.last_row_id);
 
-  type Recipient = { toAddress?: string; toMember?: number; amount: string };
-  const v_69d950 = [];
-  if (v_22c1da > 0) {
-    v_69d950.push({ toAddress: v_72b02d, amount: String(v_22c1da) });
-  }
-  if (v_77e232 > 0 && v_ed9f44 && v_257b90?.xrun_member_id) {
-    v_69d950.push({ toMember: v_257b90.xrun_member_id, amount: String(v_77e232) });
-  }
-  if (v_77007c > 0 && v_eddf67.xrun_member_id) {
-
-    v_69d950.push({ toMember: v_eddf67.xrun_member_id, amount: String(v_77007c) });
-  }
-  if (v_69d950.length === 0) {
-    throw new v_3ebe58("VALIDATION_FAILED", "분배 금액이 없어요.");
-  }
+  const v_69d950 = v_ed9f44
+    ? [
+        { toAddress: v_72b02d, amount: String(v_22c1da) },
+        { toMember: v_257b90!.xrun_member_id!, amount: String(v_1d6a30) },
+      ]
+    : [{ toAddress: v_72b02d, amount: String(v_22c1da) }];
   const v_38fb16 = await v_7a6fc0(v_3f4e2e.env, {
     fromMember: v_eddf67.xrun_member_id,
     recipients: v_69d950,
@@ -1595,37 +1580,12 @@ v_f891e6.post("/:id/gift", v_6690d9, async (v_3f4e2e) => {
   }
 
   const v_e58fdc = v_72b02d.toLowerCase();
-  const v_8bedfb = new Set<number>();
-  let companyTx: typeof v_38fb16.txs[number] | undefined;
-  v_38fb16.txs.forEach((v_8d41d7, v_ebec57) => {
-    if (v_2cc4d6) return;
-    if (v_8d41d7.toAddress.toLowerCase() === v_e58fdc) {
-      v_2cc4d6 = v_8d41d7;
-      v_8bedfb.add(v_ebec57);
-    }
-  });
-  let uploaderTx: typeof v_38fb16.txs[number] | undefined;
-  let viewerTx: typeof v_38fb16.txs[number] | undefined;
-  if (v_77e232 > 0) {
-    const v_5f5d6d = String(v_77e232);
-    const v_31a0fa = v_38fb16.txs.findIndex((v_8d41d7, v_ebec57) => !v_8bedfb.has(v_ebec57) && v_8d41d7.amount === v_5f5d6d);
-    if (v_31a0fa >= 0) {
-      v_7e3927 = v_38fb16.txs[v_31a0fa];
-      v_8bedfb.add(v_31a0fa);
-    }
-  }
-  if (v_77007c > 0) {
-    const v_5f5d6d = String(v_77007c);
-    const v_31a0fa = v_38fb16.txs.findIndex((v_8d41d7, v_ebec57) => !v_8bedfb.has(v_ebec57) && v_8d41d7.amount === v_5f5d6d);
-    if (v_31a0fa >= 0) {
-      v_d9b709 = v_38fb16.txs[v_31a0fa];
-      v_8bedfb.add(v_31a0fa);
-    }
-  }
+  const v_2cc4d6 = v_38fb16.txs.find((v_8d41d7) => v_8d41d7.toAddress.toLowerCase() === v_e58fdc);
+  const v_ed8237 = v_38fb16.txs.find((v_8d41d7) => v_8d41d7.toAddress.toLowerCase() !== v_e58fdc);
   console.log(
     `[gift] xrun txs:`,
-    v_38fb16.txs.map((v_8d41d7) => `${v_8d41d7.toAddress}=${(v_8d41d7.txHash ?? "").slice(0, 12)}@${v_8d41d7.amount}`).join(" | "),
-    `companyMatch=${!!v_2cc4d6} uploaderMatch=${!!v_7e3927} viewerMatch=${!!v_d9b709} newBalance=${v_38fb16.newBalance}`,
+    v_38fb16.txs.map((v_8d41d7) => `${v_8d41d7.toAddress}=${(v_8d41d7.txHash ?? "").slice(0, 12)}`).join(" | "),
+    `companyMatch=${!!v_2cc4d6} ownerMatch=${!!v_ed8237} newBalance=${v_38fb16.newBalance}`,
   );
   await v_3f4e2e.env.DB
     .prepare(
@@ -1633,16 +1593,14 @@ v_f891e6.post("/:id/gift", v_6690d9, async (v_3f4e2e) => {
           SET status = 'sent',
               tx_company = ?,
               tx_owner = ?,
-              tx_viewer = ?,
               owner_address = COALESCE(?, owner_address),
               completed_at = CURRENT_TIMESTAMP
         WHERE id = ?`,
     )
     .bind(
       v_2cc4d6?.txHash ?? null,
-      v_7e3927?.txHash ?? null,
-      v_d9b709?.txHash ?? null,
-      v_7e3927?.toAddress ?? null, 
+      v_ed8237?.txHash ?? null,
+      v_ed8237?.toAddress ?? null, 
       v_7a7843,
     )
     .run();
@@ -1661,9 +1619,9 @@ v_f891e6.post("/:id/gift", v_6690d9, async (v_3f4e2e) => {
   await v_80a022(v_3f4e2e.env, "clone_gift", {
     actorId: v_f7e120,
     cloneId: v_6e0fd3,
-    extraBody: `${v_4d33b2.giftName} 선물 (+${v_77e232} XRUN)`,
+    extraBody: `${v_4d33b2.giftName} 선물 (+${v_1d6a30} XRUN)`,
     giftName: v_4d33b2.giftName,
-    giftAmount: v_77e232,
+    giftAmount: v_1d6a30,
   });
 
   try {
@@ -1691,13 +1649,9 @@ v_f891e6.post("/:id/gift", v_6690d9, async (v_3f4e2e) => {
       giftName: v_4d33b2.giftName,
       total: v_c83285,
       companyAmount: v_22c1da,
-
-      ownerAmount: v_77e232,
-      uploaderAmount: v_77e232,
-      viewerAmount: v_77007c,
+      ownerAmount: v_1d6a30,
       txCompany: v_2cc4d6?.txHash ?? null,
-      txOwner: v_7e3927?.txHash ?? null,
-      txViewer: v_d9b709?.txHash ?? null,
+      txOwner: v_ed8237?.txHash ?? null,
       newBalance: v_38fb16.newBalance,
     },
   });

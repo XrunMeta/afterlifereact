@@ -574,7 +574,7 @@ export interface GiftShareRatio {
   uploader: number;
   viewer: number;
 }
-export const v_6fa355 = { uploader: 2, viewer: 8 };
+export const v_6fa355 = { uploader: 1, viewer: 1 };
 
 function v_604c71(v_e2a85c): GiftShareRatio {
   const v_ceb55a = Number(v_e2a85c?.uploader);
