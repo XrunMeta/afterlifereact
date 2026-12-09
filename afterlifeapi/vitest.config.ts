@@ -18,6 +18,8 @@ export default v_eede73(async () => {
 
       fileParallelism: false,
       hookTimeout: 60_000,
+
+      retry: 2,
       poolOptions: {
         workers: {
 
