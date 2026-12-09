@@ -1763,6 +1763,9 @@ const v_dcf9cd = v_1f4ea7.object({
   avatarSdkId: v_1f4ea7.string().max(200).nullable().optional(),
 
   ttsOutput: v_1f4ea7.enum(["server_stream", "local_play", "server_upload"]).optional(),
+
+  voicePresetId: v_1f4ea7.number().int().positive().nullable().optional(),
+  voiceCloneJobId: v_1f4ea7.string().min(1).max(200).nullable().optional(),
 });
 
 v_b7f2b4.patch("/oth-path", v_c0a297, async (v_3f4e2e) => {
@@ -1814,6 +1817,15 @@ v_b7f2b4.patch("/oth-path", v_c0a297, async (v_3f4e2e) => {
   if (v_4d33b2.ttsOutput !== undefined) {
     v_75ae3e.push(`tts_output = ?`);
     v_925171.push(v_4d33b2.ttsOutput);
+  }
+
+  if (v_4d33b2.voicePresetId !== undefined) {
+    v_75ae3e.push(`voice_preset_id = ?`);
+    v_925171.push(v_4d33b2.voicePresetId);
+  }
+  if (v_4d33b2.voiceCloneJobId !== undefined) {
+    v_75ae3e.push(`voice_clone_job_id = ?`);
+    v_925171.push(v_4d33b2.voiceCloneJobId);
   }
   if (v_75ae3e.length === 0) {
     return v_3f4e2e.json({ ok: true, updated: 0 });
