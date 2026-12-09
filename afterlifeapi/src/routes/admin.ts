@@ -34,6 +34,8 @@ import {
   v_0edc13,
   v_8d6dec,
   v_9459da,
+  v_23c091,
+  v_cd64c0,
   v_705aa5,
   v_866cbe,
   v_267b1e,
@@ -371,6 +373,30 @@ v_b7f2b4.patch("/config/gift-catalog", v_c0a297, async (v_3f4e2e) => {
   }
   await v_9459da(v_3f4e2e.env, v_76a373);
   return v_3f4e2e.json({ ok: true, items: v_76a373 });
+});
+
+v_b7f2b4.get("/config/gift-share-ratio", v_c0a297, async (v_3f4e2e) => {
+  const v_80396f = await v_23c091(v_3f4e2e.env);
+  return v_3f4e2e.json({ ratio: v_80396f });
+});
+v_b7f2b4.put("/config/gift-share-ratio", v_d3c85b, async (v_3f4e2e) => {
+  const v_4d33b2 = await v_3f4e2e.req.json<{ uploader?: unknown; viewer?: unknown }>().catch(
+    () => ({} as { uploader?: unknown; viewer?: unknown }),
+  );
+  const v_ceb55a = Number(v_4d33b2.uploader);
+  const v_81e2ef = Number(v_4d33b2.viewer);
+  if (!Number.isFinite(v_ceb55a) || v_ceb55a < 0 || v_ceb55a > 100) {
+    throw new v_3ebe58("VALIDATION_FAILED", "uploader 는 0~100 정수여야 해요.");
+  }
+  if (!Number.isFinite(v_81e2ef) || v_81e2ef < 0 || v_81e2ef > 100) {
+    throw new v_3ebe58("VALIDATION_FAILED", "viewer 는 0~100 정수여야 해요.");
+  }
+  if (v_ceb55a + v_81e2ef === 0) {
+    throw new v_3ebe58("VALIDATION_FAILED", "uploader + viewer 합이 0이면 안 돼요.");
+  }
+  const v_a448ad = { uploader: Math.floor(v_ceb55a), viewer: Math.floor(v_81e2ef) };
+  await v_cd64c0(v_3f4e2e.env, v_a448ad);
+  return v_3f4e2e.json({ ok: true, ratio: v_a448ad });
 });
 
 v_b7f2b4.get("/call-sessions", v_c0a297, async (v_3f4e2e) => {
