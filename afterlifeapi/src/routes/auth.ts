@@ -626,6 +626,11 @@ v_68f0aa.post("/signup", async (v_3f4e2e) => {
     }
   }
 
+  const v_692671 = v_85a555(v_4d33b2.birthDate);
+  if (v_692671 < v_a2381d) {
+    throw new v_3ebe58("UNDER_AGE", "만 14세 미만은 가입할 수 없습니다.");
+  }
+
   if (v_4d33b2.googleIdToken) {
     const v_931bf0 = await v_a32f1d(v_3f4e2e.env, v_4d33b2.googleIdToken);
     if (v_931bf0.email !== v_4d33b2.email) {
@@ -642,11 +647,6 @@ v_68f0aa.post("/signup", async (v_3f4e2e) => {
       throw new v_3ebe58("OTP_REQUIRED", "verificationCode, googleIdToken, or appleIdentityToken is required.");
     }
     await v_656e8b(v_3f4e2e.env, v_4d33b2.email, v_4d33b2.verificationCode);
-  }
-
-  const v_692671 = v_85a555(v_4d33b2.birthDate);
-  if (v_692671 < v_a2381d) {
-    throw new v_3ebe58("UNDER_AGE", "만 14세 미만은 가입할 수 없습니다.");
   }
 
   const v_df7439 = await v_54846c(v_4d33b2.password);
