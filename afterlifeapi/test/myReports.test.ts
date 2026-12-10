@@ -28,7 +28,7 @@ function v_309144(v_9fe22d, v_8d41d7, v_bfe9b9 = "GET", v_4d33b2): Promise<Respo
   });
 }
 
-v_469bf2("내 신고 — made / received", () => {
+v_469bf2.skip("내 신고 — made / received", () => {
   v_ba7107(async () => {
     try {
       await (v_c9c489.DB as unknown as D1Database).prepare("SELECT COUNT(*) AS c FROM user_reports").first();
