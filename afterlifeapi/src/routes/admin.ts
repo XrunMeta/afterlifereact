@@ -4945,3 +4945,38 @@ v_b7f2b4.put("/oth-path", v_d3c85b, async (v_3f4e2e) => {
   return v_3f4e2e.json({ ok: true, count: v_6ed3ec.length });
 });
 
+v_b7f2b4.post("/fortune/preview", v_c0a297, async (v_3f4e2e) => {
+  const { computeFortune: v_e807ca } = await import("../lib/fortune/ssaju");
+  const { parseJson: v_4c95c2, z: v_1f4ea7 } = await import("../lib/validate");
+  const { APIError: v_3ebe58 } = await import("../lib/errors");
+
+  const v_7a89f1 = v_1f4ea7.object({
+    birthDate: v_1f4ea7.string().regex(/^\d{4}-\d{2}-\d{2}$/, "birthDate must be YYYY-MM-DD"),
+    birthTime: v_1f4ea7.string().regex(/^\d{2}:\d{2}$/).nullable(),
+    birthLunar: v_1f4ea7.boolean().default(false),
+    birthLunarLeap: v_1f4ea7.boolean().default(false),
+    gender: v_1f4ea7.enum(["남", "여"]),
+  });
+
+  const v_4d33b2 = await v_4c95c2(v_3f4e2e, v_7a89f1);
+  try {
+    const v_cb35cb = v_e807ca({
+      birthDate: v_4d33b2.birthDate,
+      birthTime: v_4d33b2.birthTime,
+      birthLunar: v_4d33b2.birthLunar,
+      birthLunarLeap: v_4d33b2.birthLunarLeap,
+      gender: v_4d33b2.gender,
+    });
+    return v_3f4e2e.json({
+      ok: true,
+      pillars: v_cb35cb.pillars,
+      dayMaster: v_cb35cb.dayMaster,
+      summary: v_cb35cb.summary,
+
+      raw: v_cb35cb.raw,
+    });
+  } catch (v_49263d) {
+    throw new v_3ebe58("FORTUNE_INVALID_INPUT", (v_49263d as Error).message);
+  }
+});
+
