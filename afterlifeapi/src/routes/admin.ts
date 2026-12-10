@@ -56,6 +56,8 @@ import {
   v_bcea4f,
   v_882bd5,
   v_8bd547,
+  v_55742d,
+  v_346461,
   type v_83f27d,
   type v_f56907,
   type v_eb1456,
@@ -238,6 +240,19 @@ v_b7f2b4.patch("/config/chat-model", v_c0a297, async (v_3f4e2e) => {
   const v_4d33b2 = (await v_3f4e2e.req.json().catch(() => ({}))) as { model?: unknown; models?: unknown };
   try {
     const v_01dcf5 = await v_8bd547(v_3f4e2e.env, { model: v_4d33b2.model, models: v_4d33b2.models });
+    return v_3f4e2e.json({ ok: true, ...v_01dcf5 });
+  } catch (v_49263d) {
+    throw new v_3ebe58("VALIDATION_FAILED", (v_49263d as Error)?.message ?? "invalid");
+  }
+});
+
+v_b7f2b4.get("/config/fortune-llm", v_c0a297, async (v_3f4e2e) => {
+  return v_3f4e2e.json(await v_55742d(v_3f4e2e.env));
+});
+v_b7f2b4.patch("/config/fortune-llm", v_c0a297, async (v_3f4e2e) => {
+  const v_4d33b2 = (await v_3f4e2e.req.json().catch(() => ({}))) as { model?: unknown; models?: unknown };
+  try {
+    const v_01dcf5 = await v_346461(v_3f4e2e.env, { model: v_4d33b2.model, models: v_4d33b2.models });
     return v_3f4e2e.json({ ok: true, ...v_01dcf5 });
   } catch (v_49263d) {
     throw new v_3ebe58("VALIDATION_FAILED", (v_49263d as Error)?.message ?? "invalid");
@@ -4947,6 +4962,7 @@ v_b7f2b4.put("/oth-path", v_d3c85b, async (v_3f4e2e) => {
 
 v_b7f2b4.post("/fortune/preview", v_c0a297, async (v_3f4e2e) => {
   const { computeFortune: v_e807ca } = await import("../lib/fortune/ssaju");
+  const { generateFortuneLlmReading: v_549bd7 } = await import("../lib/fortune/llmReading");
   const { parseJson: v_4c95c2, z: v_1f4ea7 } = await import("../lib/validate");
   const { APIError: v_3ebe58 } = await import("../lib/errors");
 
@@ -4956,6 +4972,8 @@ v_b7f2b4.post("/fortune/preview", v_c0a297, async (v_3f4e2e) => {
     birthLunar: v_1f4ea7.boolean().default(false),
     birthLunarLeap: v_1f4ea7.boolean().default(false),
     gender: v_1f4ea7.enum(["남", "여"]),
+
+    withLlm: v_1f4ea7.boolean().default(false),
   });
 
   const v_4d33b2 = await v_4c95c2(v_3f4e2e, v_7a89f1);
@@ -4967,6 +4985,7 @@ v_b7f2b4.post("/fortune/preview", v_c0a297, async (v_3f4e2e) => {
       birthLunarLeap: v_4d33b2.birthLunarLeap,
       gender: v_4d33b2.gender,
     });
+    const v_15a552 = v_4d33b2.withLlm ? await v_549bd7(v_3f4e2e.env, v_cb35cb) : null;
     return v_3f4e2e.json({
       ok: true,
       pillars: v_cb35cb.pillars,
@@ -4974,6 +4993,7 @@ v_b7f2b4.post("/fortune/preview", v_c0a297, async (v_3f4e2e) => {
       summary: v_cb35cb.summary,
 
       raw: v_cb35cb.raw,
+      llmReading: v_15a552,
     });
   } catch (v_49263d) {
     throw new v_3ebe58("FORTUNE_INVALID_INPUT", (v_49263d as Error).message);
