@@ -1,7 +1,7 @@
 
 
-export const v_d44420 = 9284;
-export const v_ee53a3 = "saju";
+export const v_d44420 = 9286;
+export const v_ee53a3 = "yeongyeongsa";
 export const v_a92bc5 = "연경사";
 
 export function v_ca540f(v_328259): boolean {

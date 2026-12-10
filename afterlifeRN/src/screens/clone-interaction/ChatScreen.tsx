@@ -67,6 +67,10 @@ import * as v_fba5a0 from "hfxxehldoiokdq";
 import { v_1c036d, v_d030b7 } from "../../components/common/ListStateViews";
 import { v_5401ae } from "../../testIDs";
 import { v_ca540f } from "../../fortune/fortuneClone";
+import {
+  v_6b26b7,
+  v_699aa7,
+} from "../../fortune/fortuneStorage";
 import { v_5183c2 } from "../../components/fortune/FortuneBirthSheet";
 import { v_1647bf } from "../../components/fortune/FortuneInputCard";
 import { v_5c949e } from "../../components/fortune/FortuneLetterCard";
@@ -117,6 +121,20 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
     "idle",
   );
   const [v_ccd8db, v_67818a] = v_5ab095<string | null>(null);
+
+  const v_0c6e19 = v_1ed7d9((v_fd5f43) => v_fd5f43.apiUser?.email ?? null);
+  v_c4deb2(() => {
+    if (!v_8f875a || !v_0c6e19) return;
+    let v_2008a4 = false;
+    v_6b26b7(v_0c6e19).then((v_39de0e) => {
+      if (v_2008a4 || !v_39de0e) return;
+      v_67818a(v_679993(v_39de0e));
+      v_ef7049("letter");
+    });
+    return () => {
+      v_2008a4 = true;
+    };
+  }, [v_8f875a, v_0c6e19]);
 
   const [v_bbda62, v_c31db7] = v_5ab095("");
 
@@ -665,6 +683,10 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
     v_67818a(v_b9f2b7);
     v_28a852(false);
     v_ef7049("submitted");
+
+    if (v_0c6e19) {
+      void v_699aa7(v_0c6e19, v_bbda62);
+    }
     setTimeout(() => {
       v_ef7049("letter");
       setTimeout(() => v_5ca6b8.current?.scrollToEnd({ animated: true }), 80);
