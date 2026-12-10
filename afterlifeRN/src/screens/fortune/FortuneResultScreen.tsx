@@ -20,12 +20,17 @@ const v_54f551 = 2;
 
 type Props = v_432191<v_8ad91b, "FortuneResult">;
 
-const v_b4347b = [
-  { label: "시", gan: "甲", zhi: "子" },
-  { label: "일", gan: "甲", zhi: "寅" },
-  { label: "월", gan: "戊", zhi: "辰" },
-  { label: "년", gan: "庚", zhi: "午" },
+const v_34e4bb = [
+  { label: "시", gan: "—", zhi: "—" },
+  { label: "일", gan: "—", zhi: "—" },
+  { label: "월", gan: "—", zhi: "—" },
+  { label: "년", gan: "—", zhi: "—" },
 ];
+
+function v_4a8f36(v_fd5f43): { gan: string; zhi: string } {
+  if (!v_fd5f43 || v_fd5f43.length < 2) return { gan: "—", zhi: "—" };
+  return { gan: v_fd5f43[0]!, zhi: v_fd5f43[1]! };
+}
 
 const v_428c80 = [
   { name: "木", count: 4, color: "#22C55E" },
@@ -95,7 +100,16 @@ function v_1e28d5({ n: v_f4e98d }: { n: number }) {
 
 export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Props) {
   const v_033e14 = v_e0068c();
-  const { summary: v_b9f2b7, showAd: v_d4d83b = true } = v_c7daf6.params;
+  const { summary: v_b9f2b7, showAd: v_d4d83b = true, pillars: v_809a6d, dayMaster: v_67113d } = v_c7daf6.params;
+
+  const v_8cb1cd = v_809a6d
+    ? [
+        { label: "시", ...v_4a8f36(v_809a6d.hour) },
+        { label: "일", ...v_4a8f36(v_809a6d.day) },
+        { label: "월", ...v_4a8f36(v_809a6d.month) },
+        { label: "년", ...v_4a8f36(v_809a6d.year) },
+      ]
+    : v_34e4bb;
   const [v_938ce9, v_114ce9] = v_5ab095(v_d4d83b ? v_54f551 : 0);
   const [v_e3a0b2, v_0c6188] = v_5ab095(!v_d4d83b);
   const v_105598 = v_e662ae(false);
@@ -196,18 +210,29 @@ export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Prop
         </View>
 
         <View style={v_d81136.card}>
-          <Text style={v_d81136.dayPillar}>푸른 호랑이 · 갑인(甲寅)</Text>
-          <Text style={v_d81136.dayTag}>제 길을 스스로 만드는 큰 나무</Text>
-          <Text style={v_d81136.dayBody}>
-            추진력과 주체성이 강한 일주입니다. 남이 정해 준 길보다, 스스로 낸
-            길에서 운이 살아납니다. (목업 문구)
-          </Text>
+          {v_809a6d && v_67113d ? (
+            <>
+              <Text style={v_d81136.dayPillar}>일주 {v_809a6d.day}</Text>
+              <Text style={v_d81136.dayTag}>일간 {v_67113d}</Text>
+              <Text style={v_d81136.dayBody}>
+                풀이는 추후 업데이트됩니다. (Phase 2 LLM 풀이 작업 중)
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={v_d81136.dayPillar}>일주 정보 없음</Text>
+              <Text style={v_d81136.dayTag}>—</Text>
+              <Text style={v_d81136.dayBody}>
+                사주 계산을 불러오지 못했습니다. 네트워크 확인 후 다시 시도해 주세요.
+              </Text>
+            </>
+          )}
         </View>
 
         <View style={v_d81136.card}>
           <Text style={v_d81136.sectionTitle}>사주 여덟 글자</Text>
           <View style={v_d81136.pillarRow}>
-            {v_b4347b.map((v_e2a85c) => (
+            {v_8cb1cd.map((v_e2a85c) => (
               <View key={v_e2a85c.label} style={v_d81136.pillarCol}>
                 <Text style={v_d81136.pillarLabel}>{v_e2a85c.label}</Text>
                 <Text style={v_d81136.pillarGan}>{v_e2a85c.gan}</Text>
