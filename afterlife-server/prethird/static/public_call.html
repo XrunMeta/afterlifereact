@@ -162,18 +162,28 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
 
+<script src="afterlife-call.js"></script>
 <script>
 (() => {
   "use strict";
 
+  const PUBLIC_TOKEN = "__PUBLIC_CALL_TOKEN__";
   const INFO_URL = new URL("info", location.href).toString();
   const FACE_URL = new URL("face", location.href).toString();
   const OFFER_URL = new URL("../offer", location.href).toString();
   const CALL_CONFIG_URL = "https://edge-alt.example.invalid/oth-path";
-  const DEFAULT_ICE = [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.google.com:19302" }];
   const SILENCE_MS = 1500;        
   const ECHO_TAIL_MS = 900;       
   const GREET_FALLBACK_MS = 9000; 
+
+  function authHeaders(json) {
+    const h = {};
+    if (json) h["Content-Type"] = "application/json";
+    if (PUBLIC_TOKEN && PUBLIC_TOKEN.indexOf("PUBLIC_CALL_TOKEN") < 0) {
+      h.Authorization = "Bearer " + PUBLIC_TOKEN;
+    }
+    return h;
+  }
 
   const $ = (id) => document.getElementById(id);
   const screens = { home: $("home"), dialing: $("dialing"), call: $("call") };
@@ -189,7 +199,7 @@
 
   async function loadInfo() {
     try {
-      const r = await fetch(INFO_URL, { cache: "no-store" });
+      const r = await fetch(INFO_URL, { cache: "no-store", headers: authHeaders(false) });
       const j = await r.json();
       if (!r.ok || !j.enabled) throw new Error("disabled");
       info = j;
@@ -271,20 +281,8 @@
 
   let call = null; 
 
-  async function iceServers() {
-    try {
-      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 2500);
-      const r = await fetch(CALL_CONFIG_URL, { signal: ctl.signal });
-      const j = await r.json();
-      if (Array.isArray(j.iceServers) && j.iceServers.length) return j.iceServers;
-    } catch (_) {}
-    return DEFAULT_ICE;
-  }
-
   function dcSend(obj) {
-    if (call && call.dc && call.dc.readyState === "open") {
-      try { call.dc.send(JSON.stringify(obj)); return true; } catch (_) {}
-    }
+    if (call && call.handle) return call.handle.send(obj);
     return false;
   }
   function sendSay(text) {
@@ -318,11 +316,10 @@
     tick(); call.timer = setInterval(tick, 1000);
   }
 
-  function onDcMessage(ev) {
-    let m; try { m = JSON.parse(ev.data); } catch (_) { return; }
-    if (!call) return;
+  function onCallEvent(me, m) {
+    if (call !== me || !m) return;
     if (m.type === "speech_start") {
-      call.cloneSpeaking = true; clearTimeout(call.resumeTimer);
+      me.cloneSpeaking = true; clearTimeout(me.resumeTimer);
       stopRec(); canSpeakUpdate(); enterCallScreen();
     } else if (m.type === "speech_end") {
       const remain = typeof m.remaining_ms === "number" && m.remaining_ms >= 0 ? Math.min(m.remaining_ms, 15000) : 0;
@@ -330,7 +327,20 @@
       resumeListening(remain + ECHO_TAIL_MS);
     } else if (m.type === "public_time_up") {
       endCall(`체험 통화는 ${Math.round((m.max_sec || info.maxSec || 300) / 60)}분까지예요.\n다시 걸면 이어서 이야기할 수 있어요.`);
+    } else if (m.type === "pc") {
+      const pc = me.handle && me.handle.pc;
+      if (m.state === "failed") endCall("연결에 실패했어요.\n잠시 후 다시 시도해 주세요.");
+      else if (m.state === "closed") endCall("통화가 종료됐어요.");
+      else if (m.state === "disconnected") {
+        setTimeout(() => { if (call === me && pc && pc.connectionState !== "connected") endCall("통화가 끊겼어요."); }, 5000);
+      }
     }
+  }
+
+  function offerFailMessage(code) {
+    if (code === "busy") return "지금은 통화 중인 분이 많아요.\n잠시 후 다시 시도해 주세요.";
+    if (code === "rate_limited") return "체험 통화 횟수를 다 썼어요.\n한 시간 뒤에 다시 걸어주세요.";
+    return "지금은 연결이 어려워요.\n잠시 후 다시 시도해 주세요.";
   }
 
   async function startCall() {
@@ -338,65 +348,33 @@
     $("callBtn").disabled = true;
     $("dSub").textContent = "전화 거는 중...";
     show("dialing");
-    call = { seq: 0, connected: false, cloneSpeaking: true, inCall: false };
+    call = { seq: 0, connected: false, cloneSpeaking: true, inCall: false, handle: null };
     const me = call;
     wantListen = true;
 
     if (SpeechRec) { try { rec = makeRec(); rec.start(); setTimeout(() => { if (call === me && call.cloneSpeaking) stopRec(); }, 300); } catch (_) {} }
 
     try {
-      const pc = new RTCPeerConnection({ iceServers: await iceServers() });
-      me.pc = pc;
-      const dc = pc.createDataChannel("say");
-      me.dc = dc;
-      dc.onmessage = onDcMessage;
-      dc.onopen = () => {
-        if (call !== me) return;
-        me.connected = true;
-        dcSend({ type: "greet", seq: ++me.seq });
-        me.greetTimer = setTimeout(() => { if (call === me) { enterCallScreen(); resumeListening(0); } }, GREET_FALLBACK_MS);
-      };
-      pc.addTransceiver("video", { direction: "recvonly" });
-      pc.addTransceiver("audio", { direction: "recvonly" });
-      pc.ontrack = (e) => {
-        const v = $("remote");
-        if (v.srcObject !== e.streams[0]) { v.srcObject = e.streams[0]; v.play().catch(() => {}); }
-      };
-      pc.onconnectionstatechange = () => {
-        if (call !== me) return;
-        const st = pc.connectionState;
-        if (st === "failed") endCall("연결에 실패했어요.\n잠시 후 다시 시도해 주세요.");
-        else if (st === "closed" || st === "disconnected") {
-
-          if (st === "closed") endCall("통화가 종료됐어요.");
-          else setTimeout(() => { if (call === me && pc.connectionState !== "connected") endCall("통화가 끊겼어요."); }, 5000);
-        }
-      };
-
-      await pc.setLocalDescription(await pc.createOffer());
-
-      await new Promise((res) => {
-        if (pc.iceGatheringState === "complete") return res();
-        const t = setTimeout(res, 3000);
-        pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); res(); } });
+      const handle = await AfterlifeCall.start({
+        token: PUBLIC_TOKEN,
+        videoEl: $("remote"),
+        offerUrl: OFFER_URL,
+        iceUrl: CALL_CONFIG_URL,
+        lang: "ko",
+        isActive: () => call === me,
+        onEvent: (m) => onCallEvent(me, m),
+        onOpen: (h) => {
+          if (call !== me) return;
+          me.handle = h;
+          me.connected = true;
+          h.send({ type: "greet", seq: ++me.seq });
+          me.greetTimer = setTimeout(() => { if (call === me) { enterCallScreen(); resumeListening(0); } }, GREET_FALLBACK_MS);
+        },
       });
-      if (call !== me) return;
-      const resp = await fetch(OFFER_URL, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "offer", sdp: pc.localDescription.sdp, public: true, user_lang: "ko" }),
-      });
-      if (call !== me) return;
-      if (!resp.ok) {
-        let code = ""; try { code = (await resp.json()).error || ""; } catch (_) {}
-        const msg = code === "busy" ? "지금은 통화 중인 분이 많아요.\n잠시 후 다시 시도해 주세요."
-          : code === "rate_limited" ? "체험 통화 횟수를 다 썼어요.\n한 시간 뒤에 다시 걸어주세요."
-          : "지금은 연결이 어려워요.\n잠시 후 다시 시도해 주세요.";
-        return endCall(msg);
-      }
-      const ans = await resp.json();
-      await pc.setRemoteDescription({ type: ans.type, sdp: ans.sdp });
+      if (call !== me) { handle.close(); return; }
+      me.handle = handle;
     } catch (e) {
-      if (call === me) endCall("연결에 실패했어요.\n잠시 후 다시 시도해 주세요.");
+      if (call === me) endCall(e && e.code ? offerFailMessage(e.code) : "연결에 실패했어요.\n잠시 후 다시 시도해 주세요.");
     }
   }
 
@@ -405,8 +383,8 @@
     const c = call; call = null;
     wantListen = false; stopRec();
     clearInterval(c.timer); clearTimeout(c.resumeTimer); clearTimeout(c.greetTimer);
-    try { if (c.dc && c.dc.readyState === "open") c.dc.send(JSON.stringify({ type: "hangup" })); } catch (_) {}
-    try { c.pc && c.pc.close(); } catch (_) {}
+    try { if (c.handle) c.handle.send({ type: "hangup" }); } catch (_) {}
+    try { c.handle && c.handle.close(); } catch (_) {}
     const v = $("remote"); try { v.pause(); } catch (_) {} v.srcObject = null;
   }
 
