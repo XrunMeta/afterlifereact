@@ -4,3 +4,4 @@ __pycache__/
 *.wav
 outputs/
 .pytest_cache/
+public-api-keys.json

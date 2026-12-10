@@ -110,3 +110,10 @@ class SessionManager:
     def count_public(self) -> int:
         """공개 웹 통화 세션 수 — 동시 접속 상한 판정용."""
         return sum(1 for s in self._sessions.values() if getattr(s, "is_public", False))
+
+    def count_public_key(self, key_id: str) -> int:
+        """같은 API 키가 연 공개 통화 수."""
+        return sum(
+            1 for s in self._sessions.values()
+            if getattr(s, "is_public", False) and getattr(s, "public_key_id", None) == key_id
+        )
