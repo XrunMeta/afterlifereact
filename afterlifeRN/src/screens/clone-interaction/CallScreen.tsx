@@ -30,6 +30,7 @@ import {
   type AdCadence,
 } from "./afl971Ad";
 import { reportCallAdDiag } from "../../lib/pangle";
+import { FORTUNE_CLONE_ID } from "../../fortune/fortuneClone";
 import * as ScreenCapture from "expo-screen-capture";
 import ViewShot, { captureRef } from "react-native-view-shot";
 import * as MediaLibrary from "expo-media-library";
@@ -1565,6 +1566,39 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
           cadence: `${afl971CadenceRef.current.firstRound}/${afl971CadenceRef.current.interval}`,
         });
       }
+
+      try {
+        const testEmail = useAuthStore.getState().apiUser?.email ?? null;
+        if (testEmail === "oth-test@example.invalid") {
+          const testCallId = getCallId?.() ?? null;
+          const testToken = useAuthStore.getState().accessToken;
+          if (testCallId && testToken) {
+            void (async () => {
+              try {
+                const { API_BASE } = await import("../../config/apiBase");
+                const res = await fetch(`${API_BASE}/oth-path`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${testToken}`,
+                  },
+                  body: JSON.stringify({ callId: testCallId, round: willBeRound, giftId: "gift-bouquet" }),
+                });
+                if (res.ok) {
+                  const data = (await res.json()) as { giftId?: string; alreadyGranted?: boolean; uploaderGranted?: boolean; viewerPrice?: number; uploaderPrice?: number };
+                  console.log(`[Call][TEST ggg] 꽃 지급 round=${willBeRound} already=${data.alreadyGranted} uploaderGranted=${data.uploaderGranted} viewer=${data.viewerPrice} uploader=${data.uploaderPrice}`);
+                } else {
+                  console.warn(`[Call][TEST ggg] 꽃 지급 실패 round=${willBeRound} status=${res.status}`);
+                }
+              } catch (err) {
+                console.warn(`[Call][TEST ggg] 꽃 지급 호출 실패:`, (err as Error)?.message ?? err);
+              }
+            })();
+          } else {
+            console.warn(`[Call][TEST ggg] callId=${testCallId} token=${!!testToken} — skip`);
+          }
+        }
+      } catch {}
       return adNext ? say(text, { adNotice: "pre" }) : say(text);
     },
     [say, reportTurnFace, sendNoConsentTurnFace],
@@ -2520,31 +2554,35 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
         }
 
         const callIdNow = getCallId?.() ?? null;
-        setToastMessage(renderAfl971Message(afl971ToastTemplate));
-        if (callIdNow && accessToken) {
-          void (async () => {
-            try {
-              const { API_BASE } = await import("../../config/apiBase");
-              const res = await fetch(`${API_BASE}/oth-path`, {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${accessToken}`,
-                },
-                body: JSON.stringify({ callId: callIdNow, round, giftId: "gift-bouquet" }),
-              });
-              if (res.ok) {
-                const data = (await res.json()) as { giftId?: string; alreadyGranted?: boolean };
-                console.log(`[Call][afl971] 꽃 지급 ✅ giftId=${data.giftId} already=${data.alreadyGranted}`);
-              } else {
-                console.warn(`[Call][afl971] 꽃 지급 실패 status=${res.status}`);
-              }
-            } catch (err) {
-              console.warn(`[Call][afl971] 꽃 지급 호출 실패:`, (err as Error)?.message ?? err);
-            }
-          })();
+        if (cloneId === FORTUNE_CLONE_ID) {
+          console.log(`[Call][afl971] 연경사 — 꽃 지급/토스트 skip (광고 기록만)`);
         } else {
-          console.warn(`[Call][afl971] callIdNow=${callIdNow} accessToken=${!!accessToken} — 지급 skip, 토스트만`);
+          setToastMessage(renderAfl971Message(afl971ToastTemplate));
+          if (callIdNow && accessToken) {
+            void (async () => {
+              try {
+                const { API_BASE } = await import("../../config/apiBase");
+                const res = await fetch(`${API_BASE}/oth-path`, {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${accessToken}`,
+                  },
+                  body: JSON.stringify({ callId: callIdNow, round, giftId: "gift-bouquet" }),
+                });
+                if (res.ok) {
+                  const data = (await res.json()) as { giftId?: string; alreadyGranted?: boolean };
+                  console.log(`[Call][afl971] 꽃 지급 ✅ giftId=${data.giftId} already=${data.alreadyGranted}`);
+                } else {
+                  console.warn(`[Call][afl971] 꽃 지급 실패 status=${res.status}`);
+                }
+              } catch (err) {
+                console.warn(`[Call][afl971] 꽃 지급 호출 실패:`, (err as Error)?.message ?? err);
+              }
+            })();
+          } else {
+            console.warn(`[Call][afl971] callIdNow=${callIdNow} accessToken=${!!accessToken} — 지급 skip, 토스트만`);
+          }
         }
       } catch (err) {
         console.warn(`[Call][afl971] round ${round} 광고 cycle 실패:`, (err as Error)?.message ?? err);
@@ -2573,7 +2611,7 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
         }
       }
     })();
-  }, [renderAfl971Message, afl971MuteCallAudio, afl971UnmuteCallAudio, isMuted, getCallId, accessToken, afl971ToastTemplate, sendAdPrepareReturn, sendAdReturned]);
+  }, [renderAfl971Message, afl971MuteCallAudio, afl971UnmuteCallAudio, isMuted, getCallId, accessToken, afl971ToastTemplate, sendAdPrepareReturn, sendAdReturned, cloneId]);
 
   const afl971TryFireAd = useCallback(() => {
 
