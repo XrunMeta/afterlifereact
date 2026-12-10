@@ -74,6 +74,7 @@ import {
 import { v_5183c2 } from "../../components/fortune/FortuneBirthSheet";
 import { v_1647bf } from "../../components/fortune/FortuneInputCard";
 import { v_5c949e } from "../../components/fortune/FortuneLetterCard";
+import { v_a11962, type v_6ce56b } from "../../api/fortune";
 import {
   v_679993,
   type v_aebe79,
@@ -121,6 +122,8 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
     "idle",
   );
   const [v_ccd8db, v_67818a] = v_5ab095<string | null>(null);
+
+  const [v_a2f0da, v_d736a8] = v_5ab095<v_6ce56b | null>(null);
 
   const v_0c6e19 = v_1ed7d9((v_fd5f43) => v_fd5f43.apiUser?.email ?? null);
   v_c4deb2(() => {
@@ -679,18 +682,33 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
   };
 
   const v_57e7d2 = (input: v_aebe79) => {
-    const v_b9f2b7 = v_679993(v_bbda62);
-    v_67818a(v_b9f2b7);
+    const v_bd46d0 = v_679993(v_bbda62);
+    v_67818a(v_bd46d0);
     v_28a852(false);
     v_ef7049("submitted");
 
     if (v_0c6e19) {
       void v_699aa7(v_0c6e19, v_bbda62);
     }
-    setTimeout(() => {
-      v_ef7049("letter");
-      setTimeout(() => v_5ca6b8.current?.scrollToEnd({ animated: true }), 80);
-    }, 700);
+
+    (async () => {
+      if (!v_2ca7e0) {
+
+        v_ef7049("letter");
+        setTimeout(() => v_5ca6b8.current?.scrollToEnd({ animated: true }), 80);
+        return;
+      }
+      try {
+        const v_8f00b9 = await v_a11962(v_bbda62, v_2ca7e0);
+        v_d736a8(v_8f00b9);
+        v_67818a(v_8f00b9.summary);
+      } catch (v_49263d) {
+        console.warn("[Chat][fortune] bazi POST 실패:", (v_49263d as Error)?.message ?? v_49263d);
+      } finally {
+        v_ef7049("letter");
+        setTimeout(() => v_5ca6b8.current?.scrollToEnd({ animated: true }), 80);
+      }
+    })();
   };
 
   const v_19b12f = () => {
@@ -698,6 +716,8 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
     v_c65f5d.navigate("FortuneResult", {
       summary: v_ccd8db ?? "",
       showAd: true,
+      pillars: v_a2f0da?.pillars,
+      dayMaster: v_a2f0da?.dayMaster,
     });
   };
 
