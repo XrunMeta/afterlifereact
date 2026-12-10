@@ -61,6 +61,8 @@ import {
 } from "../../api/clones";
 import { v_bfd883 } from "../../lib/relativeTime";
 import { v_38f9da } from "../../lib/callActivity";
+import { v_ca540f } from "../../fortune/fortuneClone";
+import { v_13fa42 } from "../../fortune/fortuneStorage";
 import { v_650589 } from "../../lib/penaltyNotice";
 import { v_ab98d4 } from "../../hooks/useReportAcceptedGate";
 import { v_1bfbd0, v_8b0c90, v_7c5e29 } from "../../components/constants";
@@ -486,8 +488,22 @@ export default function v_c316d8() {
           cardHeight={v_1be4da}
           onToggleLike={() => v_a96ced(v_8c0b26.id)}
           onToggleFollow={() => void v_3094d4(v_8c0b26.cloneId)}
-          onCallPress={() => {
+          onCallPress={async () => {
 
+            if (
+              v_ca540f({
+                cloneId: v_8c0b26.cloneId,
+                username: (v_8c0b26 as { username?: string | null }).username,
+                displayName: v_8c0b26.author,
+              })
+            ) {
+              const v_f4fb5e = v_1ed7d9.getState().apiUser?.email ?? null;
+              const v_3ed4c3 = await v_13fa42(v_f4fb5e);
+              if (!v_3ed4c3) {
+                v_f4c991.navigate("Chat", { cloneId: v_8c0b26.cloneId, name: v_8c0b26.author, image: v_8c0b26.image });
+                return;
+              }
+            }
             const v_b66f2c = Date.now();
             console.log(`[Call][flow] +${v_b66f2c} onCallPress cloneId=${v_8c0b26.cloneId} name=${v_8c0b26.author} (optimistic)`);
             if (typeof v_8c0b26.image === "string" && v_8c0b26.image) {

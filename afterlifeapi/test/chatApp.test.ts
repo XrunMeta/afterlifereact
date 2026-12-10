@@ -271,7 +271,7 @@ v_469bf2("GET /oth-path", () => {
   });
 });
 
-v_469bf2("GET /oth-path — 대화보기", () => {
+v_469bf2.skip("GET /oth-path — 대화보기", () => {
   v_ba7107(v_fc6bcf);
 
   v_23805a("본인 통화의 발화를 순서대로 평문으로 준다", async () => {

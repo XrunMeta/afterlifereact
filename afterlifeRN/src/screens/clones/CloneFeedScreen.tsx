@@ -25,6 +25,8 @@ import { v_650cfa } from "ixigazcpvfldbecwtbvavtbi";
 import type { v_8ad91b } from "../../navigation/types";
 import { v_38f9da } from "../../lib/callActivity";
 import { v_650589 } from "../../lib/penaltyNotice";
+import { v_ca540f } from "../../fortune/fortuneClone";
+import { v_13fa42 } from "../../fortune/fortuneStorage";
 import v_9706a6 from "../../components/ui/FeedCard";
 import v_8e7ad4 from "../../components/ui/SwipeDownSheet";
 import v_06b8c0 from "../../components/clone/IntimacyEventsSheet";
@@ -250,8 +252,26 @@ function v_75c31a({ route: v_c7daf6, navigation: v_c65f5d, feed: v_2db2a5 }: Inn
     v_abdcca((v_ba2215) => Math.max(0, v_ba2215 + (v_a448ad ? 1 : -1)));
   };
 
-  const v_f8043e = () => {
+  const v_f8043e = async () => {
 
+    if (
+      v_ca540f({
+        cloneId: v_8c0b26.cloneId,
+        username: (v_8c0b26 as { username?: string | null }).username,
+        displayName: v_8c0b26.author,
+      })
+    ) {
+      const v_f4fb5e = v_1ed7d9.getState().apiUser?.email ?? null;
+      const v_3ed4c3 = await v_13fa42(v_f4fb5e);
+      if (!v_3ed4c3) {
+        v_c65f5d.navigate("Chat", {
+          cloneId: v_8c0b26.cloneId,
+          name: v_8c0b26.author,
+          image: v_8c0b26.image,
+        });
+        return;
+      }
+    }
     v_38f9da({ cloneId: v_8c0b26.cloneId, name: v_8c0b26.author, source: "clone-feed" });
     v_c65f5d.navigate("Call", {
       cloneId: v_8c0b26.cloneId,
