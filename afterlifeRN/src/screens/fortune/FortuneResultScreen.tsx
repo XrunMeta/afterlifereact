@@ -32,55 +32,13 @@ function v_4a8f36(v_fd5f43): { gan: string; zhi: string } {
   return { gan: v_fd5f43[0]!, zhi: v_fd5f43[1]! };
 }
 
-const v_428c80 = [
-  { name: "木", count: 4, color: "#22C55E" },
-  { name: "火", count: 1, color: "#EF4444" },
-  { name: "土", count: 1, color: "#CA8A04" },
-  { name: "金", count: 1, color: "#A1A1AA" },
-  { name: "水", count: 1, color: "#3B82F6" },
-];
-
-const v_a8c9f9 = [
-  {
-    key: "money",
-    title: "금전운",
-    stars: 4,
-    body: "하반기에 수입이 늘어나는 흐름. 큰 투자보다 쌓아 둔 것을 정리할 때입니다.",
-  },
-  {
-    key: "career",
-    title: "커리어운",
-    stars: 5,
-    body: "새 프로젝트나 이직·역할 변화가 열리기 쉽습니다. 준비한 만큼 기회가 옵니다.",
-  },
-  {
-    key: "love",
-    title: "연애운",
-    stars: 3,
-    body: "익숙한 얼굴이 새롭게 보일 수 있어요. 솔직한 한마디가 관계를 바꿉니다.",
-  },
-  {
-    key: "health",
-    title: "건강운",
-    stars: 3,
-    body: "수면·식사 리듬만 지켜도 큰 파도는 없습니다. 과로는 피하세요.",
-  },
-];
-
-const v_05d42d = [
-  { m: 1, h: 0.45, good: false, rest: false },
-  { m: 2, h: 0.5, good: false, rest: false },
-  { m: 3, h: 0.92, good: true, rest: false },
-  { m: 4, h: 0.55, good: false, rest: false },
-  { m: 5, h: 0.28, good: false, rest: true },
-  { m: 6, h: 0.48, good: false, rest: false },
-  { m: 7, h: 0.88, good: true, rest: false },
-  { m: 8, h: 0.52, good: false, rest: false },
-  { m: 9, h: 0.58, good: false, rest: false },
-  { m: 10, h: 0.9, good: true, rest: false },
-  { m: 11, h: 0.5, good: false, rest: false },
-  { m: 12, h: 0.6, good: false, rest: false },
-];
+const v_b92c4b = {
+  목: { ch: "木", color: "#22C55E" },
+  화: { ch: "火", color: "#EF4444" },
+  토: { ch: "土", color: "#CA8A04" },
+  금: { ch: "金", color: "#A1A1AA" },
+  수: { ch: "水", color: "#3B82F6" },
+};
 
 function v_1e28d5({ n: v_f4e98d }: { n: number }) {
   return (
@@ -100,7 +58,7 @@ function v_1e28d5({ n: v_f4e98d }: { n: number }) {
 
 export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Props) {
   const v_033e14 = v_e0068c();
-  const { summary: v_b9f2b7, showAd: v_d4d83b = true, pillars: v_809a6d, dayMaster: v_67113d } = v_c7daf6.params;
+  const { summary: v_b9f2b7, showAd: v_d4d83b = true, pillars: v_809a6d, dayMaster: v_67113d, llmReading: v_15a552 } = v_c7daf6.params;
 
   const v_8cb1cd = v_809a6d
     ? [
@@ -196,7 +154,9 @@ export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Prop
       >
         <View style={v_d81136.banner}>
           <View style={{ flex: 1 }}>
-            <Text style={v_d81136.bannerYear}>2027 丁未年 · 붉은 양의 해</Text>
+            <Text style={v_d81136.bannerYear}>
+              {v_15a552?.yearBanner ?? "2027 丁未年"}
+            </Text>
             <Text style={v_d81136.bannerTo}>To. 당신</Text>
             {v_b9f2b7 ? (
               <Text style={v_d81136.bannerSummary} numberOfLines={2}>
@@ -215,7 +175,7 @@ export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Prop
               <Text style={v_d81136.dayPillar}>일주 {v_809a6d.day}</Text>
               <Text style={v_d81136.dayTag}>일간 {v_67113d}</Text>
               <Text style={v_d81136.dayBody}>
-                풀이는 추후 업데이트됩니다. (Phase 2 LLM 풀이 작업 중)
+                {v_15a552?.dayMasterBody ?? "풀이 준비 중입니다. 잠시 후 다시 열어 보세요."}
               </Text>
             </>
           ) : (
@@ -240,92 +200,78 @@ export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Prop
               </View>
             ))}
           </View>
-          <View style={v_d81136.elementRow}>
-            {v_428c80.map((v_9e86fd) => (
-              <View key={v_9e86fd.name} style={v_d81136.elementItem}>
-                <Text style={[v_d81136.elementName, { color: v_9e86fd.color }]}>
-                  {v_9e86fd.name}
-                </Text>
-                <Text style={v_d81136.elementCount}>{v_9e86fd.count}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        <View style={v_d81136.card}>
-          <View style={v_d81136.sectionHead}>
-            <Text style={v_d81136.sectionTitle}>2027년 총운</Text>
-            <Stars n={4} />
-          </View>
-          <Text style={v_d81136.headline}>쌓아 둔 것이 피어나는 해</Text>
-          <Text style={v_d81136.body}>
-            상반기는 정리와 준비, 하반기에 성과가 보이는 흐름입니다. 서두르기보다
-            한 걸음씩 내디딜 때 운이 깊어집니다. (목업)
-          </Text>
-        </View>
-
-        {v_a8c9f9.map((v_779914) => (
-          <View key={v_779914.key} style={v_d81136.areaCard}>
-            <View style={v_d81136.sectionHead}>
-              <Text style={v_d81136.areaTitle}>{v_779914.title}</Text>
-              <Stars n={v_779914.stars} />
+          {v_15a552?.elements ? (
+            <View style={v_d81136.elementRow}>
+              {v_15a552.elements.map((v_9e86fd) => {
+                const v_ab4c96 = v_b92c4b[v_9e86fd.name];
+                return (
+                  <View key={v_9e86fd.name} style={v_d81136.elementItem}>
+                    <Text style={[v_d81136.elementName, { color: v_ab4c96?.color ?? v_1bfbd0.zinc500 }]}>
+                      {v_ab4c96?.ch ?? v_9e86fd.name}
+                    </Text>
+                    <Text style={v_d81136.elementCount}>{v_9e86fd.count}</Text>
+                  </View>
+                );
+              })}
             </View>
-            <Text style={v_d81136.areaBody}>{v_779914.body}</Text>
-          </View>
-        ))}
+          ) : null}
+        </View>
 
-        <View style={v_d81136.card}>
-          <Text style={v_d81136.sectionTitle}>월별 흐름</Text>
-          <View style={v_d81136.monthChart}>
-            {v_05d42d.map((v_35f85c) => (
-              <View key={v_35f85c.m} style={v_d81136.monthCol}>
-                <View style={v_d81136.monthBarWrap}>
-                  <View
-                    style={[
-                      v_d81136.monthBar,
-                      {
-                        height: Math.max(6, Math.round(v_35f85c.h * 72)),
-                        backgroundColor: v_35f85c.good
-                          ? v_ecf0c7
-                          : v_35f85c.rest
-                            ? v_1bfbd0.zinc400
-                            : "#E8D5C4",
-                      },
-                    ]}
-                  />
+        {v_15a552?.areas
+          ? v_15a552.areas.map((v_779914) => (
+              <View key={v_779914.title} style={v_d81136.areaCard}>
+                <View style={v_d81136.sectionHead}>
+                  <Text style={v_d81136.areaTitle}>{v_779914.title}</Text>
+                  <Stars n={v_779914.stars} />
                 </View>
-                <Text
-                  style={[
-                    v_d81136.monthLabel,
-                    v_35f85c.good && { color: v_ecf0c7, fontWeight: "700" },
-                  ]}
-                >
-                  {v_35f85c.m}
-                </Text>
+                <Text style={v_d81136.areaBody}>{v_779914.body}</Text>
               </View>
-            ))}
-          </View>
-          <Text style={v_d81136.monthHint}>
-            빨간 달(3·7·10)은 좋은 달, 회색(5)은 쉬어 갈 달 (목업)
-          </Text>
-        </View>
+            ))
+          : null}
 
-        <View style={v_d81136.card}>
-          <Text style={v_d81136.sectionTitle}>행운 키워드</Text>
-          <View style={v_d81136.luckRow}>
-            {[
-              ["색", "빨강"],
-              ["숫자", "3"],
-              ["방향", "남"],
-              ["아이템", "복주머니"],
-            ].map(([v_0eb677, v_81e2ef]) => (
-              <View key={v_0eb677} style={v_d81136.luckItem}>
-                <Text style={v_d81136.luckKey}>{v_0eb677}</Text>
-                <Text style={v_d81136.luckVal}>{v_81e2ef}</Text>
-              </View>
-            ))}
+        {v_15a552?.months ? (
+          <View style={v_d81136.card}>
+            <Text style={v_d81136.sectionTitle}>월별 흐름</Text>
+            <View style={v_d81136.monthChart}>
+              {v_15a552.months.map((v_35f85c) => (
+                <View key={v_35f85c.m} style={v_d81136.monthCol}>
+                  <View style={v_d81136.monthBarWrap}>
+                    <View
+                      style={[
+                        v_d81136.monthBar,
+                        {
+                          height: Math.max(6, Math.round(v_35f85c.h * 72)),
+                          backgroundColor: v_35f85c.good
+                            ? v_ecf0c7
+                            : v_35f85c.rest
+                              ? v_1bfbd0.zinc400
+                              : "#E8D5C4",
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text
+                    style={[
+                      v_d81136.monthLabel,
+                      v_35f85c.good && { color: v_ecf0c7, fontWeight: "700" },
+                    ]}
+                  >
+                    {v_35f85c.m}
+                  </Text>
+                </View>
+              ))}
+            </View>
           </View>
-        </View>
+        ) : null}
+
+        {!v_15a552 ? (
+          <View style={v_d81136.card}>
+            <Text style={v_d81136.sectionTitle}>풀이 준비 중</Text>
+            <Text style={v_d81136.body}>
+              잠시 후 다시 열어 보세요. 서버에서 풀이를 생성하지 못했습니다.
+            </Text>
+          </View>
+        ) : null}
 
         <Pressable style={v_d81136.primaryBtn} onPress={v_f213f1}>
           <Text style={v_d81136.primaryBtnText}>
