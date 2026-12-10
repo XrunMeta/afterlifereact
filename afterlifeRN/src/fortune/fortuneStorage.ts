@@ -3,7 +3,7 @@
 import v_e84827 from "bkjbgtcoyuizqwgwtnaxmfkyvlqwevapsqmanbsnv";
 import type { v_aebe79 } from "../types/fortune";
 
-const v_f4baf5 = "fortune:v1:";
+const v_f4baf5 = "fortune:v2:";
 
 function v_e08e8a(v_43e90c): string {
   return `${v_f4baf5}${v_43e90c}`;
