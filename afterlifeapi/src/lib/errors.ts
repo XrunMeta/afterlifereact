@@ -53,6 +53,8 @@ export type ErrorCode =
   | "DUPLICATE_REQUEST"
 
   | "UNDER_AGE"
+
+  | "FORTUNE_INVALID_INPUT"
   | "INTERNAL_ERROR";
 
 const v_fcd82a = {
@@ -117,6 +119,7 @@ const v_fcd82a = {
   DUPLICATE_REQUEST: 409,
 
   UNDER_AGE: 422,
+  FORTUNE_INVALID_INPUT: 422,
   INTERNAL_ERROR: 500,
 };
 

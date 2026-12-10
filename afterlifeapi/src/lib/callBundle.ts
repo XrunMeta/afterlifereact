@@ -10,6 +10,7 @@ import {
   v_83a5b9,
 } from "./personaBundle";
 import type { v_b107dc } from "./cloneAccess";
+import { v_d44420 } from "./fortune/cloneId";
 
 export interface CallBundle {
   personaBundle: ReturnType<typeof v_445ba7>;
@@ -53,6 +54,18 @@ export async function v_87cfd2(v_a1651b, clone: v_b107dc, v_43e90c, v_f17108): P
     .first<{ name: string | null }>();
 
   const v_54e25d = await v_83a5b9(v_a1651b, v_6e0fd3, v_43e90c);
+
+  if (v_6e0fd3 === v_d44420) {
+    const v_b15576 = await v_a1651b
+      .prepare(
+        `SELECT summary FROM fortune_reading WHERE user_id = ? ORDER BY created_at DESC LIMIT 1`,
+      )
+      .bind(v_43e90c)
+      .first<{ summary: string }>();
+    if (v_b15576?.summary) {
+      (v_5ed063 as Record<string, unknown>).fortune_summary = v_b15576.summary;
+    }
+  }
 
   const v_ba0fde = v_445ba7(v_b6c480, v_5ed063, v_6e0fd3, {
     displayName: v_48c548?.name ?? null,
