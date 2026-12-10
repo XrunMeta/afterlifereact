@@ -1764,7 +1764,8 @@ v_b7f2b4.get("/oth-path", v_c0a297, async (v_3f4e2e) => {
             c.avatar_url, c.cover_image_url, c.category, c.relation,
             c.l1_profile,
             c.voice_preset_id,
-            c.idle_video_url, c.voice_se_url
+            c.idle_video_url, c.voice_se_url,
+            c.is_fortune AS isFortune
        FROM clones c
        LEFT JOIN users u ON u.id = c.owner_id
       WHERE c.id = ?`,
@@ -1855,6 +1856,8 @@ const v_dcf9cd = v_1f4ea7.object({
       })).max(60).optional(),
     })
     .optional(),
+
+  isFortune: v_1f4ea7.boolean().optional(),
 });
 
 v_b7f2b4.patch("/oth-path", v_d3c85b, async (v_3f4e2e) => {
@@ -1964,6 +1967,11 @@ v_b7f2b4.patch("/oth-path", v_d3c85b, async (v_3f4e2e) => {
     v_75ae3e.push(`visibility = ?`);
     v_925171.push(v_4d33b2.visibility);
     v_f73a2d.push("visibility");
+  }
+  if (v_4d33b2.isFortune !== undefined) {
+    v_75ae3e.push(`is_fortune = ?`);
+    v_925171.push(v_4d33b2.isFortune ? 1 : 0);
+    v_f73a2d.push("isFortune");
   }
   let v_6d2dfe = false;
   if (v_4d33b2.avatar_url !== undefined) {
