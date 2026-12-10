@@ -856,3 +856,63 @@ export async function v_8bd547(
     .run();
   return v_a448ad;
 }
+
+const v_3598d9 = "fortune.llm_config";
+export interface FortuneLlmConfig {
+  model: string;
+  models: string[];
+}
+export const v_6189d6 = {
+  model: "gpt-4o-mini",
+  models: ["gpt-4o-mini", "gpt-5.4-mini", "gpt-5-nano", "gpt-6-luna"],
+};
+
+export async function v_55742d(env: v_273a0c): Promise<FortuneLlmConfig> {
+  try {
+    const v_3ac7e7 = await v_c9c489.DB
+      .prepare(`SELECT value FROM app_config WHERE key = ? LIMIT 1`)
+      .bind(v_3598d9)
+      .first<{ value: string }>();
+    if (!v_3ac7e7) return v_6189d6;
+    const v_e2a85c = JSON.parse(v_3ac7e7.value) as Partial<FortuneLlmConfig> | null;
+    if (!v_e2a85c || typeof v_e2a85c !== "object") return v_6189d6;
+    const v_70641e = v_ca976d(v_e2a85c.models) ?? v_6189d6.models;
+    return {
+      model:
+        typeof v_e2a85c.model === "string" && v_70641e.includes(v_e2a85c.model)
+          ? v_e2a85c.model
+          : (v_70641e[0] ?? v_6189d6.model),
+      models: v_70641e,
+    };
+  } catch {
+    return v_6189d6;
+  }
+}
+
+export async function v_346461(
+  env: v_273a0c,
+  v_17dc8a,
+): Promise<FortuneLlmConfig> {
+  const v_275ccd = await v_55742d(v_c9c489);
+  let v_70641e = v_275ccd.models;
+  if (v_17dc8a.models !== undefined) {
+    const v_738e47 = v_ca976d(v_17dc8a.models);
+    if (!v_738e47) {
+      throw new Error(`models must be 1~${v_9a83ae} non-empty strings.`);
+    }
+    v_70641e = v_738e47;
+  }
+  const v_768389 = v_17dc8a.model !== undefined ? v_17dc8a.model : v_275ccd.model;
+  if (typeof v_768389 !== "string" || !v_70641e.includes(v_768389)) {
+    throw new Error("model must be one of models.");
+  }
+  const v_a448ad = { model: v_768389, models: v_70641e };
+  await v_c9c489.DB
+    .prepare(
+      `INSERT INTO app_config (key, value, updated_at) VALUES (?, ?, unixepoch())
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = unixepoch()`,
+    )
+    .bind(v_3598d9, JSON.stringify(v_a448ad))
+    .run();
+  return v_a448ad;
+}

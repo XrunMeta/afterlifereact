@@ -2,6 +2,7 @@
 
 import type { v_273a0c } from "./../env";
 import type { v_19761b } from "./ssaju";
+import { v_55742d } from "../appConfig";
 
 export interface FortuneLlmReading {
 
@@ -49,6 +50,7 @@ export async function v_549bd7(
 ): Promise<FortuneLlmReading | null> {
   if (!v_c9c489.OPENAI_API_KEY) return null;
   const v_694b25 = (v_c9c489.OPENAI_BASE_URL ?? "https://oth-path.openai.com/v1").replace(/\/+$/, "");
+  const v_01dcf5 = await v_55742d(v_c9c489);
   const v_43f890 = JSON.stringify({
     pillars: v_bbda62.pillars,
     dayMaster: v_bbda62.dayMaster,
@@ -67,7 +69,7 @@ export async function v_549bd7(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: v_01dcf5.model,
         response_format: { type: "json_object" },
         temperature: 0.7,
         max_completion_tokens: 1200,
