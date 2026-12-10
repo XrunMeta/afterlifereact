@@ -49,6 +49,14 @@ export type RootStackParamList = {
       hour: string | null;
     };
     dayMaster?: string;
+
+    llmReading?: {
+      yearBanner: string;
+      dayMasterBody: string;
+      elements: Array<{ name: "목" | "화" | "토" | "금" | "수"; count: number }>;
+      areas: Array<{ title: string; stars: number; body: string }>;
+      months: Array<{ m: number; h: number; good: boolean; rest: boolean }>;
+    } | null;
   };
 };
 

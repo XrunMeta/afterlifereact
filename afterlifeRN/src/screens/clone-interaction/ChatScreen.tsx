@@ -718,6 +718,7 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
       showAd: true,
       pillars: v_a2f0da?.pillars,
       dayMaster: v_a2f0da?.dayMaster,
+      llmReading: v_a2f0da?.llmReading ?? null,
     });
   };
 

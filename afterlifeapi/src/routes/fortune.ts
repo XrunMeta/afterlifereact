@@ -6,6 +6,10 @@ import { v_3ebe58 } from "../lib/errors";
 import { v_6690d9 } from "../middleware/auth";
 import { v_4c95c2, v_1f4ea7 } from "../lib/validate";
 import { v_e807ca, type v_2d67c3 } from "../lib/fortune/ssaju";
+import {
+  v_549bd7,
+  type v_165781,
+} from "../lib/fortune/llmReading";
 
 export const v_f87540 = new v_b7c41b<v_de0a25>();
 
@@ -37,6 +41,7 @@ interface FortuneReadingRow {
   hour_pillar: string | null;
   day_master: string;
   summary: string;
+  llm_reading: string | null;
   created_at: number;
 }
 
@@ -88,11 +93,13 @@ v_f87540.post("/bazi", v_6690d9, async (v_3f4e2e) => {
     )
     .run();
 
+  const v_15a552 = await v_549bd7(v_3f4e2e.env, v_43c42e);
+
   await v_a1651b
     .prepare(
       `INSERT INTO fortune_reading
-         (user_id, year_pillar, month_pillar, day_pillar, hour_pillar, day_master, summary, raw, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (user_id, year_pillar, month_pillar, day_pillar, hour_pillar, day_master, summary, raw, llm_reading, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       v_43e90c,
@@ -103,6 +110,7 @@ v_f87540.post("/bazi", v_6690d9, async (v_3f4e2e) => {
       v_43c42e.dayMaster,
       v_43c42e.summary,
       JSON.stringify(v_43c42e.raw),
+      v_15a552 ? JSON.stringify(v_15a552) : null,
       v_5c2f9f,
     )
     .run();
@@ -112,6 +120,7 @@ v_f87540.post("/bazi", v_6690d9, async (v_3f4e2e) => {
     pillars: v_43c42e.pillars,
     dayMaster: v_43c42e.dayMaster,
     summary: v_43c42e.summary,
+    llmReading: v_15a552,
   });
 });
 
@@ -133,7 +142,7 @@ v_f87540.get("/bazi", v_6690d9, async (v_3f4e2e) => {
 
   const v_b15576 = await v_a1651b
     .prepare(
-      `SELECT id, year_pillar, month_pillar, day_pillar, hour_pillar, day_master, summary, created_at
+      `SELECT id, year_pillar, month_pillar, day_pillar, hour_pillar, day_master, summary, llm_reading, created_at
          FROM fortune_reading WHERE user_id = ? ORDER BY created_at DESC LIMIT 1`,
     )
     .bind(v_43e90c)
@@ -159,6 +168,9 @@ v_f87540.get("/bazi", v_6690d9, async (v_3f4e2e) => {
           },
           dayMaster: v_b15576.day_master,
           summary: v_b15576.summary,
+          llmReading: v_b15576.llm_reading
+            ? (JSON.parse(v_b15576.llm_reading) as v_165781)
+            : null,
           createdAt: v_b15576.created_at,
         }
       : null,
