@@ -3,6 +3,14 @@
 import { v_04b58a } from "../lib/authFetch";
 import type { v_aebe79 } from "../types/fortune";
 
+export interface FortuneLlmReading {
+  yearBanner: string;
+  dayMasterBody: string;
+  elements: Array<{ name: "목" | "화" | "토" | "금" | "수"; count: number }>;
+  areas: Array<{ title: string; stars: number; body: string }>;
+  months: Array<{ m: number; h: number; good: boolean; rest: boolean }>;
+}
+
 export interface FortuneBaziResponse {
   ok: true;
   pillars: {
@@ -13,6 +21,8 @@ export interface FortuneBaziResponse {
   };
   dayMaster: string;
   summary: string;
+
+  llmReading: FortuneLlmReading | null;
 }
 
 function v_7d4b83(v_f4e98d): string {
