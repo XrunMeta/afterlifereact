@@ -94,6 +94,24 @@ export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Prop
   }, [v_e3a0b2, v_d4d83b]);
 
   v_c4deb2(() => {
+    if (!v_d4d83b || v_e3a0b2) return;
+    let v_2008a4 = false;
+    (async () => {
+      try {
+        const { loadAndShowRewardedAd: v_18f201 } = await import("../../lib/pangle");
+        await v_18f201();
+      } catch (v_49263d) {
+        console.warn("[Fortune][ad] rewarded 실패:", (v_49263d as Error)?.message ?? v_49263d);
+      }
+      if (!v_2008a4) v_5f4285();
+    })();
+    return () => {
+      v_2008a4 = true;
+    };
+
+  }, [v_d4d83b]);
+
+  v_c4deb2(() => {
     if (v_d4d83b && !v_e3a0b2 && v_938ce9 === 0) v_5f4285();
 
   }, [v_938ce9, v_e3a0b2, v_d4d83b]);
@@ -124,7 +142,7 @@ export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Prop
         </Text>
         <View style={v_d81136.adBox}>
           <ActivityIndicator color={v_ecf0c7} size="large" />
-          <Text style={v_d81136.adLabel}>광고 · 준비 중 (목업)</Text>
+          <Text style={v_d81136.adLabel}>광고 준비 중 · 완료 후 편지 노출</Text>
         </View>
         <Pressable
           style={[v_d81136.adCta, v_938ce9 > 0 && v_d81136.adCtaDisabled]}
