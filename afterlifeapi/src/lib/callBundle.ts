@@ -58,12 +58,45 @@ export async function v_87cfd2(v_a1651b, clone: v_b107dc, v_43e90c, v_f17108): P
   if (v_6e0fd3 === v_d44420) {
     const v_b15576 = await v_a1651b
       .prepare(
-        `SELECT summary FROM fortune_reading WHERE user_id = ? ORDER BY created_at DESC LIMIT 1`,
+        `SELECT summary, llm_reading FROM fortune_reading WHERE user_id = ? ORDER BY created_at DESC LIMIT 1`,
       )
       .bind(v_43e90c)
-      .first<{ summary: string }>();
+      .first<{ summary: string; llm_reading: string | null }>();
     if (v_b15576?.summary) {
       (v_5ed063 as Record<string, unknown>).fortune_summary = v_b15576.summary;
+    }
+    if (v_b15576?.llm_reading) {
+      try {
+        const v_8decf8 = JSON.parse(v_b15576.llm_reading) as {
+          yearBanner?: string;
+          dayMasterBody?: string;
+          areas?: Array<{ title: string; stars: number; body: string }>;
+          months?: Array<{ m: number; h: number; good: boolean; rest: boolean }>;
+        };
+        const v_468545 = [];
+        if (v_8decf8.yearBanner) v_468545.push(`[${v_8decf8.yearBanner}]`);
+        if (v_8decf8.dayMasterBody) v_468545.push(`일주: ${v_8decf8.dayMasterBody}`);
+        if (v_8decf8.areas?.length) {
+          v_468545.push(
+            v_8decf8.areas.map((v_779914) => `${v_779914.title}(★${v_779914.stars}): ${v_779914.body}`).join(" / "),
+          );
+        }
+        if (v_8decf8.months?.length) {
+          const v_56bffe = v_8decf8.months.filter((v_35f85c) => v_35f85c.good).map((v_35f85c) => `${v_35f85c.m}월`);
+          const v_83bbcd = v_8decf8.months.filter((v_35f85c) => v_35f85c.rest).map((v_35f85c) => `${v_35f85c.m}월`);
+          if (v_56bffe.length || v_83bbcd.length) {
+            const v_07350b = [];
+            if (v_56bffe.length) v_07350b.push(`좋은 달 ${v_56bffe.join("·")}`);
+            if (v_83bbcd.length) v_07350b.push(`쉬어갈 달 ${v_83bbcd.join("·")}`);
+            v_468545.push(v_07350b.join(", "));
+          }
+        }
+        if (v_468545.length) {
+          (v_5ed063 as Record<string, unknown>).fortune_body = v_468545.join(" \n");
+        }
+      } catch {
+
+      }
     }
   }
 
