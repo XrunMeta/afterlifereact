@@ -886,6 +886,7 @@ export default function v_14b43e() {
             cloneId: v_8c0b26.persona.id,
             name: v_8c0b26.persona.name,
             image: v_8c0b26.persona.avatar,
+            fortunePromptAt: Date.now(),
           });
           return;
         }
@@ -1073,6 +1074,7 @@ export default function v_14b43e() {
                         cloneId: v_8c0b26.persona.id,
                         name: v_8c0b26.persona.name,
                         image: v_8c0b26.persona.avatar,
+                        fortunePromptAt: Date.now(),
                       });
                       return;
                     }
@@ -1552,7 +1554,12 @@ export default function v_14b43e() {
                           const v_3ed4c3 = await v_13fa42(v_f4fb5e);
                           if (!v_3ed4c3) {
                             v_22a5cb(false);
-                            v_f4c991.navigate("Chat", { cloneId: v_e2a85c.id, name: v_e2a85c.name, image: v_e2a85c.avatar });
+                            v_f4c991.navigate("Chat", {
+                              cloneId: v_e2a85c.id,
+                              name: v_e2a85c.name,
+                              image: v_e2a85c.avatar,
+                              fortunePromptAt: Date.now(),
+                            });
                             return;
                           }
                         }
