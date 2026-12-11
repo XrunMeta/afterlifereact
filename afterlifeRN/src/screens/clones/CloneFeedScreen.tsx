@@ -256,6 +256,7 @@ function v_75c31a({ route: v_c7daf6, navigation: v_c65f5d, feed: v_2db2a5 }: Inn
 
     if (
       v_ca540f({
+        isFortune: (v_8c0b26 as { isFortune?: boolean }).isFortune,
         cloneId: v_8c0b26.cloneId,
         username: (v_8c0b26 as { username?: string | null }).username,
         displayName: v_8c0b26.author,
