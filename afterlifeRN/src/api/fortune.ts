@@ -58,3 +58,30 @@ export async function v_a11962(
     body: JSON.stringify(v_101f92(v_bbda62)),
   });
 }
+
+export interface FortuneBaziStoredResponse {
+  ok: true;
+  profile: {
+    birthDate: string;
+    birthTime: string | null;
+    birthLunar: boolean;
+    birthLunarLeap: boolean;
+    gender: "남" | "여";
+    updatedAt: number;
+  } | null;
+  reading: {
+    pillars: FortuneBaziResponse["pillars"];
+    dayMaster: string;
+    summary: string;
+    llmReading: FortuneLlmReading | null;
+    createdAt: number;
+  } | null;
+}
+
+export async function v_c0afd6(
+  v_2ca7e0,
+): Promise<FortuneBaziStoredResponse> {
+  return await v_04b58a<FortuneBaziStoredResponse>("/oth-path", v_2ca7e0, {
+    method: "GET",
+  });
+}
