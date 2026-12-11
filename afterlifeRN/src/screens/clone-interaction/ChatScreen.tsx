@@ -825,6 +825,9 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
       pillars: v_a2f0da?.pillars,
       dayMaster: v_a2f0da?.dayMaster,
       llmReading: v_a2f0da?.llmReading ?? null,
+      cloneId: v_6e0fd3,
+      cloneName: v_a4744c ?? v_eb25ce?.displayName ?? undefined,
+      cloneImage: v_c1e151 ?? v_eb25ce?.imageUrl ?? null,
     });
   };
 

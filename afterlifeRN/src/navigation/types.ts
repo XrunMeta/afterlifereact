@@ -63,6 +63,10 @@ export type RootStackParamList = {
       areas: Array<{ title: string; stars: number; body: string }>;
       months: Array<{ m: number; h: number; good: boolean; rest: boolean }>;
     } | null;
+
+    cloneId?: number;
+    cloneName?: string;
+    cloneImage?: string | null;
   };
 };
 

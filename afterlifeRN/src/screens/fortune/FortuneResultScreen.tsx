@@ -58,7 +58,16 @@ function v_1e28d5({ n: v_f4e98d }: { n: number }) {
 
 export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Props) {
   const v_033e14 = v_e0068c();
-  const { summary: v_b9f2b7, showAd: v_d4d83b = true, pillars: v_809a6d, dayMaster: v_67113d, llmReading: v_15a552 } = v_c7daf6.params;
+  const {
+    summary: v_b9f2b7,
+    showAd: v_d4d83b = true,
+    pillars: v_809a6d,
+    dayMaster: v_67113d,
+    llmReading: v_15a552,
+    cloneId: v_6e0fd3,
+    cloneName: v_f2ff36,
+    cloneImage: v_39f3d1,
+  } = v_c7daf6.params;
 
   const v_8cb1cd = v_809a6d
     ? [
@@ -122,6 +131,18 @@ export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Prop
       return;
     }
     v_c65f5d.navigate("Main");
+  };
+
+  const v_f19a3d = () => {
+    if (v_6e0fd3 == null) {
+      v_f213f1();
+      return;
+    }
+    v_c65f5d.navigate("Call", {
+      cloneId: v_6e0fd3,
+      name: v_f2ff36,
+      image: v_39f3d1 ?? undefined,
+    });
   };
 
   if (!v_e3a0b2) {
@@ -291,7 +312,7 @@ export default function v_811278({ route: v_c7daf6, navigation: v_c65f5d }: Prop
           </View>
         ) : null}
 
-        <Pressable style={v_d81136.primaryBtn} onPress={v_f213f1}>
+        <Pressable style={v_d81136.primaryBtn} onPress={v_f19a3d}>
           <Text style={v_d81136.primaryBtnText}>
             연경사와 영상통화로 더 물어보기
           </Text>
