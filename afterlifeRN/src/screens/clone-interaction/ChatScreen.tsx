@@ -998,11 +998,14 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
                   return (
                     <React.Fragment key={v_23805a.id}>
                       {v_6583df}
-                      <View style={v_d81136.personaOutsideBubble}>
-                        <Text style={v_d81136.personaOutsideBubbleText}>
-                          안녕하세요. 저는 연경사입니다.{"\n"}
-                          생년월일을 알려주시면 올해의 흐름을 편지로 풀어드릴게요.
-                        </Text>
+                      <View style={v_d81136.personaBubbleRow}>
+                        <View style={[v_d81136.personaOutsideBubble, v_d81136.bubbleInRow]}>
+                          <Text style={v_d81136.personaOutsideBubbleText}>
+                            안녕하세요. 저는 연경사입니다.{"\n"}
+                            생년월일을 알려주시면 올해의 흐름을 편지로 풀어드릴게요.
+                          </Text>
+                        </View>
+                        <Text style={v_d81136.bubbleTimeText}>{v_54a55d(v_23805a.at)}</Text>
                       </View>
                     </React.Fragment>
                   );
@@ -1011,7 +1014,9 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
                   return (
                     <React.Fragment key={v_23805a.id}>
                       {v_6583df}
-                      <FortuneInputCard onPress={() => v_28a852(true)} />
+                      <View style={v_d81136.fortuneCardWrap}>
+                        <FortuneInputCard onPress={() => v_28a852(true)} />
+                      </View>
                     </React.Fragment>
                   );
                 }
@@ -1023,6 +1028,7 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
                         <View style={v_d81136.userBubble}>
                           <Text style={v_d81136.userBubbleText}>{v_23805a.summary}</Text>
                         </View>
+                        <Text style={v_d81136.bubbleTimeText}>{v_54a55d(v_23805a.at)}</Text>
                       </View>
                     </React.Fragment>
                   );
@@ -1031,7 +1037,9 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
                   return (
                     <React.Fragment key={v_23805a.id}>
                       {v_6583df}
-                      <FortuneLetterCard onOpen={v_19b12f} />
+                      <View style={v_d81136.fortuneCardWrap}>
+                        <FortuneLetterCard onOpen={v_19b12f} />
+                      </View>
                     </React.Fragment>
                   );
                 }
@@ -1895,6 +1903,8 @@ const v_d81136 = v_472849.create({
   },
   reactionBadgeText: { fontSize: 14 },
   bubbleTimeText: { color: v_1bfbd0.zinc400, fontSize: 11, marginBottom: 2 },
+
+  fortuneCardWrap: { marginVertical: 8 },
 
   typingBubble: {
     width: undefined,
