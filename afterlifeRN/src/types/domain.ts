@@ -63,6 +63,8 @@ export interface DomainClone {
   pipeline?: string | null;
 
   ttsOutput?: string | null;
+
+  isFortune?: boolean;
 }
 
 export interface DomainFollow {

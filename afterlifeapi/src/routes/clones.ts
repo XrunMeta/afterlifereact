@@ -216,12 +216,14 @@ v_f891e6.get("/search", async (v_3f4e2e) => {
     avatarUrl: v_cb35cb.avatar_url,
     stats: { followers: v_cb35cb.followers_count, messages: v_cb35cb.messages_count, gifts: v_cb35cb.gifts_count },
     createdAt: v_cb35cb.created_at,
+
+    isFortune: (v_cb35cb.is_fortune ?? 0) === 1,
   });
 
   if (v_24baff.q) {
     const v_ab2e34 = `
       SELECT c.id, c.name, c.username, c.clone_type, c.category, c.avatar_url,
-             c.created_at,
+             c.created_at, c.is_fortune,
              COALESCE(s.followers_count, 0) AS followers_count,
              COALESCE(s.messages_count, 0)  AS messages_count,
              COALESCE(s.gifts_count, 0)     AS gifts_count
@@ -269,7 +271,7 @@ v_f891e6.get("/search", async (v_3f4e2e) => {
 
   const v_f8df46 = `
     SELECT c.id, c.name, c.username, c.clone_type, c.category, c.avatar_url,
-           c.created_at,
+           c.created_at, c.is_fortune,
            COALESCE(s.followers_count, 0) AS followers_count,
            COALESCE(s.messages_count, 0)  AS messages_count,
            COALESCE(s.gifts_count, 0)     AS gifts_count
@@ -971,6 +973,8 @@ v_f891e6.get("/:id", async (v_3f4e2e) => {
       voiceModelManifestUrl: v_28aeca,
 
       idleVideoUrl: v_eb25ce.idle_video_url ?? null,
+
+      isFortune: (v_eb25ce.is_fortune ?? 0) === 1,
     },
   });
 });

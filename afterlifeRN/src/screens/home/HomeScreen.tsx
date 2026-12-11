@@ -492,6 +492,7 @@ export default function v_c316d8() {
 
             if (
               v_ca540f({
+                isFortune: (v_8c0b26 as { isFortune?: boolean }).isFortune,
                 cloneId: v_8c0b26.cloneId,
                 username: (v_8c0b26 as { username?: string | null }).username,
                 displayName: v_8c0b26.author,
