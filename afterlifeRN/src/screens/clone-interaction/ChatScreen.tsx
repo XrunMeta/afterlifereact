@@ -870,6 +870,40 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
         scrollEventThrottle={200}
       >
         {
+}
+        {v_8f875a && (
+          <View style={v_d81136.fortuneBlock}>
+            <View style={v_d81136.personaOutsideBubble}>
+              <Text style={v_d81136.personaOutsideBubbleText}>
+                안녕하세요. 저는 연경사입니다.{"\n"}
+                생년월일을 알려주시면 올해의 흐름을 편지로 풀어드릴게요.
+              </Text>
+            </View>
+            {v_ae56e5 === "idle" ? (
+              <FortuneInputCard onPress={() => v_28a852(true)} />
+            ) : null}
+            {v_ae56e5 !== "idle" && v_ccd8db ? (
+              <View style={v_d81136.userBubbleRow}>
+                <View style={v_d81136.userBubble}>
+                  <Text style={v_d81136.userBubbleText}>{v_ccd8db}</Text>
+                </View>
+              </View>
+            ) : null}
+            {v_ae56e5 === "submitted" ? (
+              <View
+                style={[v_d81136.personaOutsideBubble, v_d81136.typingBubble]}
+                accessibilityRole="text"
+                accessibilityLabel="사주 풀이 준비 중"
+              >
+                <ChatTypingDots />
+              </View>
+            ) : null}
+            {v_ae56e5 === "letter" ? (
+              <FortuneLetterCard onOpen={v_19b12f} />
+            ) : null}
+          </View>
+        )}
+        {
 
 }
         {v_e721a8 && v_2810d7 === null && (
@@ -1147,42 +1181,6 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
           </>
         )}
 
-        {
-
-}
-        {}
-        {v_8f875a && (
-          <View style={v_d81136.fortuneBlock}>
-            <View style={v_d81136.personaOutsideBubble}>
-              <Text style={v_d81136.personaOutsideBubbleText}>
-                안녕하세요. 저는 연경사입니다.{"\n"}
-                생년월일을 알려주시면 올해의 흐름을 편지로 풀어드릴게요.
-              </Text>
-            </View>
-            {v_ae56e5 === "idle" ? (
-              <FortuneInputCard onPress={() => v_28a852(true)} />
-            ) : null}
-            {v_ae56e5 !== "idle" && v_ccd8db ? (
-              <View style={v_d81136.userBubbleRow}>
-                <View style={v_d81136.userBubble}>
-                  <Text style={v_d81136.userBubbleText}>{v_ccd8db}</Text>
-                </View>
-              </View>
-            ) : null}
-            {v_ae56e5 === "submitted" ? (
-              <View
-                style={[v_d81136.personaOutsideBubble, v_d81136.typingBubble]}
-                accessibilityRole="text"
-                accessibilityLabel="사주 풀이 준비 중"
-              >
-                <ChatTypingDots />
-              </View>
-            ) : null}
-            {v_ae56e5 === "letter" ? (
-              <FortuneLetterCard onOpen={v_19b12f} />
-            ) : null}
-          </View>
-        )}
         {!v_e721a8 && !v_8f875a && (
           <View style={v_d81136.emptyWrap}>
             <Text style={v_d81136.emptyText}>{v_8d41d7("chat.emptyConversation")}</Text>
