@@ -56,11 +56,17 @@ export async function v_87cfd2(v_a1651b, clone: v_b107dc, v_43e90c, v_f17108): P
   const v_54e25d = await v_83a5b9(v_a1651b, v_6e0fd3, v_43e90c);
 
   const v_2f2045 = await v_a1651b
-    .prepare(`SELECT is_fortune FROM clones WHERE id = ?`)
+    .prepare(`SELECT is_fortune, name, username FROM clones WHERE id = ?`)
     .bind(v_6e0fd3)
-    .first<{ is_fortune: number }>();
+    .first<{ is_fortune: number; name: string | null; username: string | null }>();
+  const v_666d54 = v_2f2045?.name ? v_2f2045.name.includes("연경사") : false;
+  const v_6d08f4 =
+    v_2f2045?.username === "yeongyeongsa" || v_2f2045?.username === "saju";
   const v_13d2d4 =
-    (v_2f2045?.is_fortune ?? 0) === 1 || v_6e0fd3 === v_d44420;
+    (v_2f2045?.is_fortune ?? 0) === 1 ||
+    v_6e0fd3 === v_d44420 ||
+    v_666d54 ||
+    v_6d08f4;
   if (v_13d2d4) {
     const v_b15576 = await v_a1651b
       .prepare(
