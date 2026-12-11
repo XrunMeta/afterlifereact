@@ -321,7 +321,7 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
         });
       }
 
-      if (v_ae56e5 === "letter" && v_a2f0da && v_dfc9ff != null) {
+      if (v_ae56e5 === "letter" && v_dfc9ff != null) {
         v_dc0ac2.push({
           kind: "fortune-letter",
           id: "fortune-letter",
@@ -795,27 +795,24 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
     const v_bd46d0 = v_679993(v_bbda62);
     v_67818a(v_bd46d0);
     v_28a852(false);
-    v_ef7049("submitted");
 
+    v_526c06(Date.now());
+    v_ef7049("letter");
+    if (v_0c6e19) {
+      void v_699aa7(v_0c6e19, v_bbda62);
+    }
+    setTimeout(() => v_5ca6b8.current?.scrollToEnd({ animated: true }), 80);
     (async () => {
       if (!v_2ca7e0) {
-        console.warn("[Chat][fortune] 미로그인 — 서버 저장 skip, letter 전환 보류");
-        v_ef7049("idle");
+        console.warn("[Chat][fortune] 미로그인 — 서버 저장 skip");
         return;
       }
       try {
         const v_8f00b9 = await v_a11962(v_bbda62, v_2ca7e0);
         v_d736a8(v_8f00b9);
         v_67818a(v_8f00b9.summary);
-        v_526c06(Date.now());
-        if (v_0c6e19) {
-          await v_699aa7(v_0c6e19, v_bbda62);
-        }
-        v_ef7049("letter");
-        setTimeout(() => v_5ca6b8.current?.scrollToEnd({ animated: true }), 80);
       } catch (v_49263d) {
         console.warn("[Chat][fortune] bazi POST 실패:", (v_49263d as Error)?.message ?? v_49263d);
-        v_ef7049("idle");
       }
     })();
   };
