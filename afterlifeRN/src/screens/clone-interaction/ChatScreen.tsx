@@ -195,18 +195,6 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
     };
   }, [v_8f875a, v_0c6e19]);
 
-  const v_4d8c59 = v_e662ae({ mode: v_8f875a, email: v_0c6e19 });
-  v_4d8c59.current = { mode: v_8f875a, email: v_0c6e19 };
-  v_c4deb2(() => {
-    return () => {
-      const { mode: v_34e5bb, email: v_e0c7e8 } = v_4d8c59.current;
-      if (v_34e5bb && v_e0c7e8) {
-        if (__DEV__) console.log("[Fortune] ChatScreen unmount → 로컬 purge");
-        void v_7480e6(v_e0c7e8);
-      }
-    };
-  }, []);
-
   const [v_c6fdcc, v_0e3832] = v_5ab095<number[]>([]);
   v_c4deb2(() => {
     if (!v_8f875a) return;
@@ -314,6 +302,8 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
         }
       }
       v_b6e358();
+
+      v_8de5ad.reverse();
     }
     const v_dc0ac2 = [];
     if (v_8f875a) {
