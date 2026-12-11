@@ -501,7 +501,12 @@ export default function v_c316d8() {
               const v_f4fb5e = v_1ed7d9.getState().apiUser?.email ?? null;
               const v_3ed4c3 = await v_13fa42(v_f4fb5e);
               if (!v_3ed4c3) {
-                v_f4c991.navigate("Chat", { cloneId: v_8c0b26.cloneId, name: v_8c0b26.author, image: v_8c0b26.image });
+                v_f4c991.navigate("Chat", {
+                  cloneId: v_8c0b26.cloneId,
+                  name: v_8c0b26.author,
+                  image: v_8c0b26.image,
+                  fortunePromptAt: Date.now(),
+                });
                 return;
               }
             }

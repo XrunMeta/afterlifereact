@@ -269,6 +269,7 @@ function v_75c31a({ route: v_c7daf6, navigation: v_c65f5d, feed: v_2db2a5 }: Inn
           cloneId: v_8c0b26.cloneId,
           name: v_8c0b26.author,
           image: v_8c0b26.image,
+          fortunePromptAt: Date.now(),
         });
         return;
       }
