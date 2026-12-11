@@ -459,6 +459,8 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
 
   const [remoteOwnerId, setRemoteOwnerId] = useState<number | null>(null);
   const [remoteFaceCenterY, setRemoteFaceCenterY] = useState<number | null>(null);
+
+  const [remoteIsFortune, setRemoteIsFortune] = useState<boolean | null>(null);
   const diagFlushedRef = useRef(false);
   useEffect(() => {
     if (clone?.ownerId != null && clone?.faceCenterY != null) return;
@@ -469,6 +471,7 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
         if (cancelled) return;
         setRemoteOwnerId(d.clone.ownerId);
         setRemoteFaceCenterY(d.clone.faceCenterY ?? null);
+        setRemoteIsFortune(d.clone.isFortune ?? null);
 
         if (!diagFlushedRef.current) {
           diagFlushedRef.current = true;
@@ -2556,7 +2559,7 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
         const callIdNow = getCallId?.() ?? null;
         if (
           isFortuneClone({
-            isFortune: clone?.isFortune,
+            isFortune: clone?.isFortune ?? remoteIsFortune,
             cloneId,
             username: clone?.username,
             displayName: paramName ?? clone?.displayName,
