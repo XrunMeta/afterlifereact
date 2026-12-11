@@ -70,6 +70,7 @@ import { v_ca540f } from "../../fortune/fortuneClone";
 import {
   v_6b26b7,
   v_699aa7,
+  v_7480e6,
 } from "../../fortune/fortuneStorage";
 import { v_5183c2 } from "../../components/fortune/FortuneBirthSheet";
 import { v_1647bf } from "../../components/fortune/FortuneInputCard";
@@ -148,7 +149,13 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
               "hasLlmReading=",
               !!v_8f00b9.reading?.llmReading,
             );
-          if (!v_8f00b9.reading) return;
+          if (!v_8f00b9.reading) {
+
+            if (v_0c6e19) void v_7480e6(v_0c6e19);
+            v_67818a(null);
+            v_ef7049("idle");
+            return;
+          }
           v_d736a8({
             ok: true,
             pillars: v_8f00b9.reading.pillars,
@@ -714,26 +721,24 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
     v_28a852(false);
     v_ef7049("submitted");
 
-    if (v_0c6e19) {
-      void v_699aa7(v_0c6e19, v_bbda62);
-    }
-
     (async () => {
       if (!v_2ca7e0) {
-
-        v_ef7049("letter");
-        setTimeout(() => v_5ca6b8.current?.scrollToEnd({ animated: true }), 80);
+        console.warn("[Chat][fortune] 미로그인 — 서버 저장 skip, letter 전환 보류");
+        v_ef7049("idle");
         return;
       }
       try {
         const v_8f00b9 = await v_a11962(v_bbda62, v_2ca7e0);
         v_d736a8(v_8f00b9);
         v_67818a(v_8f00b9.summary);
-      } catch (v_49263d) {
-        console.warn("[Chat][fortune] bazi POST 실패:", (v_49263d as Error)?.message ?? v_49263d);
-      } finally {
+        if (v_0c6e19) {
+          await v_699aa7(v_0c6e19, v_bbda62);
+        }
         v_ef7049("letter");
         setTimeout(() => v_5ca6b8.current?.scrollToEnd({ animated: true }), 80);
+      } catch (v_49263d) {
+        console.warn("[Chat][fortune] bazi POST 실패:", (v_49263d as Error)?.message ?? v_49263d);
+        v_ef7049("idle");
       }
     })();
   };
