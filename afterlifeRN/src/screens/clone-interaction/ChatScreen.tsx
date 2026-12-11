@@ -136,10 +136,19 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
       v_ef7049("letter");
     });
     const v_21cc31 = v_1ed7d9.getState().accessToken;
+    if (__DEV__) console.log("[Fortune] bazi 복원 시작 hasToken=", !!v_21cc31);
     if (v_21cc31) {
       v_c0afd6(v_21cc31)
         .then((v_8f00b9) => {
-          if (v_2008a4 || !v_8f00b9.reading) return;
+          if (v_2008a4) return;
+          if (__DEV__)
+            console.log(
+              "[Fortune] bazi 복원 응답 hasReading=",
+              !!v_8f00b9.reading,
+              "hasLlmReading=",
+              !!v_8f00b9.reading?.llmReading,
+            );
+          if (!v_8f00b9.reading) return;
           v_d736a8({
             ok: true,
             pillars: v_8f00b9.reading.pillars,
