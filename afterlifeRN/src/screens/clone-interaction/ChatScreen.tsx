@@ -95,16 +95,35 @@ type MissedCallGroup = {
   oldestAt: number;
   firstId: string;
 };
-type DisplayItem = v_29686e | MissedCallGroup;
+
+type FortunePromptItem = { kind: "fortune-prompt"; id: string; at: number };
+type FortuneInputItem = { kind: "fortune-input"; id: string; at: number };
+type FortuneSubmitItem = { kind: "fortune-submit"; id: string; at: number; summary: string };
+type FortuneLetterItem = { kind: "fortune-letter"; id: string; at: number };
+type FortuneDisplayItem =
+  | FortunePromptItem
+  | FortuneInputItem
+  | FortuneSubmitItem
+  | FortuneLetterItem;
+type DisplayItem = v_29686e | MissedCallGroup | FortuneDisplayItem;
 
 const v_c8c890 = (v_23805a): v_23805a is MissedCallGroup =>
   (v_23805a as MissedCallGroup).kind === "missed-group";
+const v_06439f = (v_23805a): v_23805a is FortuneDisplayItem => {
+  const v_0eb677 = (v_23805a as FortuneDisplayItem).kind;
+  return (
+    v_0eb677 === "fortune-prompt" ||
+    v_0eb677 === "fortune-input" ||
+    v_0eb677 === "fortune-submit" ||
+    v_0eb677 === "fortune-letter"
+  );
+};
 
 type Props = v_432191<v_8ad91b, "Chat">;
 
 export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Props) {
   const { t: v_8d41d7, i18n: v_9c213b } = v_772971();
-  const { cloneId: v_6e0fd3, name: v_a4744c, image: v_c1e151 } = v_c7daf6.params;
+  const { cloneId: v_6e0fd3, name: v_a4744c, image: v_c1e151, fortunePromptAt: v_427983 } = v_c7daf6.params;
   const v_eb25ce = v_194498((v_fd5f43) => v_fd5f43.getCloneById(v_6e0fd3));
   const v_033e14 = v_e0068c();
   const v_5ca6b8 = v_e662ae<v_122070>(null);
@@ -126,6 +145,8 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
   const [v_ccd8db, v_67818a] = v_5ab095<string | null>(null);
 
   const [v_a2f0da, v_d736a8] = v_5ab095<v_6ce56b | null>(null);
+
+  const [v_dfc9ff, v_526c06] = v_5ab095<number | null>(null);
 
   const v_0c6e19 = v_1ed7d9((v_fd5f43) => v_fd5f43.apiUser?.email ?? null);
   v_c4deb2(() => {
@@ -163,6 +184,7 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
             summary: v_8f00b9.reading.summary,
             llmReading: v_8f00b9.reading.llmReading,
           });
+          v_526c06(v_8f00b9.reading.createdAt);
         })
         .catch((v_49263d) => {
           if (__DEV__) console.warn("[Fortune] bazi 복원 실패:", v_49263d);
@@ -172,6 +194,23 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
       v_2008a4 = true;
     };
   }, [v_8f875a, v_0c6e19]);
+
+  const [v_c6fdcc, v_0e3832] = v_5ab095<number[]>([]);
+  v_c4deb2(() => {
+    if (!v_8f875a) return;
+    v_0e3832((v_ba2215) => {
+
+      if (v_ba2215.length === 0) {
+        const v_416ba1 = v_427983 ?? Date.now();
+        return [v_416ba1];
+      }
+
+      if (v_427983 != null && !v_ba2215.includes(v_427983)) {
+        return [...v_ba2215, v_427983].sort((v_779914, v_148ff6) => v_779914 - v_148ff6);
+      }
+      return v_ba2215;
+    });
+  }, [v_8f875a, v_427983]);
 
   const [v_bbda62, v_c31db7] = v_5ab095("");
 
@@ -234,38 +273,73 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
   } | null>(null);
 
   const v_907715 = v_df9f57<DisplayItem[]>(() => {
-    if (!v_2810d7) return [];
-    const v_8d4337 = [];
-    let buffer: v_18a302[] = [];
-    const v_b6e358 = () => {
-      if (v_062bb0.length === 0) return;
-      if (v_062bb0.length === 1) {
-        v_8d4337.push(v_062bb0[0]!);
-      } else {
+    const v_8de5ad = [];
+    if (v_2810d7) {
+      let buffer: v_18a302[] = [];
+      const v_b6e358 = () => {
+        if (v_062bb0.length === 0) return;
+        if (v_062bb0.length === 1) {
+          v_8de5ad.push(v_062bb0[0]!);
+        } else {
+          const v_1300ee = v_062bb0[0]!;
+          const v_5ddec1 = v_062bb0[v_062bb0.length - 1]!;
+          v_8de5ad.push({
+            kind: "missed-group",
+            count: v_062bb0.length,
+            latestAt: v_1300ee.startedAt,
+            oldestAt: v_5ddec1.startedAt,
+            firstId: v_5ddec1.callId,
+          });
+        }
+        v_062bb0 = [];
+      };
+      for (const v_23805a of v_2810d7) {
+        if (v_23805a.type === "call" && v_23805a.turnCount === 0) {
+          v_062bb0.push(v_23805a);
+        } else {
+          v_b6e358();
+          v_8de5ad.push(v_23805a);
+        }
+      }
+      v_b6e358();
+    }
+    const v_dc0ac2 = [];
+    if (v_8f875a) {
+      v_c6fdcc.forEach((v_83d291) => {
+        v_dc0ac2.push({ kind: "fortune-prompt", id: `prompt-${v_83d291}`, at: v_83d291 });
+      });
 
-        const v_1300ee = v_062bb0[0]!;
-        const v_5ddec1 = v_062bb0[v_062bb0.length - 1]!;
-        v_8d4337.push({
-          kind: "missed-group",
-          count: v_062bb0.length,
-          latestAt: v_1300ee.startedAt,
-          oldestAt: v_5ddec1.startedAt,
-          firstId: v_5ddec1.callId,
+      if (v_ae56e5 !== "idle" && v_ccd8db) {
+        const v_00f261 = v_dfc9ff != null ? v_dfc9ff - 1 : Date.now() - 1;
+        v_dc0ac2.push({
+          kind: "fortune-submit",
+          id: "fortune-submit",
+          at: v_00f261,
+          summary: v_ccd8db,
         });
       }
-      v_062bb0 = [];
-    };
-    for (const v_23805a of v_2810d7) {
-      if (v_23805a.type === "call" && v_23805a.turnCount === 0) {
-        v_062bb0.push(v_23805a);
-      } else {
-        v_b6e358();
-        v_8d4337.push(v_23805a);
+
+      if (v_ae56e5 === "letter" && v_a2f0da && v_dfc9ff != null) {
+        v_dc0ac2.push({
+          kind: "fortune-letter",
+          id: "fortune-letter",
+          at: v_dfc9ff,
+        });
+      }
+
+      if (v_ae56e5 === "idle") {
+        const v_a30c70 = v_c6fdcc[v_c6fdcc.length - 1] ?? Date.now();
+        v_dc0ac2.push({
+          kind: "fortune-input",
+          id: "fortune-input",
+          at: v_a30c70 + 1,
+        });
       }
     }
-    v_b6e358();
-    return v_8d4337.reverse(); 
-  }, [v_2810d7]);
+
+    const v_2b7a6d = [...v_8de5ad, ...v_dc0ac2];
+    return v_2b7a6d.sort((v_779914, v_148ff6) => v_65604f(v_779914) - v_65604f(v_148ff6));
+  }, [v_2810d7, v_8f875a, v_c6fdcc, v_ae56e5, v_ccd8db, v_a2f0da, v_dfc9ff]);
 
   v_c4deb2(() => {
     if (!v_e721a8 || !v_2ca7e0) return;
@@ -731,6 +805,7 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
         const v_8f00b9 = await v_a11962(v_bbda62, v_2ca7e0);
         v_d736a8(v_8f00b9);
         v_67818a(v_8f00b9.summary);
+        v_526c06(Date.now());
         if (v_0c6e19) {
           await v_699aa7(v_0c6e19, v_bbda62);
         }
@@ -876,38 +951,6 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
       >
         {
 }
-        {v_8f875a && (
-          <View style={v_d81136.fortuneBlock}>
-            <View style={v_d81136.personaOutsideBubble}>
-              <Text style={v_d81136.personaOutsideBubbleText}>
-                안녕하세요. 저는 연경사입니다.{"\n"}
-                생년월일을 알려주시면 올해의 흐름을 편지로 풀어드릴게요.
-              </Text>
-            </View>
-            {v_ae56e5 === "idle" ? (
-              <FortuneInputCard onPress={() => v_28a852(true)} />
-            ) : null}
-            {v_ae56e5 !== "idle" && v_ccd8db ? (
-              <View style={v_d81136.userBubbleRow}>
-                <View style={v_d81136.userBubble}>
-                  <Text style={v_d81136.userBubbleText}>{v_ccd8db}</Text>
-                </View>
-              </View>
-            ) : null}
-            {v_ae56e5 === "submitted" ? (
-              <View
-                style={[v_d81136.personaOutsideBubble, v_d81136.typingBubble]}
-                accessibilityRole="text"
-                accessibilityLabel="사주 풀이 준비 중"
-              >
-                <ChatTypingDots />
-              </View>
-            ) : null}
-            {v_ae56e5 === "letter" ? (
-              <FortuneLetterCard onOpen={v_19b12f} />
-            ) : null}
-          </View>
-        )}
         {
 
 }
@@ -949,6 +992,51 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
                   <Text style={v_d81136.dateDividerText}>{v_873982(v_db51a9, v_8d41d7)}</Text>
                 </View>
               ) : null;
+
+              if (v_06439f(v_23805a)) {
+                if (v_23805a.kind === "fortune-prompt") {
+                  return (
+                    <React.Fragment key={v_23805a.id}>
+                      {v_6583df}
+                      <View style={v_d81136.personaOutsideBubble}>
+                        <Text style={v_d81136.personaOutsideBubbleText}>
+                          안녕하세요. 저는 연경사입니다.{"\n"}
+                          생년월일을 알려주시면 올해의 흐름을 편지로 풀어드릴게요.
+                        </Text>
+                      </View>
+                    </React.Fragment>
+                  );
+                }
+                if (v_23805a.kind === "fortune-input") {
+                  return (
+                    <React.Fragment key={v_23805a.id}>
+                      {v_6583df}
+                      <FortuneInputCard onPress={() => v_28a852(true)} />
+                    </React.Fragment>
+                  );
+                }
+                if (v_23805a.kind === "fortune-submit") {
+                  return (
+                    <React.Fragment key={v_23805a.id}>
+                      {v_6583df}
+                      <View style={v_d81136.userBubbleRow}>
+                        <View style={v_d81136.userBubble}>
+                          <Text style={v_d81136.userBubbleText}>{v_23805a.summary}</Text>
+                        </View>
+                      </View>
+                    </React.Fragment>
+                  );
+                }
+                if (v_23805a.kind === "fortune-letter") {
+                  return (
+                    <React.Fragment key={v_23805a.id}>
+                      {v_6583df}
+                      <FortuneLetterCard onOpen={v_19b12f} />
+                    </React.Fragment>
+                  );
+                }
+                return null;
+              }
               if (v_c8c890(v_23805a)) {
                 return (
                   <React.Fragment key={`missed-group-${v_23805a.firstId}`}>
@@ -993,7 +1081,7 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
 
                 const v_a448ad = v_e86ad8 + 1 < v_907715.length ? v_907715[v_e86ad8 + 1] : null;
                 const v_d2b3ec = !(
-                  v_a448ad && !v_c8c890(v_a448ad) && v_a448ad.type === "chat" &&
+                  v_a448ad && !v_c8c890(v_a448ad) && !v_06439f(v_a448ad) && v_a448ad.type === "chat" &&
                   v_a448ad.role === v_23805a.role && v_691d4e(v_a448ad.at, v_23805a.at)
                 );
                 const v_ca7346 = v_23805a.role === "user";
@@ -1538,6 +1626,7 @@ function v_e51457(it: v_29686e): string {
 }
 
 function v_65604f(v_23805a): number {
+  if (v_06439f(v_23805a)) return v_23805a.at;
   if (v_c8c890(v_23805a)) return v_23805a.oldestAt;
   if (v_23805a.type === "chat" || v_23805a.type === "system") return v_23805a.at;
   return v_23805a.startedAt;
