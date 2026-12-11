@@ -77,6 +77,7 @@ export async function v_87cfd2(v_a1651b, clone: v_b107dc, v_43e90c, v_f17108): P
     if (v_b15576?.summary) {
       (v_5ed063 as Record<string, unknown>).fortune_summary = v_b15576.summary;
     }
+    let v_50af07 = null;
     if (v_b15576?.llm_reading) {
       try {
         const v_8decf8 = JSON.parse(v_b15576.llm_reading) as {
@@ -104,11 +105,18 @@ export async function v_87cfd2(v_a1651b, clone: v_b107dc, v_43e90c, v_f17108): P
           }
         }
         if (v_468545.length) {
-          (v_5ed063 as Record<string, unknown>).fortune_body = v_468545.join(" \n");
+          v_50af07 = v_468545.join(" \n");
+          (v_5ed063 as Record<string, unknown>).fortune_body = v_50af07;
         }
       } catch {
 
       }
+    }
+
+    if (v_b15576?.summary) {
+      const v_a52412 = ["[사용자 사주 리딩]", v_b15576.summary];
+      if (v_50af07) v_a52412.push(v_50af07);
+      (v_5ed063 as Record<string, unknown>).memory_summary = v_a52412.join("\n");
     }
   }
 
