@@ -65,6 +65,7 @@ export default function v_51ae06({ route: v_c7daf6, navigation: v_c65f5d }: Prop
           visibility: v_3f4e2e.visibility as v_affcc0["visibility"],
           status: (v_3f4e2e.trainingStatus as v_affcc0["status"]) ?? "active",
           createdAt: v_3f4e2e.createdAt,
+          isFortune: v_3f4e2e.isFortune,
         };
         v_7a98d1([v_a15a8b]);
       })
