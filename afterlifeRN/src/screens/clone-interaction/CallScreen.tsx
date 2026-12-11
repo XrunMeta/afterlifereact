@@ -30,7 +30,7 @@ import {
   type AdCadence,
 } from "./afl971Ad";
 import { reportCallAdDiag } from "../../lib/pangle";
-import { FORTUNE_CLONE_ID } from "../../fortune/fortuneClone";
+import { isFortuneClone } from "../../fortune/fortuneClone";
 import * as ScreenCapture from "expo-screen-capture";
 import ViewShot, { captureRef } from "react-native-view-shot";
 import * as MediaLibrary from "expo-media-library";
@@ -2554,7 +2554,14 @@ function CallScreenInner({ route, navigation, initialPipeline }: InnerProps) {
         }
 
         const callIdNow = getCallId?.() ?? null;
-        if (cloneId === FORTUNE_CLONE_ID) {
+        if (
+          isFortuneClone({
+            isFortune: clone?.isFortune,
+            cloneId,
+            username: clone?.username,
+            displayName: paramName ?? clone?.displayName,
+          })
+        ) {
           console.log(`[Call][afl971] 연경사 — 꽃 지급/토스트 skip (광고 기록만)`);
         } else {
           setToastMessage(renderAfl971Message(afl971ToastTemplate));

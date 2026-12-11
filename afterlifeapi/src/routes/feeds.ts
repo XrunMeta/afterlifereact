@@ -221,6 +221,7 @@ v_f1d06f.get("/discover", async (v_3f4e2e) => {
                 c.clone_type       AS cloneType,
                 c.created_at       AS cloneCreatedAt,
                 c.visibility       AS cloneVisibility,
+                c.is_fortune       AS cloneIsFortune,
                 u.name             AS ownerName,
                 u.avatar_url       AS ownerAvatarUrl,
                 f.id               AS feedId,
@@ -249,6 +250,7 @@ v_f1d06f.get("/discover", async (v_3f4e2e) => {
         cloneType: string;
         cloneCreatedAt: string;
         cloneVisibility: string;
+        cloneIsFortune: number | null;
         ownerName: string | null;
         ownerAvatarUrl: string | null;
         feedId: number | null;
@@ -367,6 +369,8 @@ v_f1d06f.get("/discover", async (v_3f4e2e) => {
 
         ownerName: v_cb35cb.ownerName,
         ownerAvatarUrl: v_cb35cb.ownerAvatarUrl,
+
+        isFortune: (v_cb35cb.cloneIsFortune ?? 0) === 1,
       },
 
       giftsReceived: v_50173f.get(v_cb35cb.cloneId) ?? 0,

@@ -1749,15 +1749,24 @@ def make_app(pipeline_factory: Optional[Callable] = None) -> web.Application:
         # 공개 웹 통화: 로그인 없이 env 로 고정된 클론 하나만. 브라우저가 보낸 clone_id 는 무시.
         is_public = params.get("public") is True
         if is_public:
-            _deny = public_call.admission_error(mgr, public_limiter, request)
+            _auth_deny = public_call.authorize_public(request, consume=False)
+            if _auth_deny is not None:
+                return _auth_deny
+            _deny = public_call.admission_error(
+                mgr, public_limiter, request, request.get("public_auth"))
             if _deny is not None:
                 return _deny
+            _spent = public_call.spend_public_token(request)
+            if _spent is not None:
+                return _spent
             params["clone_id"] = public_call.public_clone_id()
             params.pop("access_token", None)
             params.pop("face_consent", None)
             params.pop("session_kind", None)
         sess = mgr.create()
         sess.is_public = is_public
+        if is_public:
+            sess.public_key_id = (request.get("public_auth") or {}).get("kid")
         sess.offer_time = time.time()
         pc = RTCPeerConnection()
         sess.pc = pc

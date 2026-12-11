@@ -873,6 +873,7 @@ export default function v_14b43e() {
 
       if (
         v_ca540f({
+          isFortune: (v_8c0b26.persona as { isFortune?: boolean }).isFortune,
           cloneId: v_8c0b26.persona.id,
           username: (v_8c0b26.persona as { username?: string | null }).username,
           displayName: v_8c0b26.persona.name,
@@ -1059,6 +1060,7 @@ export default function v_14b43e() {
 
                   if (
                     v_ca540f({
+                      isFortune: (v_8c0b26.persona as { isFortune?: boolean }).isFortune,
                       cloneId: v_8c0b26.persona.id,
                       username: (v_8c0b26.persona as { username?: string | null }).username,
                       displayName: v_8c0b26.persona.name,
@@ -1540,6 +1542,7 @@ export default function v_14b43e() {
 
                         if (
                           v_ca540f({
+                            isFortune: (v_e2a85c as { isFortune?: boolean }).isFortune,
                             cloneId: v_e2a85c.id,
                             username: (v_e2a85c as { username?: string | null }).username,
                             displayName: v_e2a85c.name,

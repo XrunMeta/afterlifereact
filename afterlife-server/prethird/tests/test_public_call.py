@@ -7,9 +7,17 @@ from aiortc import RTCPeerConnection
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
 import signaling  # noqa: E402
 import public_call  # noqa: E402
+import public_api  # noqa: E402
 from signaling import make_app  # noqa: E402
 
 ORIGIN = "https://www.xrun.run"
+
+
+def _token_headers(**extra):
+    token = public_api.store().mint_session("test", ["*"])
+    headers = {"Authorization": "Bearer " + token}
+    headers.update(extra)
+    return headers
 
 
 async def _offer(client, extra=None, headers=None):
@@ -85,12 +93,17 @@ def test_display_name():
 @pytest.mark.asyncio
 async def test_public_disabled_without_env(monkeypatch):
     monkeypatch.delenv("PRETHIRD_PUBLIC_CLONE_ID", raising=False)
+    monkeypatch.setenv("ORCH_SECRET", "s3cret")
     async with TestClient(TestServer(make_app())) as client:
         resp, pc = await _offer(client, {"public": True})
-        assert resp.status == 404
-        assert (await resp.json())["error"] == "public_disabled"
+        assert resp.status == 401
+        assert (await resp.json())["error"] == "unauthorized"
+        resp2, pc2 = await _offer(client, {"public": True}, _token_headers())
+        assert resp2.status == 404
+        assert (await resp2.json())["error"] == "public_disabled"
         assert (await (await client.get("/healthz")).json())["sessions"] == 0
         await pc.close()
+        await pc2.close()
 
 
 @pytest.mark.asyncio
@@ -99,7 +112,7 @@ async def test_public_offer_forces_env_clone_and_strips_user_fields(public_env):
     async with TestClient(TestServer(app)) as client:
         resp, pc = await _offer(client, {
             "public": True, "clone_id": 1, "access_token": "stolen", "face_consent": True,
-        })
+        }, _token_headers())
         assert resp.status == 200
         assert public_env == [("https://oth-path.example", 777, "s3cret")]
         sess = app["mgr"].get((await resp.json())["session_id"])
@@ -115,8 +128,8 @@ async def test_public_offer_forces_env_clone_and_strips_user_fields(public_env):
 async def test_public_concurrency_cap(public_env, monkeypatch):
     monkeypatch.setenv("PRETHIRD_PUBLIC_MAX_CONCURRENT", "1")
     async with TestClient(TestServer(make_app())) as client:
-        r1, pc1 = await _offer(client, {"public": True})
-        r2, pc2 = await _offer(client, {"public": True})
+        r1, pc1 = await _offer(client, {"public": True}, _token_headers())
+        r2, pc2 = await _offer(client, {"public": True}, _token_headers())
         assert r1.status == 200
         assert r2.status == 429 and (await r2.json())["error"] == "busy"
         await pc1.close(); await pc2.close()
@@ -127,9 +140,9 @@ async def test_public_ip_rate_limit_uses_cf_header(public_env, monkeypatch):
     monkeypatch.setenv("PRETHIRD_PUBLIC_IP_PER_HOUR", "1")
     monkeypatch.setenv("PRETHIRD_PUBLIC_MAX_CONCURRENT", "10")
     async with TestClient(TestServer(make_app())) as client:
-        a, pa = await _offer(client, {"public": True}, {"CF-Connecting-IP": "9.9.9.9"})
-        b, pb = await _offer(client, {"public": True}, {"CF-Connecting-IP": "9.9.9.9"})
-        c, pc_ = await _offer(client, {"public": True}, {"CF-Connecting-IP": "8.8.8.8"})
+        a, pa = await _offer(client, {"public": True}, _token_headers(**{"CF-Connecting-IP": "9.9.9.9"}))
+        b, pb = await _offer(client, {"public": True}, _token_headers(**{"CF-Connecting-IP": "9.9.9.9"}))
+        c, pc_ = await _offer(client, {"public": True}, _token_headers(**{"CF-Connecting-IP": "8.8.8.8"}))
         assert a.status == 200
         assert b.status == 429 and (await b.json())["error"] == "rate_limited"
         assert c.status == 200
@@ -156,6 +169,8 @@ async def test_cors_preflight_allowed_origin():
             "Origin": ORIGIN, "Access-Control-Request-Method": "POST"})
         assert r.status == 204
         assert r.headers["Access-Control-Allow-Origin"] == ORIGIN
+        assert "Authorization" in r.headers["Access-Control-Allow-Headers"]
+        assert "X-Api-Key" in r.headers["Access-Control-Allow-Headers"]
 
 
 @pytest.mark.asyncio
@@ -184,14 +199,16 @@ async def test_public_page_frame_ancestors(monkeypatch):
         csp = r.headers["Content-Security-Policy"]
         assert "frame-ancestors" in csp
         assert "https://www.xrun.run" in csp and "https://xrun.run" in csp
-        assert "<html" in (await r.text()).lower()
+        body = (await r.text()).lower()
+        assert "<html" in body
+        assert "afterlife-call.js" in body
 
 
 @pytest.mark.asyncio
 async def test_public_info(public_env, monkeypatch):
     monkeypatch.setenv("PRETHIRD_PUBLIC_MAX_SEC", "300")
     async with TestClient(TestServer(make_app())) as client:
-        r = await client.get("/public/info")
+        r = await client.get("/public/info", headers=_token_headers())
         assert r.status == 200
         assert await r.json() == {"enabled": True, "name": "윤정", "username": "yunjeong_4656",
                                   "description": "안녕하세요", "imageUrl": "https://x.test/f/1",
@@ -234,3 +251,62 @@ async def test_preview_origin_cors_and_frame_ancestors(monkeypatch):
         assert r.status == 204 and r.headers["Access-Control-Allow-Origin"] == o
         page = await client.get("/public/call")
         assert "https://*.site-x.example.invalid" in page.headers["Content-Security-Policy"]
+
+
+# ── API 키 · 세션 토큰 ───────────────────────────────────────────────────────
+
+@pytest.mark.asyncio
+async def test_public_routes_reject_missing_key(public_env):
+    async with TestClient(TestServer(make_app())) as client:
+        info = await client.get("/public/info")
+        face = await client.get("/public/face")
+        offer, pc = await _offer(client, {"public": True})
+        assert info.status == 401 and face.status == 401 and offer.status == 401
+        leaked = await client.get("/public/info", params={"api_key": "afk_live_nope"})
+        assert leaked.status == 401
+        await pc.close()
+
+
+@pytest.mark.asyncio
+async def test_session_token_is_one_time(public_env):
+    token = public_api.store().mint_session("once", ["*"])
+    headers = {"Authorization": "Bearer " + token}
+    async with TestClient(TestServer(make_app())) as client:
+        first, pc1 = await _offer(client, {"public": True}, headers)
+        second, pc2 = await _offer(client, {"public": True}, headers)
+        assert first.status == 200
+        assert second.status == 401
+        await pc1.close(); await pc2.close()
+
+
+@pytest.mark.asyncio
+async def test_api_key_session_then_revoke(public_env, tmp_path, monkeypatch):
+    monkeypatch.setenv("PRETHIRD_PUBLIC_KEYS_FILE", str(tmp_path / "keys.json"))
+    public_api.reset_store()
+    raw = public_api.store().issue(
+        "partner", ["https://www.xrun.run"], max_concurrent=2, ip_per_hour=5,
+    )
+    async with TestClient(TestServer(make_app())) as client:
+        made = await client.post("/public/v1/session", headers={
+            "X-Api-Key": raw, "Origin": ORIGIN,
+        })
+        assert made.status == 200
+        token = (await made.json())["token"]
+        assert token.startswith("pst_")
+        ok, pc = await _offer(client, {"public": True}, {
+            "Authorization": "Bearer " + token, "Origin": ORIGIN,
+        })
+        assert ok.status == 200
+        assert public_api.store().revoke(raw) is True
+        again = await client.post("/public/v1/session", headers={"X-Api-Key": raw})
+        assert again.status == 401
+        await pc.close()
+
+
+@pytest.mark.asyncio
+async def test_page_embeds_call_token(public_env):
+    async with TestClient(TestServer(make_app())) as client:
+        r = await client.get("/public/call")
+        text = await r.text()
+        assert "pst_" in text
+        assert "__PUBLIC_CALL_TOKEN__" not in text

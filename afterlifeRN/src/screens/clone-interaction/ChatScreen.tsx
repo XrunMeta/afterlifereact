@@ -113,6 +113,7 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
     (typeof v_c1e151 === "string" && v_c1e151) || v_eb25ce?.imageUrl || null;
 
   const v_8f875a = v_ca540f({
+    isFortune: v_eb25ce?.isFortune,
     cloneId: v_6e0fd3,
     username: v_eb25ce?.username,
     displayName: v_a4744c ?? v_eb25ce?.displayName,
