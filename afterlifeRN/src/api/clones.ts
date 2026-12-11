@@ -112,6 +112,8 @@ export interface CloneDetailResponse {
     ttsOutput?: string | null;
 
     voiceModelManifestUrl?: string | null;
+
+    isFortune?: boolean;
   };
 }
 
