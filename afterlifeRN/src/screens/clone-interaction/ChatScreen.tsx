@@ -74,7 +74,7 @@ import {
 import { v_5183c2 } from "../../components/fortune/FortuneBirthSheet";
 import { v_1647bf } from "../../components/fortune/FortuneInputCard";
 import { v_5c949e } from "../../components/fortune/FortuneLetterCard";
-import { v_a11962, type v_6ce56b } from "../../api/fortune";
+import { v_a11962, v_c0afd6, type v_6ce56b } from "../../api/fortune";
 import {
   v_679993,
   type v_aebe79,
@@ -135,6 +135,23 @@ export default function v_02d653({ route: v_c7daf6, navigation: v_c65f5d }: Prop
       v_67818a(v_679993(v_39de0e));
       v_ef7049("letter");
     });
+    const v_21cc31 = v_1ed7d9.getState().accessToken;
+    if (v_21cc31) {
+      v_c0afd6(v_21cc31)
+        .then((v_8f00b9) => {
+          if (v_2008a4 || !v_8f00b9.reading) return;
+          v_d736a8({
+            ok: true,
+            pillars: v_8f00b9.reading.pillars,
+            dayMaster: v_8f00b9.reading.dayMaster,
+            summary: v_8f00b9.reading.summary,
+            llmReading: v_8f00b9.reading.llmReading,
+          });
+        })
+        .catch((v_49263d) => {
+          if (__DEV__) console.warn("[Fortune] bazi 복원 실패:", v_49263d);
+        });
+    }
     return () => {
       v_2008a4 = true;
     };
