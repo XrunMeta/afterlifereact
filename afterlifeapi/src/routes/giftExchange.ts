@@ -20,9 +20,6 @@ export const v_7de069 = new v_b7c41b<v_de0a25>();
 
 const v_b6e430 = 0.01; 
 
-type Unit = { lotId: number | null; price: number };
-type LotRow = { id: number; count_remaining: number; xrun_price_snapshot: number };
-
 export function v_59ed24(v_389afb): string {
   return `EX-${String(v_389afb).padStart(6, "0")}`;
 }
@@ -41,47 +38,17 @@ function v_26ec3c(item: v_83f27d | undefined): number {
   return Number.isFinite(v_e2a85c) && v_e2a85c > 0 ? v_e2a85c : v_b6e430;
 }
 
-async function v_16a6c1(
-  v_a1651b,
-  v_43e90c,
-  v_96f93d,
-  v_d41105,
-): Promise<{ owned: number; units: Unit[] }> {
+async function v_57ef94(v_a1651b, v_43e90c, v_96f93d): Promise<number> {
   const v_f0104f = await v_a1651b
     .prepare(`SELECT count FROM user_gift_inventory WHERE user_id = ? AND gift_id = ?`)
     .bind(v_43e90c, v_96f93d)
     .first<{ count: number }>();
-  const v_2461e1 = Math.max(0, Number(v_f0104f?.count ?? 0));
-  const v_9fdb66 =
-    (
-      await v_a1651b
-        .prepare(
-          `SELECT id, count_remaining, xrun_price_snapshot FROM user_gift_lots
-            WHERE user_id = ? AND gift_id = ? AND count_remaining > 0
-            ORDER BY received_at ASC, id ASC`,
-        )
-        .bind(v_43e90c, v_96f93d)
-        .all<LotRow>()
-    ).results ?? [];
-  const v_e7458e = [];
-  for (const v_41d9f0 of v_9fdb66) {
-    const v_6bbb57 = v_d41105;
-    for (let v_ebec57 = 0; v_ebec57 < Number(v_41d9f0.count_remaining) && v_e7458e.length < v_2461e1; v_ebec57++) v_e7458e.push({ lotId: v_41d9f0.id, price: v_6bbb57 });
-    if (v_e7458e.length >= v_2461e1) break;
-  }
-  while (v_e7458e.length < v_2461e1) v_e7458e.push({ lotId: null, price: v_d41105 });
-  return { owned: v_2461e1, units: v_e7458e };
+  return Math.max(0, Number(v_f0104f?.count ?? 0));
 }
 
-function v_8443fd(v_e7458e): Array<{ price: string; count: number }> {
-  const v_8d4337 = [];
-  for (const v_ceb55a of v_e7458e) {
-    const v_e2a85c = v_84faef(v_ceb55a.price);
-    const v_506e86 = v_8d4337[v_8d4337.length - 1];
-    if (v_506e86 && v_506e86.price === v_e2a85c) v_506e86.count += 1;
-    else v_8d4337.push({ price: v_e2a85c, count: 1 });
-  }
-  return v_8d4337;
+function v_bf5139(v_2461e1, v_d41105): Array<{ price: string; count: number }> {
+  if (!(v_2461e1 > 0)) return [];
+  return [{ price: v_84faef(v_d41105), count: v_2461e1 }];
 }
 
 async function v_659b01(
@@ -108,9 +75,8 @@ v_7de069.get("/eligibility", v_6690d9, async (v_3f4e2e) => {
   const v_dbebe7 = await v_0edc13(v_3f4e2e.env);
   const { giftId: v_96f93d, gifts: v_68bb66 } = await v_659b01(v_3f4e2e.env.DB, v_43e90c, v_3f4e2e.req.query("giftId") || undefined);
   const v_8c0b26 = v_96f93d ? v_dbebe7.find((v_206b88) => v_206b88.id === v_96f93d) : undefined;
-  const { owned: v_2461e1, units: v_e7458e } = v_96f93d
-    ? await v_16a6c1(v_3f4e2e.env.DB, v_43e90c, v_96f93d, v_26ec3c(v_8c0b26))
-    : { owned: 0, units: [] as Unit[] };
+  const v_d41105 = v_26ec3c(v_8c0b26);
+  const v_2461e1 = v_96f93d ? await v_57ef94(v_3f4e2e.env.DB, v_43e90c, v_96f93d) : 0;
   const v_38066f = await v_3f4e2e.env.DB
     .prepare(`SELECT xrun_member_id FROM users WHERE id = ?`)
     .bind(v_43e90c)
@@ -137,7 +103,7 @@ v_7de069.get("/eligibility", v_6690d9, async (v_3f4e2e) => {
     feeUnit: v_01dcf5.feeUnit,
     rateVersion: v_01dcf5.version,
 
-    priceSegments: v_8443fd(v_e7458e),
+    priceSegments: v_96f93d ? v_bf5139(v_2461e1, v_d41105) : [],
     currency: "XRUN",
     maintenance: v_ffbee4 ?? (v_01dcf5.enabled ? null : { from: 0, to: 0, message: "교환 서비스 점검 중이에요" }),
   });
@@ -259,7 +225,8 @@ v_7de069.post("/", v_6690d9, async (v_3f4e2e) => {
   const v_96f93d = typeof v_4d33b2.giftId === "string" ? v_4d33b2.giftId.trim() : "";
   const v_d016c9 = Number(v_4d33b2.qty);
   if (!v_96f93d) throw new v_3ebe58("VALIDATION_FAILED", "giftId 가 필요해요.");
-  if (!Number.isInteger(v_d016c9) || v_d016c9 <= 0) throw new v_3ebe58("VALIDATION_FAILED", "교환할 수량을 입력해주세요");
+
+  if (!Number.isFinite(v_d016c9) || v_d016c9 <= 0) throw new v_3ebe58("VALIDATION_FAILED", "교환할 수량을 입력해주세요");
 
   const v_01dcf5 = await v_705aa5(v_3f4e2e.env);
   const v_ffbee4 = v_2e4a1b(v_01dcf5);
@@ -330,17 +297,33 @@ v_7de069.post("/", v_6690d9, async (v_3f4e2e) => {
 
   const v_2d815e = v_d016c9 - v_4350f9;
   const v_565b1e = v_d016c9;
-  const { owned: v_2461e1, units: v_e7458e } = await v_16a6c1(v_a1651b, v_43e90c, v_96f93d, v_26ec3c(v_8c0b26));
-  if (v_2461e1 < v_565b1e) {
+  const v_2461e1 = await v_57ef94(v_a1651b, v_43e90c, v_96f93d);
+
+  if (v_2461e1 + 1e-9 < v_565b1e) {
     await v_d5bb0f(`insufficient owned=${v_2461e1} need=${v_565b1e}`);
     throw new v_3ebe58("INSUFFICIENT_QTY", "보유 수량이 바뀌었어요", { ownedQty: v_2461e1, exchangeableQty: v_2461e1 });
   }
 
-  const v_e68f9f = v_e7458e.slice(0, v_565b1e);
   const v_36c043 = v_84faef(v_4350f9 * v_26ec3c(v_8c0b26));
-  const v_792d31 = new Map<number, number>();
-  for (const v_ceb55a of v_e68f9f) if (v_ceb55a.lotId !== null) v_792d31.set(v_ceb55a.lotId, (v_792d31.get(v_ceb55a.lotId) ?? 0) + 1);
-  const v_864b3a = [...v_792d31.entries()].map(([v_389afb, v_04326c]) => ({ id: v_389afb, take: v_04326c }));
+  const v_e7225f =
+    (
+      await v_a1651b
+        .prepare(
+          `SELECT id, count_remaining FROM user_gift_lots
+            WHERE user_id = ? AND gift_id = ? AND count_remaining > 0
+            ORDER BY received_at ASC, id ASC`,
+        )
+        .bind(v_43e90c, v_96f93d)
+        .all<{ id: number; count_remaining: number }>()
+    ).results ?? [];
+  let v_dbaa7f = v_565b1e;
+  const v_864b3a = [];
+  for (const v_41d9f0 of v_e7225f) {
+    if (v_dbaa7f <= 1e-9) break;
+    const v_04326c = Math.min(v_dbaa7f, Number(v_41d9f0.count_remaining));
+    if (v_04326c > 0) v_864b3a.push({ id: v_41d9f0.id, take: v_04326c });
+    v_dbaa7f -= v_04326c;
+  }
 
   const v_3e6264 = v_864b3a.map((v_8d41d7) =>
     v_a1651b

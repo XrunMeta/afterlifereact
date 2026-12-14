@@ -623,69 +623,69 @@ v_0bc486.post("/ad-reward-grant", v_6690d9, async (v_3f4e2e) => {
   const v_9f8204 = v_80396f.uploader + v_80396f.viewer;
 
   const v_54e6d7 = v_9f8204 > 0 ? v_9f8204 : 1;
-  const v_b954de = v_e2fc55
-    ? v_263774
-    : (v_263774 * v_80396f.viewer) / v_54e6d7;
-  const v_56762f = v_e2fc55
-    ? 0
-    : (v_263774 * v_80396f.uploader) / v_54e6d7;
+
+  const v_12d286 = v_e2fc55 ? 1 : v_80396f.viewer / v_54e6d7;
+  const v_5fd669 = v_e2fc55 ? 0 : v_80396f.uploader / v_54e6d7;
+
+  const v_b954de = v_12d286 * v_263774;
+  const v_56762f = v_5fd669 * v_263774;
 
   const stmts: ReturnType<typeof v_3f4e2e.env.DB.prepare>[] = [
     v_3f4e2e.env.DB
       .prepare(
         `INSERT INTO user_gift_inventory (user_id, gift_id, count, total_received, updated_at)
-           VALUES (?, ?, 1, 1, strftime('%s','now'))
+           VALUES (?, ?, ?, ?, strftime('%s','now'))
          ON CONFLICT(user_id, gift_id) DO UPDATE SET
-           count = count + 1,
-           total_received = total_received + 1,
+           count = count + ?,
+           total_received = total_received + ?,
            updated_at = strftime('%s','now')`,
       )
-      .bind(v_43e90c, v_96f93d),
+      .bind(v_43e90c, v_96f93d, v_12d286, v_12d286, v_12d286, v_12d286),
     v_3f4e2e.env.DB
       .prepare(
 
         `INSERT INTO gift_inventory_events (user_id, counterpart_user_id, gift_id, count, xrun_amount, kind, ref_id,
                                              clone_id, gift_name_snapshot, gift_emoji_snapshot, gift_image_url_snapshot,
                                              claimed_at)
-           VALUES (?, NULL, ?, 1, 0, 'ad_reward', ?, ?, ?, ?, ?, strftime('%s','now'))`,
+           VALUES (?, NULL, ?, ?, 0, 'ad_reward', ?, ?, ?, ?, ?, strftime('%s','now'))`,
       )
-      .bind(v_43e90c, v_96f93d, v_a0e308, v_a97aa2, v_5097fd, v_56896b, v_92e7a1),
+      .bind(v_43e90c, v_96f93d, v_12d286, v_a0e308, v_a97aa2, v_5097fd, v_56896b, v_92e7a1),
     v_3f4e2e.env.DB
       .prepare(
         `INSERT INTO user_gift_lots (user_id, gift_id, received_at, count_received, count_remaining, xrun_price_snapshot)
-           VALUES (?, ?, strftime('%s','now'), 1, 1, ?)`,
+           VALUES (?, ?, strftime('%s','now'), ?, ?, ?)`,
       )
-      .bind(v_43e90c, v_96f93d, v_b954de),
+      .bind(v_43e90c, v_96f93d, v_12d286, v_12d286, v_263774),
   ];
 
-  if (!v_e2fc55 && v_aa7f95 !== null && v_56762f > 0) {
+  if (!v_e2fc55 && v_aa7f95 !== null && v_5fd669 > 0) {
 
     const v_d7d753 = `${v_a0e308}:uploader`;
     v_3e6264.push(
       v_3f4e2e.env.DB
         .prepare(
           `INSERT INTO user_gift_inventory (user_id, gift_id, count, total_received, updated_at)
-             VALUES (?, ?, 1, 1, strftime('%s','now'))
+             VALUES (?, ?, ?, ?, strftime('%s','now'))
            ON CONFLICT(user_id, gift_id) DO UPDATE SET
-             count = count + 1,
-             total_received = total_received + 1,
+             count = count + ?,
+             total_received = total_received + ?,
              updated_at = strftime('%s','now')`,
         )
-        .bind(v_aa7f95, v_96f93d),
+        .bind(v_aa7f95, v_96f93d, v_5fd669, v_5fd669, v_5fd669, v_5fd669),
       v_3f4e2e.env.DB
         .prepare(
           `INSERT INTO gift_inventory_events (user_id, counterpart_user_id, gift_id, count, xrun_amount, kind, ref_id,
                                                clone_id, gift_name_snapshot, gift_emoji_snapshot, gift_image_url_snapshot,
                                                claimed_at)
-             VALUES (?, ?, ?, 1, 0, 'ad_reward', ?, ?, ?, ?, ?, strftime('%s','now'))`,
+             VALUES (?, ?, ?, ?, 0, 'ad_reward', ?, ?, ?, ?, ?, strftime('%s','now'))`,
         )
-        .bind(v_aa7f95, v_43e90c, v_96f93d, v_d7d753, v_a97aa2, v_5097fd, v_56896b, v_92e7a1),
+        .bind(v_aa7f95, v_43e90c, v_96f93d, v_5fd669, v_d7d753, v_a97aa2, v_5097fd, v_56896b, v_92e7a1),
       v_3f4e2e.env.DB
         .prepare(
           `INSERT INTO user_gift_lots (user_id, gift_id, received_at, count_received, count_remaining, xrun_price_snapshot)
-             VALUES (?, ?, strftime('%s','now'), 1, 1, ?)`,
+             VALUES (?, ?, strftime('%s','now'), ?, ?, ?)`,
         )
-        .bind(v_aa7f95, v_96f93d, v_56762f),
+        .bind(v_aa7f95, v_96f93d, v_5fd669, v_5fd669, v_263774),
     );
   }
 
