@@ -120,13 +120,19 @@ function v_9b9d5e(v_217d49, t: v_75de9d): string {
 const v_1dee60 = require("../../../assets/images/rose-icon.png");
 const v_dae506 = require("../../../assets/images/xrun-round.png");
 
+function v_fd3840(v_f4e98d): string {
+  if (!Number.isFinite(v_f4e98d)) return "0";
+  if (Number.isInteger(v_f4e98d)) return String(v_f4e98d);
+  return v_f4e98d.toFixed(2).replace(/\.?0+$/, "");
+}
+
 function v_0d7182({ count: v_9e8c70, size: v_05b441 = "md" }: { count: number; size?: "md" | "lg" }) {
   const v_2d9767 = v_05b441 === "lg" ? v_d81136.roseIconLg : v_d81136.roseIcon;
   return (
     <View style={v_d81136.roseAmountRow}>
       <Image source={v_1dee60} style={v_2d9767} />
       <Text style={v_05b441 === "lg" ? v_d81136.roseAmountLg : v_d81136.roseAmount}>
-        {v_9e8c70} ROSE
+        {v_fd3840(v_9e8c70)} ROSE
       </Text>
     </View>
   );

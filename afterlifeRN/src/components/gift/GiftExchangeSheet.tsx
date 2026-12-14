@@ -35,6 +35,12 @@ import {
 import { v_77a9ad } from "../../utils/openXrunApp";
 
 const v_1dee60 = require("../../../assets/images/rose-icon.png");
+
+function v_fd3840(v_f4e98d): string {
+  if (!Number.isFinite(v_f4e98d)) return "0";
+  if (Number.isInteger(v_f4e98d)) return String(v_f4e98d);
+  return v_f4e98d.toFixed(2).replace(/\.?0+$/, "");
+}
 const v_dae506 = require("../../../assets/images/xrun-round.png");
 
 interface Props {
@@ -150,7 +156,7 @@ export default function v_177da7({ visible: v_cf55be, onClose: v_0890f8, onChang
             }),
             v_8d41d7("giftBox.notEnoughBody", {
               defaultValue: "지금 {{owned}} ROSE를 갖고 있어요.\n통화로 선물을 더 모아보세요.",
-              owned: v_9e86fd.ownedQty,
+              owned: v_fd3840(v_9e86fd.ownedQty),
             }),
             [
               { text: v_8d41d7("common.cancel", { defaultValue: "취소" }), style: "cancel" },
@@ -395,7 +401,7 @@ function v_622370({
                 </Text>
                 <View style={v_72c7a6.ownedRight}>
                   <Image source={v_1dee60} style={v_72c7a6.ownedRose} />
-                  <Text style={v_72c7a6.ownedQty}>{v_ae840d.ownedQty}</Text>
+                  <Text style={v_72c7a6.ownedQty}>{v_fd3840(v_ae840d.ownedQty)}</Text>
                   <TouchableOpacity onPress={v_94ac5f} hitSlop={8} disabled={v_ea7b1e <= 0}>
                     <Text style={v_72c7a6.maxBtn}>
                       {v_8d41d7("giftBox.max", { defaultValue: "MAX" })}
